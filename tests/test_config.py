@@ -133,3 +133,11 @@ def test_claude_code_result_parsing_and_sandbox_exposes_no_repository(tmp_path) 
     claude_dir = str(Path.home() / ".claude")
     assert [m for m in mounted if m.startswith(claude_dir)] == [claude_dir + "/.credentials.json"]
     assert "--clearenv" in command and "--unshare-all" in command
+
+
+def test_claude_code_limit_messages_stop_the_run() -> None:
+    from safemap.llm.client import USAGE_LIMIT
+    for text in ("You've hit your 5-hour limit · resets 4:20am (Asia/Kolkata)",
+                 "You've hit your limit", "Claude AI usage limit reached", "API overloaded"):
+        assert USAGE_LIMIT.search(text), text
+    assert not USAGE_LIMIT.search("error[E0308]: mismatched types")

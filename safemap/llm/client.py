@@ -4,6 +4,7 @@ import dataclasses
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -224,8 +225,11 @@ You may run cargo build, cargo test and cargo clippy to check your work. Work
 only inside this directory and do not access the network. When src/lib.rs is
 final, reply DONE."""
 
-# Words Claude Code uses when a subscription or rate limit stops a request.
-USAGE_LIMIT_MARKERS = ("usage limit", "rate limit", "hit your limit", "limit reached", "overloaded")
+# Words Claude Code uses when a subscription or rate limit stops a request
+# ("You've hit your 5-hour limit · resets 4:20am").
+USAGE_LIMIT = re.compile(
+    r"usage limit|rate limit|hit your\b.*\blimit|limit reached|overloaded", re.IGNORECASE,
+)
 
 
 class ClaudeCodeClient(LLMClient):
@@ -291,7 +295,7 @@ class ClaudeCodeClient(LLMClient):
                                           f"{(run.stderr or run.stdout)[-800:]}")
             text = result.get("result") or ""
             if result.get("is_error"):
-                if any(marker in text.lower() for marker in USAGE_LIMIT_MARKERS):
+                if USAGE_LIMIT.search(text):
                     raise ProviderUnavailable(f"Claude Code limit: {text[:300]}")
                 raise RuntimeError(f"Claude Code error: {text[:800]}")
             if self.agent:
