@@ -42,6 +42,8 @@ llm:
   provider: claude_code
   model: claude-sonnet-4-6
   timeout_seconds: 600
+  # The direct lane answers with a whole library in one reply.
+  direct_timeout_seconds: 3600
   api_key_env: UNUSED
 validation:
   run_cargo_check: true
