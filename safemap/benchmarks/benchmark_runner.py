@@ -677,7 +677,10 @@ def _preflight_checks(config: SafeMapConfig, modes) -> dict[str, dict[str, str]]
         checks["miri"] = _tool_check(["cargo", "miri", "--version"])
     if any(mode.use_c2rust for mode in modes):
         checks["c2rust"] = _tool_check(["c2rust", "--version"])
-    if any(mode.use_llm for mode in modes):
+    if any(mode.use_llm for mode in modes) and config.llm.provider.startswith("claude_code"):
+        # Claude Code uses the CLI login, not an API key.
+        checks["llm_api_key"] = _tool_check(["claude", "--version"])
+    elif any(mode.use_llm for mode in modes):
         value = os.getenv(config.llm.api_key_env)
         checks["llm_api_key"] = {
             "status": "available" if value else "missing",

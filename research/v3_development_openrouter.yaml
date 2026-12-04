@@ -21,6 +21,9 @@ translation:
   allow_c2rust_fallback_as_success: false
   max_units: null
   max_repair_attempts: 3
+  max_behavior_retries: 2
+  behavior_samples: 3
+  sample_temperature: 0.7
   direct_llm_max_c_loc: 5000
   automatic_confidence_threshold: 0.75
 

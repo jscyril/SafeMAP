@@ -1,13 +1,18 @@
 from __future__ import annotations
 
 import dataclasses
+import hashlib
 import json
 import os
+import shutil
+import subprocess
+import tempfile
 import time
 import urllib.error
 import urllib.request
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from pathlib import Path
 
 from ..config import LLMConfig
 
@@ -58,6 +63,7 @@ class LLMClient(ABC):
         *,
         max_tokens: int | None = None,
         timeout: float | None = None,
+        temperature: float | None = None,
     ) -> LLMResponse:
         raise NotImplementedError
 
@@ -73,6 +79,7 @@ class OpenAICompatibleClient(LLMClient):
         *,
         max_tokens: int | None = None,
         timeout: float | None = None,
+        temperature: float | None = None,
     ) -> LLMResponse:
         key = os.getenv(self.config.api_key_env)
         if not key:
@@ -84,7 +91,7 @@ class OpenAICompatibleClient(LLMClient):
         payload = json.dumps({
             "model": self.config.model,
             "messages": messages,
-            "temperature": self.config.temperature,
+            "temperature": self.config.temperature if temperature is None else temperature,
             "max_tokens": max_tokens or self.config.max_tokens,
         }).encode("utf-8")
         request = urllib.request.Request(
@@ -168,12 +175,14 @@ class FallbackLLMClient(LLMClient):
         self.index = 0
         self.switches: list[dict[str, str]] = []
 
-    def generate(self, prompt, system_prompt=None, *, max_tokens=None, timeout=None) -> LLMResponse:
+    def generate(self, prompt, system_prompt=None, *, max_tokens=None, timeout=None,
+                 temperature=None) -> LLMResponse:
         while True:
             client = self.clients[self.index]
+            extra = {} if temperature is None else {"temperature": temperature}
             try:
                 return client.generate(
-                    prompt, system_prompt, max_tokens=max_tokens, timeout=timeout,
+                    prompt, system_prompt, max_tokens=max_tokens, timeout=timeout, **extra,
                 )
             except (ProviderUnavailable, MissingAPIKey) as error:
                 if self.index + 1 >= len(self.clients):
@@ -190,16 +199,165 @@ class FallbackLLMClient(LLMClient):
 
 def build_client(config: LLMConfig) -> LLMClient:
     """The configured provider, followed by `llm.fallbacks` in order."""
-    primary = OpenAICompatibleClient(config)
     if not config.fallbacks:
-        return primary
+        return _single_client(config)
     configs = [config] + [
         dataclasses.replace(config, **{**item, "fallbacks": []}) for item in config.fallbacks
     ]
     return FallbackLLMClient(
-        [OpenAICompatibleClient(item) for item in configs],
+        [_single_client(item) for item in configs],
         [item.model for item in configs],
     )
+
+
+def _single_client(config: LLMConfig) -> LLMClient:
+    if config.provider in {"claude_code", "claude_code_agent"}:
+        return ClaudeCodeClient(config, agent=config.provider == "claude_code_agent")
+    return OpenAICompatibleClient(config)
+
+
+AGENT_INSTRUCTIONS = """
+
+You are working in a Cargo library crate in the current directory. Write the
+complete translation to src/lib.rs; it must compile with #![forbid(unsafe_code)].
+You may run cargo build, cargo test and cargo clippy to check your work. Work
+only inside this directory and do not access the network. When src/lib.rs is
+final, reply DONE."""
+
+# Words Claude Code uses when a subscription or rate limit stops a request.
+USAGE_LIMIT_MARKERS = ("usage limit", "rate limit", "hit your limit", "limit reached", "overloaded")
+
+
+class ClaudeCodeClient(LLMClient):
+    """Claude Code (`claude -p`) in a bubblewrap sandbox.
+
+    The sandbox holds a fresh, empty working folder, the Claude Code binary
+    and, for the agent, the Rust toolchain (read-only). It does not hold the
+    SafeMAP repository, the user's ~/.claude (memory, transcripts, settings,
+    CLAUDE.md) or MCP servers; only the login file is bound in, so token
+    refreshes persist. The network is shared because the API needs it.
+
+    agent=False: no tools at all; the reply is the response (SafeMAP lanes).
+    agent=True: file and shell tools on a Cargo crate; the response is the
+    crate's src/lib.rs (the one-shot direct lane, as an agent baseline). The
+    full agent transcript is written to `llm.transcript_dir`.
+
+    Temperature and max_tokens cannot be set through the CLI and are ignored.
+    """
+
+    def __init__(self, config: LLMConfig, *, agent: bool = False):
+        self.config = config
+        self.agent = agent
+        if agent and not config.transcript_dir:
+            raise ValueError("llm.transcript_dir is required for claude_code_agent (audit trail)")
+        if shutil.which("bwrap") is None or shutil.which("claude") is None:
+            raise RuntimeError("claude_code providers need `bwrap` and `claude` on PATH")
+
+    def generate(self, prompt, system_prompt=None, *, max_tokens=None, timeout=None,
+                 temperature=None) -> LLMResponse:
+        with tempfile.TemporaryDirectory(prefix="safemap-claude-") as temp:
+            root = Path(temp)
+            work, home, cfg = root / "work", root / "home", root / "cfg"
+            for item in (work, home, cfg):
+                item.mkdir()
+            (cfg / ".credentials.json").touch()
+            if self.agent:
+                (work / "src").mkdir()
+                (work / "src" / "lib.rs").write_text("", encoding="utf-8")
+                (work / "Cargo.toml").write_text(
+                    '[package]\nname = "translation"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\n',
+                    encoding="utf-8",
+                )
+                prompt = prompt + AGENT_INSTRUCTIONS
+            command = sandbox_command(root, agent=self.agent) + [
+                "claude", "-p", "--model", self.config.model,
+                "--setting-sources", "", "--strict-mcp-config", "--no-session-persistence",
+                "--system-prompt", system_prompt or "You translate C code into safe Rust.",
+            ] + ([
+                "--tools", "Read,Write,Edit,Bash,Glob,Grep", "--permission-mode", "bypassPermissions",
+                "--output-format", "stream-json", "--verbose",
+            ] if self.agent else ["--tools", "", "--output-format", "json"])
+            try:
+                run = subprocess.run(command, input=prompt, capture_output=True, text=True,
+                                     timeout=timeout or self.config.timeout_seconds)
+            except subprocess.TimeoutExpired as error:
+                raise RuntimeError(f"Claude Code did not finish in {error.timeout:.0f}s") from error
+            if self.agent:
+                self._save_transcript(prompt, run.stdout)
+            result = _last_result(run.stdout)
+            if result is None:
+                # No result at all: the CLI or the service failed, not the method.
+                raise ProviderUnavailable(f"Claude Code failed (exit {run.returncode}): "
+                                          f"{(run.stderr or run.stdout)[-800:]}")
+            text = result.get("result") or ""
+            if result.get("is_error"):
+                if any(marker in text.lower() for marker in USAGE_LIMIT_MARKERS):
+                    raise ProviderUnavailable(f"Claude Code limit: {text[:300]}")
+                raise RuntimeError(f"Claude Code error: {text[:800]}")
+            if self.agent:
+                text = (work / "src" / "lib.rs").read_text(encoding="utf-8", errors="replace")
+                if not text.strip():
+                    raise RuntimeError("The agent left src/lib.rs empty")
+        usage = result.get("usage") or {}
+        models = list(result.get("modelUsage") or {})
+        return LLMResponse(
+            text=text,
+            input_tokens=sum(usage.get(k, 0) for k in (
+                "input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")),
+            output_tokens=usage.get("output_tokens", 0),
+            model=",".join(models) or self.config.model,
+            raw=result,
+        )
+
+    def _save_transcript(self, prompt: str, stream: str) -> None:
+        folder = Path(self.config.transcript_dir)
+        folder.mkdir(parents=True, exist_ok=True)
+        stamp = time.strftime("%Y%m%dT%H%M%S")
+        digest = hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:12]
+        (folder / f"{stamp}-{digest}.jsonl").write_text(stream, encoding="utf-8")
+
+
+def sandbox_command(root: Path, *, agent: bool) -> list[str]:
+    """bwrap arguments exposing only `root` (work, home, cfg), the system
+    directories, Claude Code and, for the agent, the Rust toolchain."""
+    home = Path.home()
+    claude = Path(shutil.which("claude"))
+    binds = ["--ro-bind", str(claude.parent), str(claude.parent),
+             "--ro-bind", str(claude.resolve().parent.parent), str(claude.resolve().parent.parent)]
+    path = [str(claude.parent), "/usr/bin"]
+    env = []
+    if agent:
+        for name, var in ((".cargo", "CARGO_HOME"), (".rustup", "RUSTUP_HOME")):
+            folder = Path(os.environ.get(var, home / name))
+            binds += ["--ro-bind", str(folder), str(folder)]
+            env += ["--setenv", var, str(folder)]
+        path.insert(0, str(Path(os.environ.get("CARGO_HOME", home / ".cargo")) / "bin"))
+    credentials = home / ".claude" / ".credentials.json"
+    return [
+        "bwrap", "--unshare-all", "--share-net", "--die-with-parent", "--new-session", "--clearenv",
+        "--ro-bind", "/usr", "/usr", "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib",
+        "--symlink", "usr/lib64", "/lib64", "--symlink", "usr/bin", "/sbin",
+        "--ro-bind", "/etc", "/etc", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
+        *binds,
+        "--bind", str(root), str(root),
+        "--bind", str(credentials), str(root / "cfg" / ".credentials.json"),
+        "--chdir", str(root / "work"),
+        "--setenv", "HOME", str(root / "home"), "--setenv", "PATH", ":".join(path),
+        "--setenv", "CLAUDE_CONFIG_DIR", str(root / "cfg"), "--setenv", "DISABLE_AUTOUPDATER", "1",
+        "--setenv", "LANG", "C.UTF-8", *env,
+    ]
+
+
+def _last_result(stdout: str) -> dict | None:
+    """The final result object of `--output-format json` or `stream-json`."""
+    for line in reversed(stdout.strip().splitlines()):
+        try:
+            item = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(item, dict) and item.get("type") == "result":
+            return item
+    return None
 
 
 def _is_daily_quota(details: str) -> bool:
@@ -225,6 +383,7 @@ class StaticLLMClient(LLMClient):
         *,
         max_tokens: int | None = None,
         timeout: float | None = None,
+        temperature: float | None = None,
     ) -> LLMResponse:
         if isinstance(self.responses, dict):
             for marker, response in self.responses.items():

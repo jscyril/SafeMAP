@@ -97,6 +97,9 @@ class ParameterInfo(JsonModel):
     is_pointer: bool = False
     is_const: bool = False
     array_length: int | None = None
+    # `const char **` used only as a read cursor: the `callee:index` call
+    # arguments it is handed on to (checked by the classifier); None otherwise.
+    cursor_calls: list[str] | None = None
 
 
 @dataclass
@@ -106,6 +109,7 @@ class PointerFact(JsonModel):
     usage_kind: str
     evidence: str
     confidence: float
+    length: str | None = None  # pointer_length_array: the paired length parameter
 
 
 @dataclass

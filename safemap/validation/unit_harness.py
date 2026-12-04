@@ -15,9 +15,11 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from ..analysis.pointer_classifier import pointer_to_array_dims
+from ..analysis.pointer_classifier import callback_signature, is_context_type, pointer_to_array_dims
 from ..models import FunctionInfo, JsonModel, MigrationPlan, StructInfo
 from ..process import run_command
+from .coverage_guided import guide, measure
+from .llm_inputs import inputs_for
 from ..translation.signature_generator import (
     C_TO_RUST,
     QUALIFIERS,
@@ -29,7 +31,9 @@ from ..translation.signature_generator import (
     struct_field_rust_type,
 )
 
-GENERATOR = "safemap-unit-harness-v1"
+GENERATOR = "safemap-unit-harness-v2"
+# Below this edge coverage a passing unit is flagged as weakly validated.
+WEAK_COVERAGE = 0.8
 MIN_DEFINED_FRACTION = 0.5
 SCALARS = {"i8", "u8", "i16", "u16", "i32", "u32", "i64", "u64", "usize", "f32", "f64", "bool"}
 STRING_POOL = ["", "a", "ab", "abc", "A", "Z", "0", "123", "-4.5", "true", "null",
@@ -51,13 +55,22 @@ class UnitBehavior(JsonModel):
     first_mismatch: dict | None = None
     generator: str = GENERATOR
     seed: int = 0
+    edges: int = 0                 # SanitizerCoverage edges of the C function
+    random_edges_covered: int = 0  # by the seeded random cases alone
+    edges_covered: int = 0         # with the coverage-guided cases added
+    guided_cases: int = 0
+    llm_cases: int = 0             # frozen LLM-written inputs (validation.extra_inputs)
+    weakly_validated: bool = False
+
+
+MUTABLE_STRING_CAPACITY = 4096
 
 
 @dataclass
 class _Slot:
     """One piece of the C/Rust interface and how the harness drives it."""
     name: str
-    kind: str                # scalar | str | slice | array | grid | struct | length | out
+    kind: str                # scalar | str | slice | array | grid | struct | length | out | callback | context
     rust: str = ""           # element/scalar/struct Rust type
     c_type: str = ""         # C element/scalar type for declarations
     mutable: bool = False
@@ -67,6 +80,8 @@ class _Slot:
     struct: StructInfo | None = None
     in_rust: bool = True
     dims: list[int] = field(default_factory=list)  # grid: `T (*)[N][M]`
+    # callback: C parameter types and their Rust types (None for void * context slots)
+    callback: list[tuple[str, str | None]] = field(default_factory=list)
 
 
 @dataclass
@@ -80,6 +95,8 @@ class _UnitSpec:
     values: list[dict] = field(default_factory=list)
     structs: dict[str, StructInfo] = field(default_factory=dict)
     constants: list[int] = field(default_factory=list)
+    coverage: dict = field(default_factory=dict)
+    llm_cases: int = 0
 
 
 def validate_units(
@@ -94,7 +111,20 @@ def validate_units(
     cases: int = 1000,
     seed: int = 0,
     include_dirs: list[str] | None = None,
+    guided: bool = True,
+    extra_inputs: dict | None = None,
 ) -> dict[str, UnitBehavior]:
+    """`extra_inputs` (llm_inputs.load) adds frozen inputs after the guided
+    ones; pass it for acceptance only, never for repair feedback."""
+    specs, results = build_specs(c_source, functions, plans, structs, unit_ids, cases=cases, seed=seed)
+    work.mkdir(parents=True, exist_ok=True)
+    return _validate_specs(c_source, rust_root, work, specs, results, seed=seed,
+                           include_dirs=include_dirs, guided=guided, extra_inputs=extra_inputs)
+
+
+def build_specs(c_source: Path, functions, plans, structs, unit_ids, *, cases: int, seed: int):
+    """Harness specs with their seeded random inputs, and the units that are
+    not harnessable."""
     by_name = {item.name: item for item in functions}
     struct_by_name = {item.name: item for item in structs}
     mappable = projectable_struct_names(structs)
@@ -119,7 +149,14 @@ def validate_units(
         count = cases if spec.function.parameters else 1
         spec.values = [_case_values(spec, rng) for _ in range(count)]
         specs.append(spec)
-    work.mkdir(parents=True, exist_ok=True)
+    return specs, results
+
+
+def _validate_specs(c_source, rust_root, work, specs, results, *, seed, include_dirs, guided, extra_inputs):
+    if guided and specs:
+        guide(specs, c_source, work / "coverage", include_dirs or [], seed)
+    if extra_inputs:
+        _add_extra_inputs(specs, c_source, work / "coverage_llm", include_dirs or [], seed, extra_inputs)
     # Both harnesses address units by position, so they must hold the same
     # units: a unit dropped from the Rust side means rebuilding the C side.
     while True:
@@ -133,6 +170,17 @@ def validate_units(
     return results
 
 
+def _add_extra_inputs(specs, c_source, work, include_dirs, seed, extra) -> None:
+    batches = [(s, inputs_for(s, c_source, extra, seed)) for s in specs]
+    batches = [(s, v) for s, v in batches if v]
+    measured = measure(batches, c_source, work, include_dirs, seed)
+    for spec, values in batches:
+        if spec.coverage:
+            spec.coverage["per_case"] = spec.coverage["per_case"] + [e or set() for e in measured[id(spec)]]
+        spec.values = spec.values + values
+        spec.llm_cases = len(values)
+
+
 # ---------------------------------------------------------------- planning
 
 def _spec(plan, function, struct_by_name, mappable) -> tuple[_UnitSpec | None, str | None]:
@@ -144,6 +192,7 @@ def _spec(plan, function, struct_by_name, mappable) -> tuple[_UnitSpec | None, s
         fact.variable for fact in function.pointer_facts
         if fact.usage_kind == "output_parameter"
     }
+    roles = {fact.variable: fact.usage_kind for fact in function.pointer_facts}
     c_args: list[_Slot] = []
     rust_slots: dict[str, _Slot] = {}
     outs: list[_Slot] = []
@@ -154,6 +203,16 @@ def _spec(plan, function, struct_by_name, mappable) -> tuple[_UnitSpec | None, s
             depth = 1
         name = rust_identifier(parameter.name)
         rust = rust_by_name.get(name)
+        if roles.get(parameter.name) == "callback_context" and rust is None:
+            c_args.append(_Slot(parameter.name, "context", in_rust=False))
+            continue
+        if roles.get(parameter.name) == "callback" and rust is not None:
+            slot = _callback_slot(parameter, rust)
+            if slot is None:
+                return None, f"Callback `{parameter.name}` is not harnessable"
+            rust_slots[name] = slot
+            c_args.append(slot)
+            continue
         if rust is None:
             if parameter.name in outputs and depth == 1:
                 scalar = _c_scalar(base)
@@ -232,6 +291,13 @@ def _slot_for(name, rust, c_base, struct_by_name, mappable) -> _Slot | None:
         nullable, rust = True, inner.group(1)
     if rust == "&str":
         return _Slot(name, "str", "str", "char", nullable=nullable)
+    if rust == "&mut String" and not nullable:
+        return _Slot(name, "str", "str", "char", mutable=True)
+    if rust == "&mut &str" and not nullable:
+        # A read cursor (`const char **`): the harness reports how far it moved.
+        # shortcut: a C cursor left inside a multi-byte UTF-8 character has no `&str`
+        # equivalent, so such a unit fails (never passes); use `&mut &[u8]` if that shows up.
+        return _Slot(name, "str", "str", "char", by_ref=True)
     slice = re.fullmatch(r"&(mut )?\[(\w+)\]", rust)
     if slice and slice.group(2) in SCALARS and not nullable:
         return _Slot(name, "slice", slice.group(2), _c_decl_base(c_base, slice.group(2)),
@@ -252,6 +318,56 @@ def _slot_for(name, rust, c_base, struct_by_name, mappable) -> _Slot | None:
         return _Slot(name, "struct", type_name, f"struct {type_name}", mutable, nullable,
                      by_ref, struct=struct_by_name[type_name])
     return None
+
+
+def _callback_slot(parameter, rust: str) -> _Slot | None:
+    """`&mut dyn FnMut(i8, u64) -> i32`: the harness passes a recording callback."""
+    parsed = callback_signature(parameter.c_type)
+    match = re.fullmatch(r"&mut dyn FnMut\((.*)\)(?: -> (\w+))?", rust)
+    if parsed is None or match is None:
+        return None
+    rust_args = [item.strip() for item in match.group(1).split(",") if item.strip()]
+    slots, remaining = [], list(rust_args)
+    for c_type in parsed[1]:
+        if is_context_type(c_type):
+            slots.append((c_type, None))
+        elif remaining and remaining[0] in SCALARS:
+            slots.append((c_type, remaining.pop(0)))
+        else:
+            return None
+    returns = match.group(2) or "()"
+    if remaining or (returns != "()" and returns not in SCALARS):
+        return None
+    return _Slot(parameter.name, "callback", returns, parsed[0], callback=slots)
+
+
+def _c_callback(index: int, slot: _Slot) -> str:
+    """Records each call (` @` and its arguments); returns the call count."""
+    fn, counter = f"sm_cb_{index}_{slot.name}", f"sm_cbn_{index}_{slot.name}"
+    params = ", ".join(f"{c_type} sm_a{j}" for j, (c_type, _) in enumerate(slot.callback)) or "void"
+    prints = " ".join(_c_print(f"sm_a{j}", rust) for j, (_, rust) in enumerate(slot.callback) if rust)
+    if slot.rust == "()":
+        result = f"{counter}++;"
+    elif slot.rust == "bool":
+        result = f"return (++{counter}) % 2;"
+    else:
+        result = f"return ({slot.c_type})(++{counter});"
+    return f"static long long {counter};\nstatic {slot.c_type} {fn}({params}) {{ printf(\" @\"); {prints} {result} }}"
+
+
+def _rust_callback(slot: _Slot) -> str:
+    var, counter = f"sm_p_{slot.name}", f"sm_n_{slot.name}"
+    args = [(f"sm_a{j}", rust) for j, (_, rust) in enumerate(slot.callback) if rust]
+    params = ", ".join(f"{name}: {rust}" for name, rust in args)
+    prints = " ".join(_rust_print(name, rust) for name, rust in args)
+    if slot.rust == "()":
+        result, tail = f"{counter} += 1;", ""
+    elif slot.rust == "bool":
+        result, tail = f"{counter} += 1; {counter} % 2 == 1", " -> bool"
+    else:
+        result, tail = f"{counter} += 1; {counter} as {slot.rust}", f" -> {slot.rust}"
+    return (f"let mut {counter}: i64 = 0; let mut {var} = |{params}|{tail} "
+            f"{{ o.push_str(\" @\"); {prints} {result} }};")
 
 
 def _grid_slot(name, rust, array) -> _Slot | None:
@@ -329,7 +445,12 @@ def _case_values(spec: _UnitSpec, rng: random.Random) -> dict:
             values[slot.name] = _string_value(rng)
         elif slot.kind in {"slice", "array"}:
             count = slot.length if slot.kind == "array" else max(slice_length, 1 if slot.mutable else 0)
-            if slot.rust in {"u8", "i8"} and not slot.mutable:
+            if slot.kind == "array" and slot.rust in {"u8", "i8"} and rng.random() < 0.5:
+                # Every byte, not text padded with zeros: a short string leaves
+                # the tail of a key or block always 0.
+                low = -128 if slot.rust == "i8" else 0
+                values[slot.name] = [rng.randint(low, low + 255) for _ in range(count)]
+            elif slot.rust in {"u8", "i8"} and not slot.mutable:
                 text = _string_value(rng).encode()[: count or None]
                 values[slot.name] = list(text) if slot.kind == "slice" else (list(text) + [0] * count)[:count]
             elif slot.rust in {"u8", "i8"}:
@@ -344,14 +465,18 @@ def _case_values(spec: _UnitSpec, rng: random.Random) -> dict:
                 for item in _scalar_fields(slot.struct)
             }
     _share_equal_values(spec, values, rng)
-    # all consumed lengths describe the slices actually passed
+    _sync_lengths(spec, values)
+    return values
+
+
+def _sync_lengths(spec: _UnitSpec, values: dict) -> None:
+    """All consumed lengths describe the slices actually passed."""
     for slot in spec.c_args:
         if slot.kind == "slice" and values.get(slot.name) is not None:
             for other in spec.c_args:
                 if other.kind == "length":
                     values[other.name] = len(values[slot.name])
             break
-    return values
 
 
 def _mined_constants(body: str) -> list[int]:
@@ -514,7 +639,8 @@ static void sm_u(unsigned long long v) { printf(" %llu", v); }
 static void sm_f64(double v) { if (v != v) { printf(" nan"); } else { uint64_t b; memcpy(&b, &v, 8); printf(" %016llx", (unsigned long long)b); } }
 static void sm_f32(float v) { if (v != v) { printf(" nan"); } else { uint32_t b; memcpy(&b, &v, 4); printf(" %08x", (unsigned)b); } }
 static void sm_s(const char *s) { if (!s) { printf(" NULL"); return; } printf(" \""); for (const unsigned char *p = (const unsigned char *)s; *p; p++) { if (*p >= 32 && *p < 127 && *p != '"' && *p != '\\') putchar(*p); else printf("\\x%02x", *p); } printf("\""); }
-static void sm_end(int k) { printf(" |%d\n", k); fflush(stdout); }
+__attribute__((weak)) void sm_cov_case(int k);
+static void sm_end(int k) { if (sm_cov_case) sm_cov_case(k); printf(" |%d\n", k); fflush(stdout); }
 """
 
 
@@ -554,7 +680,8 @@ def _c_struct_print(expr: str, struct: StructInfo) -> list[str]:
 def _c_unit(index: int, spec: _UnitSpec) -> str:
     # The harness defines its own main; the original was renamed at #include.
     fn = "sm_original_main" if spec.function.name == "main" else spec.function.name
-    lines = [f"static void sm_unit_{index}(int k) {{", "    switch (k) {"]
+    lines = [_c_callback(index, slot) for slot in spec.c_args if slot.kind == "callback"]
+    lines += [f"static void sm_unit_{index}(int k) {{", "    switch (k) {"]
     for k, values in enumerate(spec.values):
         body, args, after = [], [], []
         for slot in spec.c_args:
@@ -562,6 +689,11 @@ def _c_unit(index: int, spec: _UnitSpec) -> str:
             var = f"sm_p_{slot.name}"  # never collides with sm_r, sm_v, sm_e
             if slot.kind == "length":
                 args.append(_c_literal(value, slot.rust))
+            elif slot.kind == "context":
+                args.append("NULL")  # only ever handed to the recording callback
+            elif slot.kind == "callback":
+                body.append(f"sm_cbn_{index}_{slot.name} = 0;")
+                args.append(f"sm_cb_{index}_{slot.name}")
             elif slot.kind == "out":
                 body.append(f"{slot.c_type} {var} = 0;")
                 args.append(f"&{var}")
@@ -569,6 +701,18 @@ def _c_unit(index: int, spec: _UnitSpec) -> str:
                 args.append("NULL")
                 if slot.mutable or slot.kind == "struct":
                     after.append('printf(" -");')
+            elif slot.kind == "str" and slot.mutable:
+                # A `char *` the unit edits in place: the C caller's buffer has
+                # room to grow (MUTABLE_STRING_CAPACITY); writing past it is UB.
+                body.append(f"char *{var} = calloc({max(MUTABLE_STRING_CAPACITY, len(value.encode()) + 1)}, 1);")
+                body.append(f"memcpy({var}, {_c_string(value)}, sizeof {_c_string(value)});")
+                args.append(var)
+                after.append(f"sm_s({var}); free({var});")
+            elif slot.kind == "str" and slot.by_ref:
+                body.append(f"char {var}[] = {_c_string(value)};")
+                body.append(f"const char *{var}_c = {var};")
+                args.append(f"&{var}_c")
+                after.append(f"sm_i((long long)({var}_c - {var}));")
             elif slot.kind == "str":
                 # A distinct array per argument: merged literals would alias.
                 body.append(f"char {var}[] = {_c_string(value)};")
@@ -702,7 +846,7 @@ def _write_stubs(work: Path, names: set[str]) -> Path:
     return path
 
 
-def _build_c(c_source, work, specs, results, include_dirs, seed):
+def _build_c(c_source, work, specs, results, include_dirs, seed, extra_flags=(), extra_sources=()):
     # Libraries such as printf leave a hook (`_putchar`) for the program to
     # define. Missing symbols get stubs in a separate file that report a
     # runtime error and abort: inputs that reach one count as undefined
@@ -725,10 +869,11 @@ def _build_c(c_source, work, specs, results, include_dirs, seed):
             # implicit int and implicit declarations.
             "clang", "-O0", "-g", "-w", "-Wno-error=implicit-int",
             "-Wno-error=implicit-function-declaration", "-fsanitize=address,undefined",
-            "-fno-sanitize-recover=all", "-fno-omit-frame-pointer",
+            "-fno-sanitize-recover=all", "-fno-omit-frame-pointer", *extra_flags,
             *[f"-I{item}" for item in [str(c_source.parent), *include_dirs]],
             str(harness), "-o", str(binary), "-lm",
             *([str(_write_stubs(work, stubs))] if stubs else []),
+            *[str(item) for item in extra_sources],
         ]
         built = run_command(command, work, timeout=900)
         if built.status == "passed":
@@ -841,7 +986,19 @@ def _rust_unit(index: int, spec: _UnitSpec, crate: str) -> str:
                     after.append('o.push_str(" -");')
                 continue
             wrap = (lambda text: f"Some({text})") if slot.nullable else (lambda text: text)
-            if slot.kind == "str":
+            if slot.kind == "callback":
+                body.append(_rust_callback(slot))
+                args.append(f"&mut {var}")
+            elif slot.kind == "str" and slot.mutable:
+                body.append(f"let mut {var}: String = String::from({_rust_string(value)});")
+                args.append(f"&mut {var}")
+                after.append(f"sm_s(&mut o, Some({var}.as_str()));")
+            elif slot.kind == "str" and slot.by_ref:
+                body.append(f"let {var}: String = String::from({_rust_string(value)});")
+                body.append(f"let mut {var}_c: &str = {var}.as_str();")
+                args.append(f"&mut {var}_c")
+                after.append(f"sm_i(&mut o, {var}_c.as_ptr() as i128 - {var}.as_ptr() as i128);")
+            elif slot.kind == "str":
                 body.append(f"let {var}: String = String::from({_rust_string(value)});")
                 args.append(wrap(f"{var}.as_str()"))
             elif slot.kind == "scalar":
@@ -880,6 +1037,10 @@ def _rust_unit(index: int, spec: _UnitSpec, crate: str) -> str:
                 if slot.mutable:
                     after.extend(_rust_struct_print(var, slot.struct))
         call = f"{fn}({', '.join(args)})"
+        if any(slot.kind == "callback" for slot in spec.rust_params) and spec.returns != "()":
+            # The closure borrows `o`: end that borrow before printing the result.
+            body.append(f"let sm_res = {call};")
+            call = "sm_res"
         body.extend(_rust_return(spec, call))
         body.extend(after)
         lines.append(f"        {k} => {{ " + " ".join(body) + " }")
@@ -1010,8 +1171,11 @@ def _parse_lines(text: str) -> dict[int, str]:
 def _compare(index, spec, c_binary, rust_binary, work, seed) -> UnitBehavior:
     total = len(spec.values)
     result = UnitBehavior(spec.plan.unit_id, spec.function.name, "failed", cases=total, seed=seed)
+    if spec.llm_cases:
+        result.llm_cases = spec.llm_cases
+        result.generator = GENERATOR + "+llm-inputs"
     env = dict(os.environ)
-    env["ASAN_OPTIONS"] = "detect_leaks=0:abort_on_error=0:halt_on_error=1"
+    env["ASAN_OPTIONS"] = "detect_leaks=0:abort_on_error=0:halt_on_error=1:symbolize=0"
     env["UBSAN_OPTIONS"] = "halt_on_error=1:print_stacktrace=0"
     c_lines: dict[int, str] = {}
     undefined: list[int] = []
@@ -1039,6 +1203,13 @@ def _compare(index, spec, c_binary, rust_binary, work, seed) -> UnitBehavior:
     result.undefined_cases = len(undefined)
     defined = [k for k in range(total) if k in c_lines]
     result.defined_cases = len(defined)
+    if spec.coverage:
+        # Coverage of the inputs that count: defined cases only.
+        per_case, random_cases = spec.coverage["per_case"], spec.coverage["random_cases"]
+        result.edges = spec.coverage["edges"]
+        result.guided_cases = spec.coverage["guided_cases"]
+        result.random_edges_covered = len(set().union(*(per_case[k] for k in defined if k < random_cases)))
+        result.edges_covered = len(set().union(*(per_case[k] for k in defined if k < len(per_case))))
     if result.defined_cases < MIN_DEFINED_FRACTION * total:
         result.status = "insufficient_defined_inputs"
         stopped = start < total and not (run.status == "passed")
@@ -1067,6 +1238,9 @@ def _compare(index, spec, c_binary, rust_binary, work, seed) -> UnitBehavior:
             f"{result.matched} defined inputs matched; "
             f"{result.undefined_cases} undefined-behavior inputs excluded"
         )
+        if result.edges:
+            result.weakly_validated = result.edges_covered < WEAK_COVERAGE * result.edges
+            result.reason += f"; edge coverage {result.edges_covered}/{result.edges}"
     else:
         result.reason = f"{result.mismatched}/{result.defined_cases} defined inputs differed"
     return result

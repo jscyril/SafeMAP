@@ -187,3 +187,30 @@ def test_ctype_predicate_return_is_boolean() -> None:
     count = _function("count", [ParameterInfo("c", "char")],
                       "static int count(char c) { return isalpha(c) + 1; }")
     assert "boolean_int" not in {item.idiom_type for item in detect_idioms(count)}
+
+
+def test_pointers_passed_around_a_call_cycle_are_borrows() -> None:
+    param = ParameterInfo("s", "struct state *", True, False)
+    # Recursive descent: expr -> term -> expr; only term writes a field.
+    expr = _function("expr", [param], "int expr(struct state *s) { int v = term(s); return v; }")
+    term = _function("term", [param], "int term(struct state *s) { s->pos++; return s->pos ? expr(s) : 0; }")
+    reader = _function("peek", [param], "int peek(struct state *s) { return look(s) + look2(s); }")
+    look = _function("look", [param], "int look(struct state *s) { return peek(s); }")
+    look2 = _function("look2", [param], "int look2(struct state *s) { return look(s); }")
+    resolve_passed_pointers([expr, term, reader, look, look2])
+    assert expr.pointer_facts[0].usage_kind == "mutable_borrow"
+    assert term.pointer_facts[0].usage_kind == "mutable_borrow"
+    assert {f.pointer_facts[0].usage_kind for f in (reader, look, look2)} == {"input_borrow"}
+
+    # One member that escapes (`keep` is unknown) poisons the whole cycle.
+    a = _function("a", [param], "int a(struct state *s) { return b(s); }")
+    b = _function("b", [param], "int b(struct state *s) { keep(s); return a(s); }")
+    resolve_passed_pointers([a, b])
+    assert {a.pointer_facts[0].usage_kind, b.pointer_facts[0].usage_kind} == {"unknown_raw_pointer"}
+
+
+def test_void_cast_is_not_a_use() -> None:
+    param = ParameterInfo("self", "struct parser *", True, False)
+    function = _function("err", [param, ParameterInfo("n", "int")], "int err(struct parser *self, int n) { (void)self; return n; }")
+    resolve_passed_pointers([function])
+    assert function.pointer_facts[0].usage_kind == "input_borrow"

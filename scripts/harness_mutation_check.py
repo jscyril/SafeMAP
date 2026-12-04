@@ -26,6 +26,7 @@ if str(REPO_ROOT) not in sys.path:
 
 from safemap.models import CAnalysis, MigrationPlan, ProjectInfo, from_dict  # noqa: E402
 from safemap.process import run_command  # noqa: E402
+from safemap.validation.llm_inputs import load as load_extra_inputs  # noqa: E402
 from safemap.validation.unit_harness import validate_units  # noqa: E402
 
 OPERATORS = (
@@ -64,6 +65,8 @@ def main() -> None:
     parser.add_argument("--cases", type=int, default=300)
     parser.add_argument("--max-mutants", type=int, default=8)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--random-only", action="store_true", help="disable coverage-guided inputs (baseline)")
+    parser.add_argument("--extra-inputs", type=Path, help="frozen LLM-written inputs (scripts/generate_llm_inputs.py)")
     args = parser.parse_args()
     run = args.run_dir.resolve()
     project = from_dict(ProjectInfo, json.loads((run / "project.json").read_text()))
@@ -72,8 +75,14 @@ def main() -> None:
     metrics = json.loads((run / "reports/metrics.json").read_text())
     accepted = metrics.get("fully_safe_accepted_unit_ids", [])
     crate = run / "final" / "rust"
+    c_file = Path(project.c_files[0])
+    if not c_file.exists() and "external_corpus/" in str(c_file):
+        # The run's checkout is gone; the repository keeps the same (hashed) sources.
+        c_file = REPO_ROOT / "external_corpus" / str(c_file).split("external_corpus/", 1)[1]
     lib = (crate / "src" / "lib.rs").read_text(encoding="utf-8")
-    report = {"run": str(run), "cases": args.cases, "units": []}
+    extra = load_extra_inputs(args.extra_inputs)
+    report = {"run": str(run), "cases": args.cases, "guided": not args.random_only,
+              "extra_inputs": str(args.extra_inputs) if args.extra_inputs else None, "units": []}
     for unit_id in accepted:
         outcome = json.loads((run / "synthesis" / f"{unit_id}.json").read_text())
         original = outcome["rust_code"]
@@ -88,9 +97,9 @@ def main() -> None:
                     entry["mutants"].append({"mutant": label, "result": "stillborn"})
                     continue
                 result = validate_units(
-                    Path(project.c_files[0]), copy, Path(temp) / "work",
+                    c_file, copy, Path(temp) / "work",
                     analysis.functions, plans, analysis.structs, [unit_id],
-                    cases=args.cases, seed=1,
+                    cases=args.cases, seed=1, guided=not args.random_only, extra_inputs=extra,
                 )[unit_id]
                 # Only an observed output mismatch is a kill; a harness or
                 # oracle problem says nothing about the harness's strength.

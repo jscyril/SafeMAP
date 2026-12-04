@@ -156,13 +156,212 @@ lost in a reboot; only the tables above remain).
 
 **v3 on development data, three runs: 65–71 / 353** (v2: 36–37 / 356).
 
+## After the SQJ rejection (2026-12-01)
+
+The editor's concerns: about 10% coverage, evidence from few projects, and
+mutants that survive the acceptance check. Changes in response:
+
+Stronger behavioral validation (`validation/coverage_guided.py`):
+
+- **Coverage-guided inputs.** The C oracle is built with SanitizerCoverage
+  (`trace-pc-guard,pc-table`) on the target functions only. Inputs that reach
+  a new edge of the function are kept and mutated for up to six rounds of 400
+  candidates. Mutations use the C body's character and string literals
+  (keywords, delimiters), integer constants and boundary steps. The kept
+  inputs are added to the unchanged seeded random cases. In the v1 mutation
+  study 12 of 13 survivors were input gaps.
+- **Coverage reported per unit**: `edges`, `random_edges_covered`,
+  `edges_covered`, `guided_cases` in `unit_behavior.json`. A passing unit
+  below 80% edge coverage is flagged `weakly_validated` (still accepted;
+  reported separately). Generator id `safemap-unit-harness-v2`.
+- `scripts/harness_mutation_check.py --random-only` gives the v2 harness as a
+  baseline for the same mutants.
+
+More units reach translation:
+
+- **Callback parameters** (C's closure idiom, `pointer_classifier.resolve_callbacks`):
+  a function-pointer parameter that is only called or forwarded becomes
+  `&mut dyn FnMut(..)`, and a `void *` context that is only handed to it is
+  dropped (the closure captures it). Greatest fixed point, so mutually
+  recursive formatters resolve. The harness passes a recording callback in C
+  and a recording closure in Rust; every call and its arguments are part of
+  the compared output, and the callback returns its call count.
+- **Pointers passed around call cycles** (recursive descent): a second,
+  optimistic pass of `resolve_passed_pointers` takes the greatest fixed point.
+- **`(void)p;`** is not a use; a pointer parameter that is never used is a
+  read-only borrow.
+- **Bug: slice lengths.** Every length-named parameter was dropped from the
+  Rust signature whenever any slice existed, and the slice was paired with the
+  first length-named parameter (`maxlen` instead of `len`). The pairing now
+  prefers the parameter right after the pointer and only that one is dropped
+  (`PointerFact.length`).
+
+Less model variance:
+
+- **Behavioral retries** (`translation.max_behavior_retries`, 2 in the v3
+  configurations, 0 by default so v2 configurations reproduce): a compiled
+  LLM unit that fails differential testing gets the first counterexample back.
+  The feedback check uses seed `validation.seed + 7919`, so the inputs shown
+  to the model are never the acceptance inputs.
+
+Front end on development data (`scripts/front_end_funnel.py`): candidates
+250 -> 271, planned and harnessable 106 -> 110 (printf 3 -> 7). Most new
+tinyexpr candidates stop at the planner: `struct state` has pointer fields.
+
+LLM-written inputs (`validation/llm_inputs.py`, `scripts/generate_llm_inputs.py`):
+
+- For a function still below 80% edge coverage after random and
+  coverage-guided inputs, a model reads the C function (never a
+  translation) and writes inputs aimed at the branches not yet taken, two
+  rounds of 16. An input is kept only if it reaches a new edge. Model
+  replies are type- and range-checked per slot; anything else is refused,
+  not clamped.
+- The inputs are generated **once per corpus, before any translation**, and
+  frozen in a JSON file keyed by the C file's hash, the function and the
+  target signature (`validation.extra_inputs`). Every lane is tested on the
+  same inputs, final acceptance alone uses them (the feedback check never
+  does), and runs are reproducible without the model. A unit tested with
+  them reports `llm_cases` and generator `safemap-unit-harness-v2+llm-inputs`.
+- `scripts/harness_mutation_check.py --extra-inputs FILE` measures what they
+  add against the same mutants.
+- Limitation: ablation lanes whose plans give a different signature get no
+  frozen inputs for that unit.
+
+Best-of-k sampling (`translation.behavior_samples`, 3 in the v3
+configurations, 1 by default so earlier configurations reproduce): a unit
+whose LLM translation does not pass the feedback check after its behavioral
+retries gets a further independent sample at `sample_temperature` (0.7). The
+first sample that passes the feedback check is kept, otherwise the one with
+the fewest mismatches. Selection uses only the feedback seed, so acceptance
+inputs stay unseen. Each unit records `samples` in `synthesis/summary.json`.
+Report the result as best-of-3 next to the single-sample runs 1-3.
+
+Positioning. A survey of 34 LLM C-to-Rust translators (Hassnain, "Re-Testing
+LLM-Based C-to-Rust Translations Against Their Original C", arXiv 2611.23839)
+found that the tools' own checks accepted 86 defective translations, 81 of
+them because no checked input exposed the defect, and that only one tool
+reported testing its check. Its recommendations are what SafeMAP's
+acceptance check already does: compare every output against the C on inputs
+the repair loop never saw (seed + 7919 for feedback), exclude only inputs
+with C undefined behavior, and test the check (mutation analysis of every
+accepted unit). Cite it in the resubmission. Related input generation:
+ACToR (arXiv 2510.03879, adversarial input search) and RustAssure
+(ASE 2025, differential symbolic testing).
+
+Claude Code as a provider (`llm.provider: claude_code` or
+`claude_code_agent`, `ClaudeCodeClient`):
+
+- Requests go to `claude -p` inside a bubblewrap sandbox that holds only a
+  fresh working folder, the Claude Code binary and, for the agent, the Rust
+  toolchain read-only. The SafeMAP repository, `~/.claude` (memory,
+  transcripts, settings, CLAUDE.md) and MCP servers are not visible; only the
+  login file is bound in. SafeMAP's system prompt replaces Claude Code's.
+- `claude_code`: no tools; answers SafeMAP's prompts
+  (`research/v3_development_claude_code.yaml`, Sonnet 4.6).
+- `claude_code_agent`: file and shell tools on a Cargo crate, used only with
+  `--mode llm_only` (`research/v3_agent_baseline.yaml`): the agent gets the
+  direct lane's prompt (C sources, planned signatures and types, nothing of
+  SafeMAP's analysis), may build and test, and its `src/lib.rs` is scored by
+  the unchanged per-unit acceptance check. Full transcripts are kept in
+  `llm.transcript_dir`; check them for network use (the network is shared
+  because the API needs it).
+- The CLI does not expose temperature or max_tokens: every request,
+  including the first best-of-k sample, uses Claude Code's default. Usage
+  limits abort the run as a provider outage (resume from the checkpoint).
+- Report it as: "Claude Sonnet 4.6 (`claude-sonnet-4-6`) through the Claude
+  Code CLI v2.1.334 in non-interactive mode, sandboxed, with SafeMAP's system
+  prompt and no settings or MCP servers; [no tools | file and shell tools];
+  sampling temperature was the CLI default and could not be set."
+
+## Claude Code development run and buffer typing (2026-12-04)
+
+**cc_run1** (`research/v3_development_claude_code.yaml`, Sonnet 4.6 through
+the Claude Code CLI 2.1.334, best-of-3): **79 / 353** accepted (Flash-Lite
+run 3: 71). argparse 2, json-parser 1, printf 2, semver 21, tiny-AES-c 7,
+tiny-regex-c 9, microtar 2, parson 8, sds 4, tinyexpr 23. Raw outputs:
+`SafeMAP_versions/v3/raw_runs/cc_run1` and `cc_run1_part2`. Of the 68 units
+not accepted in the first six libraries, 49 never reached the model (front
+end), 8 were excluded for C undefined behaviour on most inputs, and 1 was a
+wrong translation, so the front end, not the model, limits acceptance.
+
+Front-end changes in response (general C patterns, not per-library rules):
+
+- **Constant-extent buffers.** A pointer whose every use is a subscript
+  bounded by a constant (`buf[i]` under `for (i = 0; i < N; ...)`, a literal
+  index) or a mem* call with a constant size gets extent N
+  (`c_analyzer._inferred_extent`, libclang constant evaluation, so macros
+  and `#if` configuration are resolved). It is planned `&[T; N]` /
+  `&mut [T; N]`. Plain `char *` is excluded (a string, not a 1-byte array).
+  Fixes `iv: &str` in tiny-AES-c, whose short random strings made C read
+  past the end on half the inputs.
+- **Strings edited in place.** A plain `char *` used only through library
+  string calls (`strcat(s, ..)`, `memmove(s + i, ..)`, `strlen(s)`),
+  subscripts, or passed whole to a project function taking a string is
+  `mutable_c_string` (`&mut String`) when written, else `&str`
+  (`Option<&str>` when checked for NULL). Stored, returned, moved or aliased
+  pointers (`p = strchr(s, c)`) are not resolved. The harness gives the C
+  call a 4096-byte zeroed buffer holding the input and compares the string
+  after the call; writing past the buffer is C undefined behaviour.
+- **Write detection.** `buf[i] ^= x` and other compound assignments now
+  count as writes, and `buf[i] == x` no longer does (two read-only slices
+  were planned `&mut`).
+- **Harness.** Fixed-size byte arrays are filled with random bytes on half
+  the inputs; text padded with zeros left the tail of a key always 0, and a
+  translation that skipped the last byte passed.
+
+- **NULL test in a ternary.** `return p ? p->count : 0;` was read as the
+  pointer escaping; it is a truth test like `if (p)`. Unlocks parson's
+  `json_value_get_type`, `json_type`, `json_array_get_count`,
+  `json_object_get_count` (no C undefined behaviour on any input).
+- **String read cursors.** A `const char **p` whose every use, on the clang
+  AST with macros expanded, is a cursor use (`**p`, `(*p)++`, `*p += n`,
+  `*p = q`, `*p` read) or is handed on to another such parameter
+  (fixed point over the call graph) is planned `&mut &str`. A cast of `*p`,
+  `&*p`, or `p` itself moved, stored or compared leaves it refused. The
+  harness passes a cursor into its own copy of the input and compares the
+  return value and how far the cursor moved (`cur - buf` in C, the pointer
+  difference in Rust); a translation that returns the right number but
+  leaves the cursor one byte short fails. Unlocks parson `skip_quotes`,
+  `get_quoted_string` and printf `_atoi` (no C undefined behaviour on any
+  input). parson's `parse_*_value` lose this issue but stay refused on their
+  `JSON_Value *` return; `parse_utf16` also writes through `char **processed`.
+
+Front end on the ten development libraries: 110 -> 124 planned units, 123
+harnessable (`re_print` takes an array of structs). New: semver
+`concat_char`, `concat_num`, `strcut`, `semver_clean`, `semver_render`;
+tiny-AES-c `XorWithIv`. Not covered: extents from index arithmetic
+(`KeyExpansion`), so `AES_init_ctx_iv` still passes a short `key` (C
+undefined behaviour on every input).
+
+Not attempted: field-level typing of the remaining structs. What blocks them
+is data-structure design, not a missing rule: parson's tagged union
+(`json_value_t.value`), hash table (`names`/`values`/`cells`) and value
+arrays; microtar's function-pointer fields and `void *stream`; regex_t's
+char/pointer union; argparse's `argv`/`usages`. A union's members share
+storage, so the harness cannot set them independently, and a table or tree
+is valid only when built through the library's own functions. Per-function
+differential testing cannot validate these units; it would take module-level
+translation tested through the public API.
+
+Also not attempted: typing returned pointers (46 refusals "returned pointer
+aliases caller-owned data"). On the development set every unit refused only
+for this returns a pointer to a struct that is refused for its own fields:
+parson's and json-parser's `JSON_Value`/`json_value` (tagged unions; the
+`json_value_init_*` constructors allocate, so the label is inaccurate for
+them), tiny-regex-c's static `regex_t` array (union), tinyexpr's
+`te_variable` table entry (`void *`). Returned `char *` is already planned
+`Option<String>`. A rule here would unlock no unit until those structs are
+typed. `char **argv` lists (sds `sdsjoin`, argparse) are likewise left: every
+such unit is refused for other reasons.
+
 ## Evaluating v3
 
-The ten v2 held-out libraries informed these changes and are now development
-data. A v3 result needs a newly selected, sealed held-out corpus (the
-`safemap_v2_candidates` pool minus the libraries already used) and a freeze
-record, following the v2 protocol. Use `research/v3_development.yaml` for
-development runs; it is the v2 configuration with per-unit Clippy on.
+The ten v2 held-out libraries are development data. The v3 held-out corpus
+(20 libraries from the clib registry, one per owner, seeded draw) is selected
+by `research/V3_EVALUATION_PROTOCOL.md` and frozen in
+`research/v3_heldout_corpus_manifest.json`; it is sealed with the
+implementation freeze, before any SafeMAP execution on it. Use
+`research/v3_development.yaml` for development runs.
 
 ## Not done yet
 
@@ -170,7 +369,8 @@ development runs; it is the v2 configuration with per-unit Clippy on.
   most of its refusals, including the returned-pointer ones. Needs whole
   data-structure translation (an arena or `Rc`/`Weak`) and API-level
   differential tests rather than per-function ones.
-- Callback parameters (printf's `out`), `void *` user data.
+- Callbacks stored in struct fields (microtar's `tar->read`, argparse).
+- Structs with pointer fields (tinyexpr's `state`: a `const char *` cursor).
 - Mutable `char *` buffers without a length (`&mut String`); sds strings keep a
   header before the pointer and must stay excluded.
 - Pointer-to-pointer outputs (`const char **end`).

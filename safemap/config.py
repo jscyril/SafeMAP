@@ -30,6 +30,15 @@ class TranslationConfig:
     allow_c2rust_fallback_as_success: bool = False
     max_units: int | None = None
     max_repair_attempts: int = 5
+    # LLM retries for a compiled unit that fails differential testing. The
+    # counterexample comes from a different seed than final acceptance.
+    max_behavior_retries: int = 0
+    # Independent LLM samples per unit; the first that passes the feedback
+    # check (never the acceptance inputs) is kept, else the one with the
+    # fewest mismatches. 1 reproduces earlier configurations.
+    behavior_samples: int = 1
+    # Temperature for samples after the first (the first uses llm.temperature).
+    sample_temperature: float = 0.7
     direct_llm_max_c_loc: int = 500
     automatic_confidence_threshold: float = 0.75
     # "unit": per-unit synthesis, compile gating, and per-unit acceptance.
@@ -57,6 +66,8 @@ class LLMConfig:
     # Providers to use, in order, once this one is out of quota. Each entry
     # overrides fields of this section (model, base_url, api_key_env, ...).
     fallbacks: list = field(default_factory=list)
+    # claude_code_agent: where full agent transcripts are kept (audit trail).
+    transcript_dir: str | None = None
 
 
 @dataclass
@@ -76,6 +87,9 @@ class ValidationConfig:
     miri: bool | None = None
     differential_testing: bool | None = None
     differential_test_inputs: int = 1000
+    # Frozen LLM-written inputs (scripts/generate_llm_inputs.py), added at
+    # acceptance only; never shown to the repair loop.
+    extra_inputs: str | None = None
     seed: int = 0
     timeout_seconds: float = 120.0
 

@@ -10,6 +10,9 @@ from .safe_synthesizer import detect_synthesis_rule
 from .signature_generator import plan_signature
 
 SAFE_PATTERNS = {
+    "string_cursor_ref",
+    "mutable_c_string",
+    "nullable_c_string",
     "array_reference",
     "c_string_cursor",
     "input_borrow",
@@ -24,6 +27,8 @@ SAFE_PATTERNS = {
     "c_string",
     "boolean_int",
     "struct_pointer",
+    "callback",
+    "callback_context",
 }
 
 

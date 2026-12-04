@@ -32,6 +32,7 @@ from .translation.migration_planner import create_migration_plans
 from .translation.rewriter import rewrite_function
 from .translation.safe_synthesizer import synthesize_safe_crate
 from .translation.unit_synthesis import render_struct_prelude, synthesize_units
+from .validation.llm_inputs import load as load_extra_inputs
 from .validation.unit_harness import validate_units
 from .repair.compiler_repair import repair_function
 from .validation.validator import validate_project
@@ -526,6 +527,10 @@ def _unit_engine(
             if config.translation.use_validation_feedback else 0
         ),
         guided=config.translation.prompt_guidance,
+        behavior_check=_feedback_check(project, analysis, store, config, final_root),
+        max_behavior_retries=config.translation.max_behavior_retries,
+        behavior_samples=config.translation.behavior_samples,
+        sample_temperature=config.translation.sample_temperature,
     )
     store.write_json("synthesis/summary.json", [item.to_dict() for item in outcomes])
     if getattr(llm, "switches", None):
@@ -534,6 +539,24 @@ def _unit_engine(
         project, analysis, units, plans, eligibility, store, config,
         baseline_metrics, final_root, outcomes,
     )
+
+
+def _feedback_check(project, analysis, store, config, final_root):
+    """Per-unit differential check for LLM behavior feedback, on a seed that
+    final acceptance does not use (feedback never shows acceptance inputs)."""
+    feedback = config.translation.max_behavior_retries or config.translation.behavior_samples > 1
+    if (not feedback or len(project.c_files) != 1
+            or not config.validation.run_differential_tests):
+        return None
+
+    def check(plan):
+        return validate_units(
+            Path(project.c_files[0]), final_root, store.path(f"validation/feedback/{plan.unit_id}"),
+            analysis.functions, [plan], analysis.structs, [plan.unit_id],
+            cases=config.validation.differential_test_inputs,
+            seed=config.validation.seed + 7919,
+        ).get(plan.unit_id)
+    return check
 
 
 def _score_unit_crate(
@@ -608,6 +631,7 @@ def _score_unit_crate(
             analysis.functions, plans, analysis.structs, checkable,
             cases=config.validation.differential_test_inputs,
             seed=config.validation.seed,
+            extra_inputs=load_extra_inputs(config.validation.extra_inputs),
         )
     store.write_json("validation/results.json", validation)
     store.write_json("validation/unit_behavior.json", {key: item.to_dict() for key, item in behaviors.items()})
@@ -716,6 +740,7 @@ def _direct_unit_acceptance(
             analysis.functions, contract, analysis.structs, matching,
             cases=config.validation.differential_test_inputs,
             seed=config.validation.seed,
+            extra_inputs=load_extra_inputs(config.validation.extra_inputs),
         )
     store.write_json("validation/unit_behavior.json", {key: item.to_dict() for key, item in behaviors.items()})
     accepted = []

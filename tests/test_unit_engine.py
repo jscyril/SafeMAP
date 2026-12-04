@@ -182,6 +182,16 @@ def test_projection_follows_bare_arguments_into_callees() -> None:
     assert "read_p" in projection_issue(bad_caller, "w", struct, functions)
 
 
+def test_ternary_null_test_is_not_an_escape() -> None:
+    struct = StructInfo("s", [{"name": "n", "type": "int"}, {"name": "p", "type": "int *"}], "a.c", 1)
+    getter = FunctionInfo("count", "int", [ParameterInfo("v", "const struct s *", True, True)],
+                          "int count(const struct s *v) { return v ? v->n : 0; }", "a.c", 1, 1)
+    keeper = FunctionInfo("keep", "int", [ParameterInfo("v", "struct s *", True)],
+                          "int keep(struct s *v) { saved = v ? v : 0; return 0; }", "a.c", 1, 1)
+    assert projection_issue(getter, "v", struct) is None
+    assert "escapes" in projection_issue(keeper, "v", struct)
+
+
 def test_planner_rejects_types_it_cannot_map() -> None:
     function = FunctionInfo(
         "copy", "void *",
@@ -369,3 +379,385 @@ def test_missing_program_hook_does_not_block_other_units(tmp_path: Path) -> None
     assert behavior["is_digit"].status == "passed", behavior["is_digit"].reason
     # Every call reaches the missing hook: no defined C behavior to compare.
     assert behavior["emit"].status == "insufficient_defined_inputs"
+
+
+KEYWORD_SOURCE = """
+#include <string.h>
+int keyword(const char *s) {
+    if (strcmp(s, "begin") == 0) return 1;
+    if (s[0] == '#') return 2;
+    return 0;
+}
+"""
+
+# Wrong only on the exact keyword "begin", which random strings never produce.
+WRONG_KEYWORD = """pub fn keyword(s: &str) -> i32 {
+    if s == "begin" { 3 } else if s.starts_with('#') { 2 } else { 0 }
+}"""
+
+
+def test_coverage_guided_inputs_reach_a_keyword_branch(tmp_path: Path) -> None:
+    project, analysis, units, plans, store = _plan(tmp_path, KEYWORD_SOURCE)
+    crate = store.path("final/rust")
+    outcomes = synthesize_units(
+        analysis, units, plans, crate, store, project_name="proj", source_files=project.c_files,
+        client=StaticLLMClient({"int keyword": WRONG_KEYWORD}), max_repair_attempts=0,
+    )
+    compiled = [item.unit_id for item in outcomes if item.status == "compiled"]
+    assert compiled
+
+    def run(guided: bool):
+        return next(iter(validate_units(
+            Path(project.c_files[0]), crate, store.path(f"validation/{guided}"),
+            analysis.functions, plans, analysis.structs, compiled, cases=200, seed=3, guided=guided,
+        ).values()))
+
+    assert run(False).status == "passed"  # the input gap this closes
+    guided = run(True)
+    assert guided.status == "failed", guided.reason
+    assert guided.guided_cases > 0
+    assert guided.random_edges_covered < guided.edges_covered <= guided.edges
+
+
+def test_behavior_retry_sends_a_counterexample_and_keeps_the_fix(tmp_path: Path) -> None:
+    source = """
+int clamp_add(int a, int b) {
+    int total = a + b;
+    if (total > 50) return 50;
+    return total;
+}
+"""
+    project, analysis, units, plans, store = _plan(tmp_path, source)
+    crate = store.path("final/rust")
+    client = StaticLLMClient([WRONG_CLAMP, CORRECT_CLAMP])
+
+    def check(plan):
+        return validate_units(
+            Path(project.c_files[0]), crate, store.path(f"validation/feedback/{plan.unit_id}"),
+            analysis.functions, [plan], analysis.structs, [plan.unit_id], cases=200, seed=11,
+        ).get(plan.unit_id)
+
+    outcomes = synthesize_units(
+        analysis, units, plans, crate, store, project_name="proj", source_files=project.c_files,
+        client=client, max_repair_attempts=0, behavior_check=check, max_behavior_retries=2,
+    )
+    outcome = next(item for item in outcomes if item.function == "clamp_add")
+    assert outcome.status == "compiled"
+    assert outcome.behavior_retries == 1 and outcome.llm_calls == 2
+    assert outcome.rust_code == CORRECT_CLAMP
+    prompt = (store.path("prompts") / f"{outcome.unit_id}_behavior_1.txt").read_text()
+    assert "behaves differently" in prompt and "C output" in prompt
+
+
+CALLBACK_SOURCE = """
+#include <stddef.h>
+typedef void (*out_fn)(char c, void *ctx, size_t idx);
+size_t emit_rev(out_fn out, void *ctx, size_t idx, const char *buf, size_t len) {
+    while (len) { out(buf[--len], ctx, idx++); }
+    return idx;
+}
+"""
+
+EMIT_REV = """pub fn emit_rev(out: &mut dyn FnMut(i8, u64), idx: u64, buf: &[u8]) -> u64 {
+    let mut idx = idx;
+    for &b in buf.iter().rev() { out(b as i8, idx); idx += 1; }
+    idx
+}"""
+
+
+def test_callback_parameter_becomes_a_closure_and_calls_are_compared(tmp_path: Path) -> None:
+    _, _, plans = _run(tmp_path / "plan", {"size_t emit_rev": EMIT_REV}, CALLBACK_SOURCE)
+    # The context pointer is captured by the closure; `len` is the slice's.
+    assert plans[0].target_signature == (
+        "pub fn emit_rev(out: &mut dyn FnMut(i8, u64), idx: u64, buf: &[u8]) -> u64"
+    )
+    _, good, _ = _run(tmp_path / "good", {"size_t emit_rev": EMIT_REV}, CALLBACK_SOURCE)
+    assert good["emit_rev"].status == "passed", good["emit_rev"].reason
+    forward = EMIT_REV.replace(".rev()", "")
+    _, bad, _ = _run(tmp_path / "bad", {"size_t emit_rev": forward}, CALLBACK_SOURCE)
+    assert bad["emit_rev"].status == "failed"
+    assert "@" in bad["emit_rev"].first_mismatch["c"]
+
+
+# A threshold that is no literal of the body: mutation of mined constants
+# (300003 +- 1, 3, powers of two) does not reach a = 100001.
+MAGIC_SOURCE = """
+int magic(int a) {
+    if (a * 3 == 300003) return 1;
+    return 0;
+}
+"""
+
+WRONG_MAGIC = "pub fn magic(a: i32) -> i32 { let _ = a; 0 }"
+
+
+def test_frozen_llm_inputs_close_a_gap_mutation_misses(tmp_path: Path) -> None:
+    from safemap.validation import llm_inputs
+    from safemap.validation.coverage_guided import guide
+    from safemap.validation.unit_harness import build_specs
+
+    project, analysis, units, plans, store = _plan(tmp_path, MAGIC_SOURCE)
+    crate = store.path("final/rust")
+    outcomes = synthesize_units(
+        analysis, units, plans, crate, store, project_name="proj", source_files=project.c_files,
+        client=StaticLLMClient({"int magic": WRONG_MAGIC}), max_repair_attempts=0,
+    )
+    compiled = [item.unit_id for item in outcomes if item.status == "compiled"]
+    c_file = Path(project.c_files[0])
+
+    # Generation sees only the C function; out-of-range and mistyped inputs are refused.
+    specs, _ = build_specs(c_file, analysis.functions, plans, analysis.structs, compiled, cases=200, seed=3)
+    guide(specs, c_file, tmp_path / "cov", [], 3)
+    reply = '```json\n[{"a": 100001}, {"a": "x"}, {"a": 99999999999}, {"a": 7}]\n```'
+    client = StaticLLMClient({"int magic": reply})
+    frozen = llm_inputs.generate(specs, client, c_file, tmp_path / "gen", [], 3, threshold=1.01, rounds=1)
+    entry = frozen[llm_inputs.input_key(c_file, "magic")]
+    assert entry["inputs"] == [{"a": 100001}]  # the only one reaching a new edge
+    assert entry["edges_after"] > entry["edges_before"]
+
+    def run(extra):
+        return next(iter(validate_units(
+            c_file, crate, tmp_path / f"v{bool(extra)}", analysis.functions, plans, analysis.structs,
+            compiled, cases=200, seed=3, extra_inputs=extra,
+        ).values()))
+
+    assert run(None).status == "passed"  # the gap
+    closed = run(frozen)
+    assert closed.status == "failed" and closed.llm_cases == 1
+    assert closed.generator.endswith("+llm-inputs")
+    # Another signature (or source) gets none.
+    entry["signature"] = "pub fn magic(a: i64) -> i32"
+    assert run(frozen).status == "passed"
+
+
+def test_behavior_samples_keep_the_first_that_passes_feedback(tmp_path: Path) -> None:
+    source = """
+int clamp_add(int a, int b) {
+    int total = a + b;
+    if (total > 50) return 50;
+    return total;
+}
+"""
+    project, analysis, units, plans, store = _plan(tmp_path, source)
+    crate = store.path("final/rust")
+    seen = []
+
+    class Client(StaticLLMClient):
+        def generate(self, prompt, system_prompt=None, **kwargs):
+            seen.append(kwargs.get("temperature"))
+            return super().generate(prompt, system_prompt)
+
+    def check(plan):
+        return validate_units(
+            Path(project.c_files[0]), crate, store.path(f"validation/feedback/{len(seen)}"),
+            analysis.functions, [plan], analysis.structs, [plan.unit_id], cases=200, seed=11,
+        ).get(plan.unit_id)
+
+    outcomes = synthesize_units(
+        analysis, units, plans, crate, store, project_name="proj", source_files=project.c_files,
+        client=Client([WRONG_CLAMP, CORRECT_CLAMP, WRONG_CLAMP]), max_repair_attempts=0,
+        behavior_check=check, max_behavior_retries=0, behavior_samples=3, sample_temperature=0.7,
+    )
+    outcome = next(item for item in outcomes if item.function == "clamp_add")
+    assert outcome.status == "compiled" and outcome.rust_code == CORRECT_CLAMP
+    assert outcome.samples == 2 and seen == [None, 0.7]  # stops at the first pass
+    assert (store.path("prompts") / f"{outcome.unit_id}_sample1_synthesis.txt").exists()
+
+
+def test_behavior_samples_fall_back_to_the_fewest_mismatches(tmp_path: Path) -> None:
+    source = """
+int clamp_add(int a, int b) {
+    int total = a + b;
+    if (total > 50) return 50;
+    return total;
+}
+"""
+    project, analysis, units, plans, store = _plan(tmp_path, source)
+    crate = store.path("final/rust")
+    always_wrong = "pub fn clamp_add(a: i32, b: i32) -> i32 { a.wrapping_sub(b).wrapping_add(1000) }"
+
+    def check(plan):
+        return validate_units(
+            Path(project.c_files[0]), crate, store.path("validation/feedback"),
+            analysis.functions, [plan], analysis.structs, [plan.unit_id], cases=200, seed=11,
+        ).get(plan.unit_id)
+
+    outcomes = synthesize_units(
+        analysis, units, plans, crate, store, project_name="proj", source_files=project.c_files,
+        client=StaticLLMClient([always_wrong, WRONG_CLAMP]), max_repair_attempts=0,
+        behavior_check=check, max_behavior_retries=0, behavior_samples=2,
+    )
+    outcome = next(item for item in outcomes if item.function == "clamp_add")
+    assert outcome.samples == 2 and outcome.rust_code == WRONG_CLAMP
+
+
+def test_behavior_samples_stop_on_a_verdict_about_the_c_side(tmp_path: Path) -> None:
+    from safemap.validation.unit_harness import UnitBehavior
+
+    source = """
+int clamp_add(int a, int b) {
+    int total = a + b;
+    if (total > 50) return 50;
+    return total;
+}
+"""
+    project, analysis, units, plans, store = _plan(tmp_path, source)
+    calls = []
+
+    def check(plan):  # undefined behavior on most inputs: no sample can change this
+        calls.append(plan.unit_id)
+        return UnitBehavior(plan.unit_id, plan.function, "insufficient_defined_inputs")
+
+    outcomes = synthesize_units(
+        analysis, units, plans, store.path("final/rust"), store, project_name="proj",
+        source_files=project.c_files, client=StaticLLMClient([WRONG_CLAMP, CORRECT_CLAMP]),
+        max_repair_attempts=0, behavior_check=check, max_behavior_retries=2, behavior_samples=3,
+    )
+    outcome = next(item for item in outcomes if item.function == "clamp_add")
+    assert outcome.samples == 1 and len(calls) == 1 and outcome.rust_code == WRONG_CLAMP
+
+
+BLOCK_SOURCE = """
+#include <stdint.h>
+#include <string.h>
+#define BLOCK 16
+
+void xor_block(uint8_t *buf, const uint8_t *key) {
+    uint8_t i;
+    for (i = 0; i < BLOCK; ++i) buf[i] ^= key[i];
+}
+
+struct ctx { uint8_t iv[BLOCK]; };
+
+void set_iv(struct ctx *c, const uint8_t *iv) {
+    memcpy(c->iv, iv, BLOCK);
+}
+"""
+
+XOR_BLOCK = """pub fn xor_block(buf: &mut [u8; 16], key: &[u8; 16]) -> () {
+    for i in 0..16 { buf[i] ^= key[i]; }
+}"""
+
+# Skips the last byte: only the printed buffer shows it.
+WRONG_XOR_BLOCK = """pub fn xor_block(buf: &mut [u8; 16], key: &[u8; 16]) -> () {
+    for i in 0..15 { buf[i] ^= key[i]; }
+}"""
+
+
+def test_constant_bounded_buffers_become_fixed_arrays(tmp_path: Path) -> None:
+    _, _, _, plans, _ = _plan(tmp_path / "plan", BLOCK_SOURCE)
+    plan = {item.function: item for item in plans}
+    assert plan["xor_block"].target_signature == \
+        "pub fn xor_block(buf: &mut [u8; 16], key: &[u8; 16]) -> ()", plan["xor_block"].reason
+    # memcpy with a constant size: 16 bytes, not a `&str` read up to a NUL.
+    assert "iv: &[u8; 16]" in plan["set_iv"].target_signature
+    _, good, _ = _run(tmp_path / "good", {"void xor_block": XOR_BLOCK}, BLOCK_SOURCE)
+    assert good["xor_block"].status == "passed", good["xor_block"].reason
+    assert good["xor_block"].undefined_cases == 0
+    _, bad, _ = _run(tmp_path / "bad", {"void xor_block": WRONG_XOR_BLOCK}, BLOCK_SOURCE)
+    assert bad["xor_block"].status == "failed"
+
+
+STRING_EDIT_SOURCE = """
+#include <stdio.h>
+#include <string.h>
+
+static void append_num(char *str, int x, char *sep) {
+    char buf[32] = {0};
+    if (sep == NULL) sprintf(buf, "%d", x);
+    else sprintf(buf, "%s%d", sep, x);
+    strcat(str, buf);
+}
+
+int cut(char *str, int begin, int len) {
+    size_t l = strlen(str);
+    if (begin < 0 || len < 0 || begin > (int)l) return -1;
+    if (begin + len > (int)l) len = l - begin;
+    memmove(str + begin, str + begin + len, l - len + 1 - begin);
+    return len;
+}
+
+char *alias(char *s) { return s; }
+"""
+
+APPEND_NUM = """pub fn append_num(str: &mut String, x: i32, sep: Option<&str>) -> () {
+    match sep {
+        None => str.push_str(&x.to_string()),
+        Some(sep) => { str.push_str(sep); str.push_str(&x.to_string()); }
+    }
+}"""
+
+# Ignores the separator.
+WRONG_APPEND_NUM = """pub fn append_num(str: &mut String, x: i32, sep: Option<&str>) -> () {
+    let _ = sep;
+    str.push_str(&x.to_string());
+}"""
+
+
+def test_strings_edited_in_place_become_mut_string(tmp_path: Path) -> None:
+    _, _, _, plans, _ = _plan(tmp_path / "plan", STRING_EDIT_SOURCE)
+    plan = {item.function: item for item in plans}
+    assert plan["append_num"].target_signature == \
+        "pub fn append_num(str: &mut String, x: i32, sep: Option<&str>) -> ()", plan["append_num"].reason
+    assert plan["cut"].target_signature == "pub fn cut(str: &mut String, begin: i32, len: i32) -> i32"
+    assert plan["alias"].status != "planned"  # the pointer escapes: not a string edit
+    _, good, _ = _run(tmp_path / "good", {"void append_num": APPEND_NUM}, STRING_EDIT_SOURCE)
+    assert good["append_num"].status == "passed", good["append_num"].reason
+    _, bad, _ = _run(tmp_path / "bad", {"void append_num": WRONG_APPEND_NUM}, STRING_EDIT_SOURCE)
+    assert bad["append_num"].status == "failed"
+
+
+CURSOR_REF_SOURCE = """
+#define SKIP_CHAR(str) ((*str)++)
+
+static unsigned int read_num(const char **str) {
+    unsigned int i = 0U;
+    while (**str >= '0' && **str <= '9') {
+        i = i * 10U + (unsigned int)(*((*str)++) - '0');
+    }
+    return i;
+}
+
+/* Hands the cursor on to another cursor function, through a macro. */
+unsigned int read_pair(const char **s) {
+    unsigned int a = read_num(s);
+    if (**s == ',') SKIP_CHAR(s);
+    return a * 1000U + read_num(s);
+}
+
+static const char *saved;
+void keep(const char **s) { saved = *s; s = 0; }
+"""
+
+READ_NUM = """pub fn read_num(str: &mut &str) -> u32 {
+    let mut i: u32 = 0;
+    while let Some(c) = str.bytes().next().filter(|c| c.is_ascii_digit()) {
+        i = i.wrapping_mul(10).wrapping_add((c - b'0') as u32);
+        *str = &str[1..];
+    }
+    i
+}"""
+
+# Same value, but leaves the cursor one byte short after a number.
+WRONG_READ_NUM = """pub fn read_num(str: &mut &str) -> u32 {
+    let mut i: u32 = 0;
+    let mut n = 0;
+    while let Some(c) = str.as_bytes().get(n).copied().filter(|c| c.is_ascii_digit()) {
+        i = i.wrapping_mul(10).wrapping_add((c - b'0') as u32);
+        n += 1;
+    }
+    *str = &str[n.saturating_sub(1)..];
+    i
+}"""
+
+
+def test_const_char_cursors_become_mut_str_refs(tmp_path: Path) -> None:
+    _, _, _, plans, _ = _plan(tmp_path / "plan", CURSOR_REF_SOURCE)
+    plan = {item.function: item for item in plans}
+    assert plan["read_num"].target_signature == "pub fn read_num(str: &mut &str) -> u32", plan["read_num"].reason
+    assert plan["read_pair"].target_signature == "pub fn read_pair(s: &mut &str) -> u32", plan["read_pair"].reason
+    assert plan["keep"].status != "planned"  # `s` itself is reassigned: not a cursor use
+    _, good, _ = _run(tmp_path / "good", {"static unsigned int read_num": READ_NUM}, CURSOR_REF_SOURCE)
+    assert good["read_num"].status == "passed", good["read_num"].reason
+    _, bad, _ = _run(tmp_path / "bad", {"static unsigned int read_num": WRONG_READ_NUM}, CURSOR_REF_SOURCE)
+    assert bad["read_num"].status == "failed"

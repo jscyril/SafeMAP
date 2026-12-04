@@ -19,6 +19,20 @@ PATTERN_RUST = {
     "c_string_cursor": "Use &str and byte indices instead of pointer arithmetic",
     "input_borrow": "Use &T (shared borrow)",
     "mutable_borrow": "Use &mut T (exclusive borrow)",
+    "callback": (
+        "Use a closure parameter &mut dyn FnMut(..); call it without its void * "
+        "context arguments, which the closure captures"
+    ),
+    "callback_context": "Drop this parameter: the callback closure captures the context",
+    "mutable_c_string": (
+        "Use &mut String: edit it in place (push_str, insert, remove, truncate) "
+        "where C writes into the NUL-terminated buffer"
+    ),
+    "nullable_c_string": "Use Option<&str>; None where C passes NULL",
+    "string_cursor_ref": (
+        "Use &mut &str: read through it and advance it with `*s = &s[n..]` "
+        "where C reads `**s` and moves `*s`"
+    ),
 }
 
 

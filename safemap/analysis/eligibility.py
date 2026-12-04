@@ -55,9 +55,19 @@ SUPPORTED_POINTER_KINDS = {
     "manual_free",
     "input_borrow",
     "mutable_borrow",
+    "callback",
+    "callback_context",
+    "mutable_c_string",
+    "nullable_c_string",
+    "string_cursor_ref",
 }
 
 API_CHANGE_IDIOMS = {
+    "string_cursor_ref",
+    "mutable_c_string",
+    "nullable_c_string",
+    "callback",
+    "callback_context",
     "array_reference",
     "c_string_cursor",
     "input_borrow",
@@ -168,9 +178,15 @@ def _candidate_decision(category: str) -> str:
 
 
 def _unsupported_features(function: FunctionInfo) -> list[str]:
+    callbacks = {item.variable for item in function.pointer_facts if item.usage_kind == "callback"}
     features = [
         name for name, pattern in UNSUPPORTED_PATTERNS
         if pattern.search(function.body)
+        # `(*out)(...)` on a resolved callback parameter becomes a closure call.
+        and not (name == "function_pointer" and callbacks and all(
+            match.group(1) in callbacks
+            for match in re.finditer(r"\(\s*\*\s*([A-Za-z_]\w*)\s*\)\s*\(", function.body)
+        ))
     ]
     if any(item.usage_kind == "function_pointer" for item in function.pointer_facts):
         features.append("function_pointer")

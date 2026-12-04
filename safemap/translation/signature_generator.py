@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 
-from ..analysis.pointer_classifier import pointer_to_array_dims
+from ..analysis.pointer_classifier import callback_signature, is_context_type, pointer_to_array_dims
 from ..models import FunctionInfo
 
 C_TO_RUST = {
@@ -146,8 +146,11 @@ def projection_issue(
             continue
         call = _enclosing_call(body, match.start())
         bare_argument = re.match(r"\s*[,)]", after) is not None
-        truth_context = re.match(r"\s*(?:\)|&&|\|\||\?)", after) and (
+        truth_context = (re.match(r"\s*(?:\)|&&|\|\||\?)", after) and (
             re.search(r"(?:&&|\|\||\?|\(|!)\s*$", before)
+        )) or (
+            # `return p ? p->n : 0;` / `x = p ? ... : ...;`: a NULL test, not a use.
+            re.match(r"\s*\?", after) and re.search(r"(?:\breturn|[^=!<>]=|:)\s*$", before)
         )
         if truth_context and (call is None or call[0] in {"if", "while", "assert"}):
             continue
@@ -283,11 +286,23 @@ def plan_signature(
             mutable = "&" if re.search(r"\bconst\b", parameter.c_type) else "&mut "
             output.append(f"{rust_identifier(parameter.name)}: {mutable}{nested}")
             continue
+        kind = fact.usage_kind if fact else None
+        if kind == "callback_context":
+            continue
+        if kind == "callback":
+            closure, issue = _closure_type(parameter.c_type, known_structs)
+            if issue:
+                issues.append(f"{rust_identifier(parameter.name)}: {issue}")
+            else:
+                output.append(f"{rust_identifier(parameter.name)}: {closure}")
+            continue
         pointee, depth, _ = split_pointer(parameter.c_type)
         if parameter.array_length is not None:
             depth = max(depth, 1)
         base = rust_type(parameter.c_type)
-        kind = fact.usage_kind if fact else None
+        if kind == "string_cursor_ref":
+            output.append(f"{rust_identifier(parameter.name)}: &mut &str")
+            continue
         if depth > 1:
             issues.append(f"{rust_identifier(parameter.name)}: pointer-to-pointer has no planned safe type")
         elif depth == 1 and pointee in OPAQUE_POINTEES:
@@ -311,7 +326,14 @@ def plan_signature(
             and parameter.is_const
             and kind not in {"pointer_length_array", "fixed_size_array"}
         )
-        if (parameter.name in c_string_parameters and parameter.is_const) or (
+        sized = kind in {"pointer_length_array", "fixed_size_array"}
+        if kind == "mutable_c_string":
+            output.append(f"{rust_identifier(parameter.name)}: &mut String")
+        elif kind == "nullable_c_string":
+            output.append(f"{rust_identifier(parameter.name)}: Option<&str>")
+        elif kind == "c_string_cursor" and not parameter.is_const:
+            output.append(f"{rust_identifier(parameter.name)}: &str")
+        elif (parameter.name in c_string_parameters and parameter.is_const and not sized) or (
             string_like and kind != "nullable_pointer"
         ):
             output.append(f"{rust_identifier(parameter.name)}: &str")
@@ -370,8 +392,32 @@ def plan_signature(
     return signature, issues
 
 
+def _closure_type(c_type: str, known_structs) -> tuple[str, str | None]:
+    """`void (*)(char, void *, size_t)` -> `&mut dyn FnMut(i8, usize)`; the
+    `void *` context slots are captured by the closure instead."""
+    parsed = callback_signature(c_type)
+    if parsed is None:
+        return "", "function pointer type could not be parsed"
+    returns, params = parsed
+    rust_params = []
+    for item in params:
+        if is_context_type(item):
+            continue
+        pointee, depth, _ = split_pointer(item)
+        if depth or _scalar(pointee) is None:
+            return "", f"callback parameter `{item}` has no planned safe type"
+        rust_params.append(rust_type(item))
+    pointee, depth, _ = split_pointer(returns)
+    if depth or (returns != "void" and _scalar(pointee) is None):
+        return "", f"callback return `{returns}` has no planned safe type"
+    tail = "" if returns == "void" else f" -> {rust_type(returns)}"
+    return f"&mut dyn FnMut({', '.join(rust_params)}){tail}", None
+
+
 def _pointee_issue(pointee, known_structs, parameter, c_string_parameters, kind) -> str | None:
     if is_char_type(pointee):
+        if kind in {"mutable_c_string", "nullable_c_string", "c_string_cursor"}:
+            return None
         if parameter.is_const or parameter.name in c_string_parameters:
             return None
         if kind == "output_parameter":
@@ -443,17 +489,17 @@ def generate_raw_signature(function: FunctionInfo) -> str:
 
 
 def _is_consumed_length(name: str, function: FunctionInfo) -> bool:
-    if not re.search(r"(?:len|length|size|count|n)$", name, re.I):
-        return False
     return any(
-        fact.usage_kind == "pointer_length_array" for fact in function.pointer_facts
-    )
+        fact.usage_kind == "pointer_length_array" and fact.length in (name, None)
+        for fact in function.pointer_facts
+    ) and bool(re.search(r"(?:len|length|size|count|n)$", name, re.I))
 
 
 def _indexed_parameter_is_written(body: str, name: str) -> bool:
     escaped = re.escape(name)
     return re.search(
-        rf"\b{escaped}\s*\[[^\]]+\]\s*(?:[+\-*/]?=|\+\+|--)",
+        rf"\b{escaped}\s*\[[^\]]+\]\s*(?:[+\-*/%&|^]|<<|>>)?=(?!=)|\b{escaped}\s*\[[^\]]+\]\s*(?:\+\+|--)"
+        rf"|\bmem(?:cpy|move|set)\s*\(\s*(?:\([^)]*\)\s*)?{escaped}\s*,",
         body,
     ) is not None
 

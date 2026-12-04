@@ -8,7 +8,10 @@ from ..models import (
     CAnalysis, FunctionInfo, GlobalInfo, ParameterInfo, ProjectInfo, StructInfo,
 )
 from .idiom_detector import detect_idioms
-from .pointer_classifier import classify_pointers, resolve_passed_pointers
+from .pointer_classifier import (
+    classify_pointers, resolve_c_strings, resolve_callbacks, resolve_passed_pointers,
+    resolve_read_cursors,
+)
 
 try:
     from clang import cindex
@@ -101,10 +104,15 @@ def _walk_clang(
         if child.kind == kinds.FUNCTION_DECL and child.is_definition():
             start, end = child.extent.start, child.extent.end
             body = _source_extent(source, start.offset, end.offset)
-            params = [
-                _clang_parameter(argument, body)
-                for argument in child.get_arguments()
-            ]
+            arguments = list(child.get_arguments())
+            params = [_clang_parameter(argument, body) for argument in arguments]
+            for parameter, argument in zip(params, arguments):
+                # Plain `char *` stays a string: `s[0]` does not make it a 1-byte array.
+                pointee = re.sub(r"\bconst\b|\bvolatile\b|\*", " ", parameter.c_type).split()
+                if parameter.is_pointer and parameter.array_length is None and pointee != ["char"]:
+                    parameter.array_length = _inferred_extent(child, argument)
+                if _is_const_char_pointer_pointer(argument.type):
+                    parameter.cursor_calls = _cursor_calls(child, argument)
             calls = sorted({
                 node.spelling for node in _descendants(child)
                 if node.kind == kinds.CALL_EXPR and node.spelling
@@ -216,6 +224,192 @@ def _clang_parameter(argument, function_source: str) -> ParameterInfo:
             argument.spelling,
         ),
     )
+
+
+MEM_FUNCTIONS = {"memcpy", "memmove", "memset", "memcmp"}
+
+
+def _inferred_extent(function, parameter) -> int | None:
+    """Bytes a pointer parameter is accessed through, when every use is a
+    subscript bounded by a constant (`buf[i]` under `for (i = 0; i < 16; ...)`,
+    `buf[3]`) or a mem* call with a constant size (`memcpy(d, buf, 16)`).
+    Any other use (arithmetic, passing on, storing) gives None."""
+    kinds = cindex.CursorKind
+    target = parameter.hash
+    loops: dict[int, int] = {}  # loop variable decl hash -> largest index
+    for node in function.walk_preorder():
+        if node.kind == kinds.FOR_STMT:
+            bound = _loop_bound(node)
+            if bound:
+                loops[bound[0]] = bound[1]
+    extent, uses, accounted = 0, 0, 0
+    for node in function.walk_preorder():
+        if node.kind == kinds.DECL_REF_EXPR and node.referenced and node.referenced.hash == target:
+            uses += 1
+        elif node.kind == kinds.ARRAY_SUBSCRIPT_EXPR:
+            children = list(node.get_children())
+            if len(children) == 2 and _refers_to(children[0], target):
+                index = _constant(children[1])
+                if index is None:
+                    ref = _strip(children[1])
+                    if ref.kind == kinds.DECL_REF_EXPR and ref.referenced:
+                        # shortcut: assumes the loop variable is not changed in the body.
+                        index = loops.get(ref.referenced.hash)
+                if index is None or index < 0:
+                    return None
+                extent, accounted = max(extent, index + 1), accounted + 1
+        elif node.kind == kinds.CALL_EXPR and node.spelling in MEM_FUNCTIONS:
+            args = list(node.get_arguments())
+            hits = [arg for arg in args[:2] if _refers_to(arg, target)]
+            if hits:
+                size = _constant(args[2]) if len(args) == 3 else None
+                if size is None or size <= 0:
+                    return None
+                extent, accounted = max(extent, size), accounted + len(hits)
+    return extent if uses and uses == accounted else None
+
+
+def _is_const_char_pointer_pointer(c_type) -> bool:
+    canonical = c_type.get_canonical()
+    if canonical.kind != cindex.TypeKind.POINTER:
+        return False
+    inner = canonical.get_pointee()
+    if inner.kind != cindex.TypeKind.POINTER:
+        return False
+    char = inner.get_pointee()
+    return char.kind in {cindex.TypeKind.CHAR_S, cindex.TypeKind.CHAR_U} and char.is_const_qualified()
+
+
+_ADDRESS_OF, _DEREF = 5, 6  # CXUnaryOperatorKind values
+_UNARY_KIND = None
+
+
+def _unary_kind(node) -> int:
+    global _UNARY_KIND
+    if _UNARY_KIND is None:
+        import ctypes
+        _UNARY_KIND = cindex.conf.lib.clang_getCursorUnaryOperatorKind
+        _UNARY_KIND.argtypes = [cindex.Cursor]
+        _UNARY_KIND.restype = ctypes.c_int
+    return _UNARY_KIND(node)
+
+
+def _cursor_calls(function, parameter) -> list[str] | None:
+    """For `const char **p` used only as a cursor into one string, the
+    `callee:index` calls `p` is handed on to (possibly none); None for any
+    other use or no use. Cursor uses (macros expanded): `**p`, `(*p)++`,
+    `*p += n`, `*p = q`, and `*p` read as a value. Not: a cast of `*p`
+    (dropping const), `&*p`, or `p` itself moved, compared, stored, indexed."""
+    kinds = cindex.CursorKind
+    transparent = {kinds.UNEXPOSED_EXPR, kinds.PAREN_EXPR}
+    target, calls, uses, ok = parameter.hash, [], 0, True
+
+    def above(chain, index):
+        while index >= 0 and chain[index].kind in transparent:
+            index -= 1
+        return index
+
+    def check(chain):
+        """chain: ancestors of one `p` reference, outermost first."""
+        nonlocal ok
+        at = above(chain, len(chain) - 1)
+        parent = chain[at] if at >= 0 else None
+        if parent is not None and parent.kind == kinds.CALL_EXPR and parent.spelling:
+            args = list(parent.get_arguments())
+            index = next((i for i, arg in enumerate(args) if _refers_to(arg, target)), None)
+            ok &= index is not None
+            calls.append(f"{parent.spelling}:{index}")
+            return
+        if parent is None or parent.kind != kinds.UNARY_OPERATOR or _unary_kind(parent) != _DEREF:
+            ok = False
+            return
+        at = above(chain, at - 1)
+        outer = chain[at] if at >= 0 else None
+        if outer is None:
+            return
+        if outer.kind == kinds.CSTYLE_CAST_EXPR or (
+            outer.kind == kinds.UNARY_OPERATOR and _unary_kind(outer) == _ADDRESS_OF
+        ) or (
+            outer.kind == kinds.COMPOUND_ASSIGNMENT_OPERATOR
+            and outer.binary_operator.name not in {"AddAssign", "SubAssign"}
+        ):
+            ok = False
+
+    def visit(node, chain):
+        nonlocal uses
+        if node.kind == kinds.DECL_REF_EXPR and node.referenced and node.referenced.hash == target:
+            uses += 1
+            check(chain)
+            return
+        for child in node.get_children():
+            visit(child, chain + [node])
+
+    visit(function, [])
+    return calls if ok and uses else None
+
+
+def _loop_bound(loop) -> tuple[int, int] | None:
+    """`for (...; v < N; ...)` -> (v, N - 1); `v <= N` -> (v, N)."""
+    for part in loop.get_children():
+        if part.kind != cindex.CursorKind.BINARY_OPERATOR:
+            continue
+        sides = list(part.get_children())
+        operator = part.binary_operator.name
+        if operator == "Assign":  # the init clause `i = 0`
+            continue
+        if len(sides) != 2 or operator not in {"LT", "LE"}:
+            return None
+        ref, bound = _strip(sides[0]), _constant(sides[1])
+        if ref.kind != cindex.CursorKind.DECL_REF_EXPR or not ref.referenced or bound is None:
+            return None
+        return ref.referenced.hash, bound - 1 if operator == "LT" else bound
+    return None
+
+
+def _strip(node):
+    """Skip implicit casts and parentheses around an expression."""
+    while node.kind in {cindex.CursorKind.UNEXPOSED_EXPR, cindex.CursorKind.PAREN_EXPR,
+                        cindex.CursorKind.CSTYLE_CAST_EXPR}:
+        children = list(node.get_children())
+        if len(children) != 1:
+            break
+        node = children[-1]
+    return node
+
+
+def _refers_to(node, target: int) -> bool:
+    node = _strip(node)
+    return (node.kind == cindex.CursorKind.DECL_REF_EXPR and node.referenced is not None
+            and node.referenced.hash == target)
+
+
+_EVALUATE = None
+
+
+def _constant(node) -> int | None:
+    """Integer value of a constant expression (macros already expanded), or None."""
+    global _EVALUATE
+    import ctypes
+    lib = cindex.conf.lib
+    if _EVALUATE is None:
+        lib.clang_Cursor_Evaluate.argtypes = [cindex.Cursor]
+        lib.clang_Cursor_Evaluate.restype = ctypes.c_void_p
+        lib.clang_EvalResult_getKind.argtypes = [ctypes.c_void_p]
+        lib.clang_EvalResult_getKind.restype = ctypes.c_int
+        lib.clang_EvalResult_getAsLongLong.argtypes = [ctypes.c_void_p]
+        lib.clang_EvalResult_getAsLongLong.restype = ctypes.c_longlong
+        lib.clang_EvalResult_dispose.argtypes = [ctypes.c_void_p]
+        _EVALUATE = lib.clang_Cursor_Evaluate
+    if _strip(node).kind == cindex.CursorKind.DECL_REF_EXPR and \
+            _strip(node).referenced.kind != cindex.CursorKind.ENUM_CONSTANT_DECL:
+        return None  # a variable: clang would fold its initializer
+    result = _EVALUATE(node)
+    if not result:
+        return None
+    try:
+        return lib.clang_EvalResult_getAsLongLong(result) if lib.clang_EvalResult_getKind(result) == 1 else None
+    finally:
+        lib.clang_EvalResult_dispose(result)
 
 
 def _source_extent(source: bytes, start: int, end: int) -> str:
@@ -359,6 +553,9 @@ def _fallback_structs(path: Path, source: str) -> list[StructInfo]:
 def _enrich_functions(functions: list[FunctionInfo]) -> None:
     for function in functions:
         function.pointer_facts = classify_pointers(function.parameters, function.body)
+    resolve_callbacks(functions)
+    resolve_c_strings(functions)
+    resolve_read_cursors(functions)
     resolve_passed_pointers(functions)
     for function in functions:
         function.idioms = detect_idioms(function)

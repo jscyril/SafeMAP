@@ -44,6 +44,8 @@ class UnitOutcome(JsonModel):
     output_tokens: int = 0
     # Models that answered for this unit (more than one after a fallback).
     models: list[str] = field(default_factory=list)
+    behavior_retries: int = 0
+    samples: int = 0
 
 
 @dataclass
@@ -66,7 +68,17 @@ def synthesize_units(
     client: LLMClient | None = None,
     max_repair_attempts: int = 0,
     guided: bool = True,
+    behavior_check=None,
+    max_behavior_retries: int = 0,
+    behavior_samples: int = 1,
+    sample_temperature: float | None = None,
 ) -> list[UnitOutcome]:
+    """`behavior_check(plan)` runs the unit against the crate as written and
+    returns its UnitBehavior (or None); a "failed" result with a mismatch is
+    sent back to the LLM, up to `max_behavior_retries` times. With
+    `behavior_samples` > 1, further independent samples (at
+    `sample_temperature`) are drawn until one passes that check; otherwise
+    the sample with the fewest mismatches is kept."""
     functions = {item.name: item for item in analysis.functions}
     plan_by_unit = {plan.unit_id: plan for plan in plans}
     planned = [
@@ -104,11 +116,37 @@ def synthesize_units(
                 break
             outcome.status, outcome.reason = "compile_failed", error
         if outcome.status != "compiled" and client is not None:
-            _llm_synthesize(
-                outcome, function, plan, client, store, context, prelude,
-                accepted, functions, output, project_name,
-                max_repair_attempts, guided,
-            )
+            best = None  # (rank, code)
+            for sample in range(max(1, behavior_samples)):
+                tag = f"sample{sample}_" if sample else ""
+                temperature = sample_temperature if sample else None
+                outcome.samples = sample + 1
+                _llm_synthesize(
+                    outcome, function, plan, client, store, context, prelude,
+                    accepted, functions, output, project_name,
+                    max_repair_attempts, guided, tag=tag, temperature=temperature,
+                )
+                if outcome.status != "compiled":
+                    continue
+                if behavior_check is None:
+                    best = (0.0, outcome.rust_code)
+                    break
+                verdict = _behavior_retries(
+                    outcome, function, plan, client, store, context, prelude,
+                    accepted, functions, output, project_name, guided,
+                    behavior_check, max_behavior_retries, tag=tag, temperature=temperature,
+                )
+                if behavior_samples > 1 and verdict is None:
+                    verdict = behavior_check(plan)  # the last retry was not checked yet
+                rank = _rank(verdict)
+                if best is None or rank < best[0]:
+                    best = (rank, outcome.rust_code)
+                if rank == 0.0 or (verdict is not None and verdict.status != "failed"):
+                    # Passed, or a verdict about the C side (undefined behavior on
+                    # most inputs, oracle timeout) that no other sample can change.
+                    break
+            if best is not None:
+                outcome.status, outcome.rust_code, outcome.reason = "compiled", best[1], None
         if outcome.status == "compiled" and outcome.rust_code:
             accepted[plan.function] = outcome.rust_code
         store.write_json(f"synthesis/{plan.unit_id}.json", outcome)
@@ -131,17 +169,21 @@ def _llm_synthesize(
     project_name: str,
     max_repair_attempts: int,
     guided: bool,
+    *,
+    tag: str = "",
+    temperature: float | None = None,
 ) -> None:
     outcome.source = "llm"
+    sampling = {} if temperature is None else {"temperature": temperature}
     prompt = build_synthesis_prompt(
         function, plan, context, prelude, accepted, functions, guided=guided,
     )
     code: str | None = None
     for attempt in range(0, max_repair_attempts + 1):
-        label = "synthesis" if attempt == 0 else f"repair_{attempt}"
+        label = tag + ("synthesis" if attempt == 0 else f"repair_{attempt}")
         store.write_text(f"prompts/{plan.unit_id}_{label}.txt", prompt)
         try:
-            response = client.generate(prompt, SYNTHESIS_SYSTEM_PROMPT)
+            response = client.generate(prompt, SYNTHESIS_SYSTEM_PROMPT, **sampling)
         except ProviderUnavailable:
             # Abort the run: an outage must not be scored as a method failure.
             raise
@@ -172,6 +214,72 @@ def _llm_synthesize(
         ).replace("<<<PREVIOUS_RUST>>>", code or response.text).replace(
             "<<<ERRORS>>>", error[:6000],
         )
+
+
+def _behavior_retries(
+    outcome, function, plan, client, store, context, prelude, accepted,
+    functions, output, project_name, guided, behavior_check, retries,
+    *, tag="", temperature=None,
+):
+    """Send a differential counterexample back; keep the last compiling code.
+    Returns the feedback verdict of the code kept, or None if not yet checked."""
+    sampling = {} if temperature is None else {"temperature": temperature}
+    behavior = None
+    for retry in range(1, retries + 1):
+        behavior = behavior_check(plan)
+        if behavior is None or behavior.status != "failed" or not behavior.first_mismatch:
+            return behavior
+        mismatch = behavior.first_mismatch
+        error = (
+            f"The function compiles but behaves differently from the C original "
+            f"({behavior.mismatched} of {behavior.defined_cases} test inputs differ).\n"
+            f"Inputs: {json.dumps(mismatch['inputs'])}\n"
+            f"C output:    {mismatch['c']}\n"
+            f"Rust output: {mismatch['rust']}\n"
+            "Outputs list the return value, then every value written through a "
+            "mutable argument; PANIC means the C program aborted."
+        )
+        prompt = SYNTHESIS_REPAIR_TEMPLATE.replace(
+            "<<<ORIGINAL_PROMPT>>>", build_synthesis_prompt(
+                function, plan, context, prelude, accepted, functions, guided=guided,
+            ),
+        ).replace("<<<PREVIOUS_RUST>>>", outcome.rust_code).replace("<<<ERRORS>>>", error)
+        label = f"{tag}behavior_{retry}"
+        store.write_text(f"prompts/{plan.unit_id}_{label}.txt", prompt)
+        try:
+            response = client.generate(prompt, SYNTHESIS_SYSTEM_PROMPT, **sampling)
+        except ProviderUnavailable:
+            raise
+        except Exception:  # keep the compiled candidate; final scoring decides
+            return behavior
+        outcome.llm_calls += 1
+        outcome.behavior_retries += 1
+        outcome.input_tokens += response.input_tokens
+        outcome.output_tokens += response.output_tokens
+        if response.model and response.model not in outcome.models:
+            outcome.models.append(response.model)
+        store.write_text(f"responses/{plan.unit_id}_{label}.txt", response.text)
+        try:
+            code = parse_function_response(response.text, _rust_name(plan.function))
+        except ValueError:
+            code = None
+        if code is None or _admit(output, project_name, prelude, accepted, plan, code) is not None:
+            # Restore the crate with the last compiling candidate.
+            _write_crate(output, project_name, prelude, [*accepted.values(), outcome.rust_code])
+            return behavior
+        outcome.rust_code = code
+    return None if retries else behavior_check(plan)
+
+
+def _rank(behavior) -> float:
+    """0 passes the feedback check; failures by mismatch rate; unknown last."""
+    if behavior is None:
+        return 2.0
+    if behavior.status == "passed":
+        return 0.0
+    if behavior.status == "failed" and behavior.defined_cases:
+        return 1.0 + behavior.mismatched / behavior.defined_cases
+    return 2.0
 
 
 def _admit(

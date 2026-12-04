@@ -112,3 +112,24 @@ def test_build_client_applies_fallback_overrides() -> None:
     second = client.clients[1].config
     assert (second.model, second.base_url, second.api_key_env) == ("second", "https://b", "B")
     assert second.temperature == config.temperature and second.fallbacks == []
+
+
+def test_claude_code_result_parsing_and_sandbox_exposes_no_repository(tmp_path) -> None:
+    import shutil
+    from pathlib import Path
+    import pytest
+    from safemap.llm.client import _last_result, sandbox_command
+
+    assert _last_result('{"type": "result", "result": "x"}')["result"] == "x"
+    stream = '{"type": "system"}\nnot json\n{"type": "result", "result": "done", "is_error": false}\n'
+    assert _last_result(stream)["result"] == "done"
+    assert _last_result("crash") is None
+    if shutil.which("claude") is None:
+        pytest.skip("claude not installed")
+    command = sandbox_command(tmp_path, agent=True)
+    mounted = {command[i + 1] for i, arg in enumerate(command) if arg in {"--bind", "--ro-bind"}}
+    repo = str(Path(__file__).resolve().parents[1])
+    assert not any(repo.startswith(m) or m.startswith(repo) for m in mounted if m not in {"/usr", "/etc"})
+    claude_dir = str(Path.home() / ".claude")
+    assert [m for m in mounted if m.startswith(claude_dir)] == [claude_dir + "/.credentials.json"]
+    assert "--clearenv" in command and "--unshare-all" in command
