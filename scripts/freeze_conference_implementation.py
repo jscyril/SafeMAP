@@ -99,7 +99,8 @@ def validate_conference_config(path: Path) -> dict:
             "Choose and record the exact competitive-baseline model before "
             "freezing"
         )
-    if float(llm.get("temperature", -1)) != 0.0:
+    # The Claude Code CLI cannot set a temperature; its default is disclosed.
+    if not str(llm.get("provider", "")).startswith("claude_code") and float(llm.get("temperature", -1)) != 0.0:
         raise ValueError(
             "Conference direct-LLM baseline temperature must be 0.0"
         )
@@ -179,6 +180,7 @@ def freeze(
             "clippy": _tool_version(["cargo", "clippy", "--version"]),
             "miri": _tool_version(["cargo", "miri", "--version"]),
             "c2rust": _tool_version(["c2rust", "--version"]),
+            "claude_code": _tool_version(["claude", "--version"]),
             "c2rust_docker_image": _tool_version(
                 ["docker", "image", "inspect", "--format", "{{.Id}}",
                  os.getenv("SAFEMAP_C2RUST_DOCKER_IMAGE", "")]
