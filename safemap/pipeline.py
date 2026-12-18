@@ -77,6 +77,7 @@ def run_pipeline(
             config.translation.automatic_confidence_threshold,
             use_safe_signatures=config.translation.use_safe_signatures,
             use_idiom_plans=config.translation.use_idiom_plans,
+            use_handles=config.translation.handle_sequences,
         )
         if config.translation.use_static_guidance
         else _unguided_plans(units)
@@ -527,7 +528,7 @@ def _unit_engine(
             if config.translation.use_validation_feedback else 0
         ),
         guided=config.translation.prompt_guidance,
-        behavior_check=_feedback_check(project, analysis, store, config, final_root),
+        behavior_check=_feedback_check(project, analysis, store, config, final_root, plans),
         max_behavior_retries=config.translation.max_behavior_retries,
         behavior_samples=config.translation.behavior_samples,
         sample_temperature=config.translation.sample_temperature,
@@ -541,7 +542,7 @@ def _unit_engine(
     )
 
 
-def _feedback_check(project, analysis, store, config, final_root):
+def _feedback_check(project, analysis, store, config, final_root, plans):
     """Per-unit differential check for LLM behavior feedback, on a seed that
     final acceptance does not use (feedback never shows acceptance inputs)."""
     feedback = config.translation.max_behavior_retries or config.translation.behavior_samples > 1
@@ -552,7 +553,8 @@ def _feedback_check(project, analysis, store, config, final_root):
     def check(plan):
         return validate_units(
             Path(project.c_files[0]), final_root, store.path(f"validation/feedback/{plan.unit_id}"),
-            analysis.functions, [plan], analysis.structs, [plan.unit_id],
+            # A handle unit is tested with the rest of its group (all plans).
+            analysis.functions, plans if plan.handle_role else [plan], analysis.structs, [plan.unit_id],
             cases=config.validation.differential_test_inputs,
             seed=config.validation.seed + 7919,
         ).get(plan.unit_id)
@@ -652,6 +654,10 @@ def _score_unit_crate(
         elif behavior.status == "passed":
             final[unit_id] = "accepted"
             metrics.behaviorally_validated_unit_ids.append(unit_id)
+            if behavior.harness == "sequence":
+                metrics.sequence_validated_unit_ids.append(unit_id)
+            if behavior.no_observable_output:
+                metrics.no_observable_output_unit_ids.append(unit_id)
         else:
             final[unit_id] = behavior.status
     metrics.compile_success_units = len(metrics.compiled_unit_ids)
@@ -737,7 +743,9 @@ def _direct_unit_acceptance(
         (scoring / "src" / "lib.rs").write_text(source, encoding="utf-8")
         behaviors = validate_units(
             Path(project.c_files[0]), scoring, store.path("validation/units"),
-            analysis.functions, contract, analysis.structs, matching,
+            # Only signature-matching plans: a handle group is built from these.
+            analysis.functions, [plan for plan in contract if plan.unit_id in matching],
+            analysis.structs, matching,
             cases=config.validation.differential_test_inputs,
             seed=config.validation.seed,
             extra_inputs=load_extra_inputs(config.validation.extra_inputs),
@@ -752,6 +760,10 @@ def _direct_unit_acceptance(
         )
         if final[unit_id] == "accepted":
             accepted.append(unit_id)
+            if behavior.harness == "sequence":
+                metrics.sequence_validated_unit_ids.append(unit_id)
+            if behavior.no_observable_output:
+                metrics.no_observable_output_unit_ids.append(unit_id)
     metrics.compiled_unit_ids = matching if crate_ok else []
     metrics.compile_success_units = len(metrics.compiled_unit_ids)
     metrics.policy_safe_unit_ids = list(metrics.compiled_unit_ids)
@@ -775,6 +787,7 @@ def _direct_contract(analysis, units, config) -> list:
     return [
         plan for plan in create_migration_plans(
             analysis, units, config.translation.automatic_confidence_threshold,
+            use_handles=config.translation.handle_sequences,
         )
         if plan.status == "planned"
     ]
@@ -1151,7 +1164,9 @@ def _direct_llm_translation(
         f"{plan.target_signature}\n" for plan in contract or [] if plan.function != "main"
     )
     # Types those signatures mention, exactly as the harness constructs them.
-    types = render_struct_prelude(structs or [], contract or [])
+    # Library-built structs (handles) are the model's to define, as for SafeMAP.
+    handle_types = sorted({name for plan in contract or [] for name in plan.handle_types})
+    types = render_struct_prelude(structs or [], contract or [], exclude=set(handle_types))
     sources = "\n\n".join(
         f"// FILE: {Path(file).name}\n"
         + Path(file).read_text(encoding="utf-8", errors="replace")
@@ -1170,6 +1185,12 @@ def _direct_llm_translation(
             + " Give the functions exactly these public signatures (same names as in C):\n\n"
             + interfaces
             + ("\nDefine these types exactly as written:\n\n" + types + "\n" if types else "")
+            + (
+                "\nDefine your own safe Rust types, with exactly these names, for the C structs "
+                + ", ".join(f"`{name}`" for name in handle_types)
+                + " (the library builds them; they are tested only through the functions above).\n"
+                if handle_types else ""
+            )
             + "\nYou may add private helper functions. You do not need to translate any "
             "other C function.\n\n" + sources
         )

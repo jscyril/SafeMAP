@@ -112,6 +112,8 @@ def run_benchmarks(
                     "fully_safe_translation_unit_acceptance_rate": metrics.get(
                         "fully_safe_translation_unit_acceptance_rate"
                     ),
+                    "sequence_validated_units": len(metrics.get("sequence_validated_unit_ids") or []),
+                    "no_observable_output_units": len(metrics.get("no_observable_output_unit_ids") or []),
                     "eligibility_counts": json.dumps(
                         metrics.get("eligibility_counts", {}), sort_keys=True
                     ),
@@ -197,7 +199,8 @@ def run_benchmarks(
         "synthesis_supported_units", "generated_units",
         "compile_success_units", "policy_safe_units",
         "behaviorally_validated_units", "fully_safe_accepted_units",
-        "fully_safe_translation_unit_acceptance_rate", "eligibility_counts",
+        "fully_safe_translation_unit_acceptance_rate",
+        "sequence_validated_units", "no_observable_output_units", "eligibility_counts",
         "candidate_decision_counts", "synthesis_support_counts",
         "role_outcome_counts", "complete_project_policy_safe",
         "complete_project_behaviorally_validated",
@@ -232,6 +235,14 @@ def run_benchmarks(
         "| Mode | Rows | Status Counts | Accepted Units | Eligible Units | Acceptance Rate |",
         "|---|---:|---|---:|---:|---:|",
         *_mode_summary_rows(rows),
+        "",
+        "## Sequence Validation",
+        "",
+        "Accepted units tested through call sequences (library-built structs).",
+        "",
+        "| Mode | Accepted via Sequences | Accepted, No Observable Output |",
+        "|---|---:|---:|",
+        *_sequence_summary_rows(rows),
         "",
         "## Declared Target Summary",
         "",
@@ -317,6 +328,14 @@ def export_paper_tables(input_csv: Path, output_md: Path) -> str:
         "| Mode | Rows | Status Counts | Accepted Units | Eligible Units | Acceptance Rate |",
         "|---|---:|---|---:|---:|---:|",
         *_mode_summary_rows(rows),
+        "",
+        "## Sequence Validation",
+        "",
+        "Accepted units tested through call sequences (library-built structs).",
+        "",
+        "| Mode | Accepted via Sequences | Accepted, No Observable Output |",
+        "|---|---:|---:|",
+        *_sequence_summary_rows(rows),
         "",
         "## Declared Target Summary",
         "",
@@ -1233,6 +1252,20 @@ def _row_status(mode: str, metrics: dict, store) -> tuple[str, str]:
         direct_error = _read_json_if_exists(store.path("logs/direct_llm_error.json"))
         return "no_final_output", direct_error.get("reason", "")
     return "completed", ""
+
+
+def _sequence_summary_rows(rows: list[dict]) -> list[str]:
+    """Accepted units validated through call sequences (handle units), per mode."""
+    by_mode: dict[str, list[dict]] = {}
+    for row in rows:
+        by_mode.setdefault(row.get("mode", ""), []).append(row)
+    output = []
+    for mode, items in sorted(by_mode.items()):
+        sequences = sum(_as_int(item.get("sequence_validated_units")) for item in items)
+        silent = sum(_as_int(item.get("no_observable_output_units")) for item in items)
+        if sequences or silent:
+            output.append(f"| {mode} | {sequences} | {silent} |")
+    return output
 
 
 def _mode_summary_rows(rows: list[dict]) -> list[str]:

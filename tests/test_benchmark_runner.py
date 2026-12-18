@@ -768,3 +768,13 @@ def test_run_benchmarks_resumes_after_provider_outage(tmp_path: Path, monkeypatc
     # The finished row is reused; only the outage-aborted mode runs again.
     assert calls == ["safemap_deterministic", "c2rust_only", "c2rust_only"]
     assert [row["mode"] for row in rows] == modes
+
+
+def test_sequence_summary_reports_sequence_acceptances() -> None:
+    from safemap.benchmarks.benchmark_runner import _sequence_summary_rows
+
+    rows = [
+        {"mode": "safemap_guided", "sequence_validated_units": 2, "no_observable_output_units": 1},
+        {"mode": "safemap_guided", "sequence_validated_units": "", "no_observable_output_units": ""},
+    ]
+    assert _sequence_summary_rows(rows) == ["| safemap_guided | 2 | 1 |"]

@@ -48,6 +48,9 @@ class TranslationConfig:
     # Withhold analysis facts and the migration plan from LLM prompts (the
     # target signature is still given so the unit stays testable).
     prompt_guidance: bool = True
+    # Plan units on library-built structs ("handles") and test them through
+    # call sequences (v3). Off by default so v1/v2 runs are unchanged.
+    handle_sequences: bool = False
 
 
 @dataclass

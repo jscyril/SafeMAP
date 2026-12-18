@@ -123,7 +123,7 @@ def _plan(tmp_path: Path, extra: str = ""):
     project = ingest_project(project_dir, store)
     analysis = analyze_c_project(project)
     units = create_translation_units(analysis)
-    plans = create_migration_plans(analysis, units)
+    plans = create_migration_plans(analysis, units, use_handles=True)
     return project, analysis, units, plans, store
 
 

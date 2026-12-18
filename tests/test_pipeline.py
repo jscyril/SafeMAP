@@ -352,3 +352,56 @@ def test_pipeline_records_function_level_conference_decisions(
     assert decision["analysis_backend"] in {"libclang", "regex_fallback"}
     assert decision["candidate_decision"] == "candidate_safe"
     assert decision["synthesis_support"] == "implemented_support"
+
+
+def _handle_project(tmp_path: Path) -> Path:
+    project = tmp_path / "handles"
+    project.mkdir()
+    fixture = Path(__file__).parent / "fixtures" / "handles" / "lib.c"
+    (project / "lib.c").write_text(fixture.read_text(encoding="utf-8"), encoding="utf-8")
+    return project
+
+
+def test_handle_units_scored_through_sequences(tmp_path: Path) -> None:
+    from tests.test_sequence_harness import CORRECT, TYPES
+    from safemap.translation.unit_synthesis import TYPE_UNIT_MARKER
+
+    config = SafeMapConfig()
+    config.translation.engine = "unit"
+    config.translation.use_c2rust = False
+    config.translation.use_llm = True
+    config.translation.max_behavior_retries = 1
+    config.translation.handle_sequences = True
+    config.validation.run_clippy = False
+    config.validation.differential_test_inputs = 150
+    client = StaticLLMClient({TYPE_UNIT_MARKER: TYPES, **CORRECT})
+
+    store = run_pipeline(_handle_project(tmp_path), tmp_path / "results", config, client)
+    metrics = store.read_json("reports/metrics.json")
+    unit_of = {
+        store.read_json(f"plans/{path.stem}.json")["function"]: path.stem
+        for path in store.path("plans").glob("unit_*.json")
+    }
+    accepted = set(metrics["fully_safe_accepted_unit_ids"])
+    assert {unit_of["val_int"], unit_of["val_tag"], unit_of["bag_add"]} <= accepted, metrics["unit_outcomes"]
+    assert set(metrics["sequence_validated_unit_ids"]) == accepted
+    assert sorted(metrics["no_observable_output_unit_ids"]) == sorted([unit_of["val_free"], unit_of["bag_free"]])
+    # Feedback ran the group's sequences on its own seed (validation/feedback/<unit>).
+    assert store.path(f"validation/feedback/{unit_of['val_tag']}/sequences/transcript.txt").exists()
+
+
+def test_direct_lane_defines_handle_types_itself(tmp_path: Path) -> None:
+    config = SafeMapConfig()
+    config.translation.use_c2rust = False
+    config.translation.use_llm = True
+    config.translation.use_static_guidance = False  # the llm_only baseline (legacy engine)
+    config.translation.handle_sequences = True
+    config.validation.run_clippy = False
+    config.validation.differential_test_inputs = 20
+    client = StaticLLMClient(["pub fn nothing() {}"])
+
+    store = run_pipeline(_handle_project(tmp_path), tmp_path / "results", config, client)
+    prompt = store.path("prompts/direct_translation.txt").read_text()
+    assert "pub fn val_tag(v: &val) -> i32" in prompt
+    assert "pub struct val" not in prompt  # no scalar-field projection of a handle
+    assert "`bag`, `val`" in prompt

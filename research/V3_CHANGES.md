@@ -354,6 +354,74 @@ them), tiny-regex-c's static `regex_t` array (union), tinyexpr's
 typed. `char **argv` lists (sds `sdsjoin`, argparse) are likewise left: every
 such unit is refused for other reasons.
 
+## Library-built structs tested through call sequences (2026-12-18)
+
+Design: `docs/superpowers/specs/2026-12-07-api-sequence-validation-design.md`.
+On in the v3 configs (`translation.handle_sequences: true`); off by default,
+so legacy and v1/v2 runs are unchanged. The unit engine and the direct-LLM
+contract use it; the deterministic lane cannot (no type unit).
+
+- **Handle types** (`safemap/analysis/handle_types.py`). A struct the
+  per-function harness cannot build field by field (union, struct-pointer or
+  function-pointer field) that the library itself produces: an allocating
+  constructor returns it (also through allocator-hook globals such as
+  `parson_malloc`), an initializer fills every field of caller storage, or a
+  borrower returns a pointer from a field of the only handle parameter
+  (also `c ? p->f : NULL` and a call to another borrower). Function roles:
+  constructor, initializer, observer, borrower, mutator, destructor.
+  Parameter kinds: `free` (passed to `free`/a free hook/a destructor),
+  `consume` (stored into a field or element of another handle, directly or
+  through a callee), `write`, `read`; a `const T *` is never written;
+  freeing or consuming `p->field` writes `p`. No role (stays refused):
+  file I/O (spec), a new handle made from another (`json_value_deep_copy`,
+  `json_*_make`), nested borrows (`json_array_get_object`). Handle types are
+  never projected.
+- **Signatures**: constructor `-> Option<Box<T>>`; initializer drops the
+  out-parameter, `-> Result<T, i32>`; `&T` / `&mut T` (`Option<..>` when
+  NULL-tested); destructor and consumed values `Box<T>`; borrower
+  `Option<&mut U>` when the library has a mutator of `U`, else `Option<&U>`.
+- **Type unit**: the LLM defines all handle types of a library once
+  (`synthesis/type_unit.json`), admitted with `cargo check`; if refused,
+  every handle unit is `type_unit_failed`. Synthesis order: other units,
+  then constructors, initializers, observers, borrowers, mutators,
+  destructors, with a handle callee moved before its caller.
+- **Sequences** (`safemap/validation/sequence_harness.py`), one group per
+  library: 1-2 producer calls, random observer / mutator / borrower calls
+  (an observer after every producer and mutator; a mutation is repeated with
+  probability 1/2, reaching "full" and duplicate paths; a borrow lives for
+  1-3 calls of its step), then up to 4 observers and a destructor per live
+  handle. Length 2-8 before the final step; `differential_test_inputs`
+  sequences, seed `validation.seed` (feedback: seed + 7919). String arguments
+  use the function's own literals 30% of the time. A NULL handle prints
+  `NULL` and later calls on it `SKIP` on both sides. ASan + UBSan, leaks off.
+- **Blame (b2, per function)**. A differing sequence is rerun once per
+  non-producer function with all its calls removed. Removal is per function,
+  not per call: the generator repeats observers, so removing one call of a
+  wrong getter never fixed the sequence. One fixing removal blames that
+  function; none blames every function in the sequence; several are
+  suspects, explained by one already blamed unambiguously elsewhere, else all
+  blamed. Up to 100 differing sequences are analysed; the rest are explained
+  by a blamed function or blame everything they call.
+- **Accepted** iff exercised (some printed output depends on one of its
+  calls; a NULL or failed producer result does not count) in a compared
+  sequence and never blamed. Destructors: called in compared sequences,
+  "accepted, no observable output". New statuses: `untestable_no_constructor`,
+  `untestable_no_observer`, `not_exercised`, `type_unit_failed`. Edge
+  coverage per function (SanitizerCoverage pc-table entries named with `nm`)
+  over defined sequences; below 80% is `weakly_validated`.
+- **Reports**: `sequence_validated_unit_ids`, `no_observable_output_unit_ids`
+  in metrics; a "Sequence Validation" table in the benchmark summary and paper
+  tables. The headline metric is unchanged (fully safe accepted units).
+
+Known limits. A constructor fault that only one observer can see is
+indistinguishable from that observer being wrong; b2 blames the observer and
+accepts the constructor. Coverage-guided mutation of producer arguments is not
+implemented (coverage is measured and reported). Sequence arguments are
+scalars, strings and handles only. On the development corpus only parson
+(`json_value_t`, `json_object_t`, `json_array_t`) and tinyexpr (`te_expr`) have
+handle types; json-parser's `json_value` is built only by `json_parse` with
+settings callbacks and stays refused.
+
 ## Evaluating v3
 
 The ten v2 held-out libraries are development data. The v3 held-out corpus
@@ -365,10 +433,9 @@ implementation freeze, before any SafeMAP execution on it. Use
 
 ## Not done yet
 
-- parson's value graph (`JSON_Value` with parent back-pointers and a union):
-  most of its refusals, including the returned-pointer ones. Needs whole
-  data-structure translation (an arena or `Rc`/`Weak`) and API-level
-  differential tests rather than per-function ones.
+- parson's value graph: handle units are now planned and tested through
+  sequences (above); not yet run on the development corpus. Deep copies,
+  nested borrows and file I/O stay refused.
 - Callbacks stored in struct fields (microtar's `tar->read`, argparse).
 - Structs with pointer fields (tinyexpr's `state`: a `const char *` cursor).
 - Mutable `char *` buffers without a length (`&mut String`); sds strings keep a

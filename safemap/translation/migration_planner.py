@@ -40,11 +40,15 @@ def create_migration_plans(
     *,
     use_safe_signatures: bool = True,
     use_idiom_plans: bool = True,
+    use_handles: bool = False,
 ) -> list[MigrationPlan]:
     functions = {item.name: item for item in analysis.functions}
     known_functions = set(functions)
     eligibility_by_function = _eligibility_by_function(analysis)
-    handles = find_handles(analysis.functions, analysis.structs, analysis.globals) if use_safe_signatures else None
+    handles = (
+        find_handles(analysis.functions, analysis.structs, analysis.globals)
+        if use_handles and use_safe_signatures else None
+    )
     plans = []
     for unit in units:
         function = functions[unit.c_function]

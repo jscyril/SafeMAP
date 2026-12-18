@@ -137,7 +137,7 @@ def _plans(tmp_path: Path, source: str | None = None):
     from safemap.translation.migration_planner import create_migration_plans
 
     analysis = _analyze(tmp_path, source)
-    return create_migration_plans(analysis, create_translation_units(analysis))
+    return create_migration_plans(analysis, create_translation_units(analysis), use_handles=True)
 
 
 def test_planner_rows_for_handles(tmp_path):

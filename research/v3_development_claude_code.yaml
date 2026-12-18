@@ -9,6 +9,7 @@ project:
 translation:
   mode: safemap_guided
   engine: unit
+  handle_sequences: true
   prompt_guidance: true
   use_c2rust: false
   use_llm: true
