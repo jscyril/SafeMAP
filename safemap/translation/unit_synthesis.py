@@ -16,7 +16,7 @@ from pathlib import Path
 from ..artifacts import ArtifactStore
 from ..llm.client import LLMClient, ProviderUnavailable
 from ..llm.prompts import SYNTHESIS_REPAIR_TEMPLATE, SYNTHESIS_SYSTEM_PROMPT, SYNTHESIS_TEMPLATE
-from ..llm.response_parser import parse_function_response
+from ..llm.response_parser import matching_brace, parse_function_response, reject_forbidden_constructs
 from ..models import CAnalysis, FunctionInfo, JsonModel, MigrationPlan, StructInfo, TranslationUnit
 from ..process import run_command
 from ..repair.error_parser import parse_cargo_diagnostics
@@ -27,6 +27,8 @@ from .signature_generator import (
     struct_field_rust_type,
 )
 
+TYPE_UNIT_MARKER = "SAFEMAP TYPE UNIT"
+ROLE_ORDER = ["constructor", "initializer", "observer", "borrower", "mutator", "destructor"]
 CRATE_HEADER = "#![forbid(unsafe_code)]\n#![allow(non_snake_case, non_camel_case_types, dead_code)]\n"
 
 
@@ -86,13 +88,28 @@ def synthesize_units(
         if plan_by_unit[unit.unit_id].status == "planned"
     ]
     context = _load_context(analysis, source_files)
-    prelude = render_struct_prelude(analysis.structs, planned)
+    handle_types = {name for plan in planned for name in plan.handle_types}
+    prelude = render_struct_prelude(analysis.structs, planned, exclude=handle_types)
     _write_crate(output, project_name, prelude, [])
     accepted: dict[str, str] = {}
     outcomes: list[UnitOutcome] = []
-    for plan in planned:
+    type_unit: dict | None = None
+    for plan in order_plans(planned):
         function = functions[plan.function]
         outcome = UnitOutcome(plan.unit_id, plan.function, "no_candidate")
+        if plan.handle_role:
+            if type_unit is None:
+                type_unit = _type_unit(
+                    analysis, planned, context, client, store, output, project_name, prelude,
+                    list(accepted.values()),
+                )
+                if type_unit["status"] == "admitted":
+                    prelude = "\n\n".join(part for part in [prelude, type_unit["rust_code"]] if part)
+            if type_unit["status"] != "admitted":
+                outcome.status, outcome.reason = "type_unit_failed", type_unit["reason"]
+                store.write_json(f"synthesis/{plan.unit_id}.json", outcome)
+                outcomes.append(outcome)
+                continue
         missing = sorted(
             call for call in plan.internal_calls
             if call != plan.function and call not in accepted
@@ -103,7 +120,11 @@ def synthesize_units(
             outcomes.append(outcome)
             continue
         candidates = []
-        if plan.synthesis_support == "implemented_support" and detect_synthesis_rule(function, plan):
+        if (
+            not plan.handle_role
+            and plan.synthesis_support == "implemented_support"
+            and detect_synthesis_rule(function, plan)
+        ):
             code = _synthesize_function(function, plan)
             if code:
                 candidates.append((f"rule:{plan.synthesis_rule}", code))
@@ -153,6 +174,124 @@ def synthesize_units(
         outcomes.append(outcome)
     _write_crate(output, project_name, prelude, list(accepted.values()))
     return outcomes
+
+
+def order_plans(plans: list[MigrationPlan]) -> list[MigrationPlan]:
+    """Non-handle plans in their order, then handle plans by role (constructors
+    first, destructors last); a handle callee is moved before its caller, so
+    dependency order still holds when an observer calls a borrower."""
+    rank = {role: index for index, role in enumerate(ROLE_ORDER)}
+    plain = [plan for plan in plans if not plan.handle_role]
+    handles = sorted(
+        (plan for plan in plans if plan.handle_role),
+        key=lambda plan: rank.get(plan.handle_role, len(rank)),
+    )
+    by_function = {plan.function: plan for plan in plans}
+    ordered: list[MigrationPlan] = []
+    seen: set[str] = set()
+
+    def visit(plan: MigrationPlan) -> None:
+        if plan.function in seen:
+            return
+        seen.add(plan.function)
+        for call in plan.internal_calls:
+            if call in by_function and call != plan.function:
+                visit(by_function[call])
+        ordered.append(plan)
+
+    for plan in [*plain, *handles]:
+        visit(plan)
+    return ordered
+
+
+def build_type_unit_prompt(structs: list[StructInfo], plans: list[MigrationPlan], c_context: str) -> str:
+    names = sorted({name for plan in plans for name in plan.handle_types})
+    signatures = "\n".join(
+        f"{plan.target_signature};  // {plan.handle_role}"
+        for plan in plans if plan.handle_role
+    )
+    return f"""{TYPE_UNIT_MARKER}
+
+Define safe Rust types for the C structs {', '.join(f'`{name}`' for name in names)}.
+Each Rust type must have exactly the C struct's name. The library builds these
+values itself (constructors, initializers) and the functions below will be
+translated one by one against your types, so choose a representation that
+makes all of them natural: an enum for a tagged union, Vec/Box for owned
+children, Option for nullable links, indices or Rc/Weak for back-references.
+Fields need not mirror the C fields and need not be public.
+
+Rules: no `unsafe`, no raw pointers, no `extern`, std only. Return only Rust
+items (structs, enums, derives, impls of std traits), no functions named like
+the C functions, no prose.
+
+C definitions:
+{c_context or '(none)'}
+
+Planned Rust signatures that will use these types:
+{signatures}
+"""
+
+
+def _type_unit(analysis, planned, context, client, store, output, project_name, prelude, items) -> dict:
+    """Ask once for the library's handle type definitions and admit them with
+    `cargo check`, like a function (no signature check)."""
+    record = {"status": "failed", "rust_code": "", "reason": "no LLM client: handle types need a type unit"}
+    if client is not None:
+        handle_plans = [plan for plan in planned if plan.handle_role]
+        prompt = build_type_unit_prompt(analysis.structs, handle_plans, _struct_definitions(context))
+        store.write_text("prompts/type_unit.txt", prompt)
+        try:
+            response = client.generate(prompt, SYNTHESIS_SYSTEM_PROMPT)
+        except ProviderUnavailable:
+            raise
+        except Exception as error:
+            record["reason"] = f"llm_error: {error}"
+        else:
+            store.write_text("responses/type_unit.txt", response.text)
+            code = _strip_fence(response.text)
+            try:
+                reject_forbidden_constructs(code)
+                error = _check_crate(output, project_name, "\n\n".join(p for p in [prelude, code] if p), items)
+            except ValueError as rejection:
+                error = f"Policy rejection: {rejection}"
+            record = {"status": "admitted" if error is None else "failed",
+                      "rust_code": code if error is None else "", "reason": error or ""}
+            if error is not None:
+                record["rejected_code"] = code
+    _write_crate(output, project_name, prelude, items)
+    store.write_json("synthesis/type_unit.json", record)
+    return record
+
+
+def _strip_fence(text: str) -> str:
+    text = text.strip()
+    fenced = re.fullmatch(r"```(?:rust)?\s*(.*?)\s*```", text, re.DOTALL)
+    return fenced.group(1).strip() if fenced else text
+
+
+def _struct_definitions(context: SynthesisContext) -> str:
+    """Every struct/union definition and typedef in the C sources, verbatim."""
+    found = []
+    for text in context.sources.values():
+        for match in re.finditer(r"(?:typedef\s+)?\b(?:struct|union)\s+\w*\s*\{", text):
+            closing = matching_brace(text, match.end() - 1)
+            if closing is None:
+                continue
+            end = text.find(";", closing)
+            if end >= 0:
+                found.append(text[match.start():end + 1])
+        found.extend(re.findall(r"^typedef\s+(?:struct|union)\s+\w+\s+\w+\s*;", text, re.MULTILINE))
+    return "\n\n".join(dict.fromkeys(found))
+
+
+def _check_crate(output, project_name, prelude, items) -> str | None:
+    _write_crate(output, project_name, prelude, items)
+    check = run_command(["cargo", "check", "--message-format=json", "--quiet"], output, timeout=300)
+    if check.status == "passed":
+        return None
+    diagnostics = parse_cargo_diagnostics(check.stdout)
+    errors = [item.rendered or item.message for item in diagnostics if item.level == "error"]
+    return "\n".join(errors) or check.stderr or "cargo check failed"
 
 
 def _llm_synthesize(
@@ -350,9 +489,12 @@ def _crate_name(project_name: str) -> str:
     return name if name and not name[0].isdigit() else f"c_{name}"
 
 
-def render_struct_prelude(structs: list[StructInfo], plans: list[MigrationPlan]) -> str:
-    """Render planned structs; pointer fields are projected out (see planner)."""
-    mappable = projectable_struct_names(structs)
+def render_struct_prelude(
+    structs: list[StructInfo], plans: list[MigrationPlan], exclude: set[str] | frozenset = frozenset(),
+) -> str:
+    """Render planned structs; pointer fields are projected out (see planner).
+    Handle types (`exclude`) are defined by the type unit instead."""
+    mappable = projectable_struct_names(structs) - set(exclude)
     signatures = " ".join(plan.target_signature for plan in plans)
     rendered = []
     for item in sorted(structs, key=lambda value: value.name):
