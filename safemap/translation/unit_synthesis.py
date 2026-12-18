@@ -368,16 +368,7 @@ def _behavior_retries(
         behavior = behavior_check(plan)
         if behavior is None or behavior.status != "failed" or not behavior.first_mismatch:
             return behavior
-        mismatch = behavior.first_mismatch
-        error = (
-            f"The function compiles but behaves differently from the C original "
-            f"({behavior.mismatched} of {behavior.defined_cases} test inputs differ).\n"
-            f"Inputs: {json.dumps(mismatch['inputs'])}\n"
-            f"C output:    {mismatch['c']}\n"
-            f"Rust output: {mismatch['rust']}\n"
-            "Outputs list the return value, then every value written through a "
-            "mutable argument; PANIC means the C program aborted."
-        )
+        error = behavior_feedback(behavior)
         prompt = SYNTHESIS_REPAIR_TEMPLATE.replace(
             "<<<ORIGINAL_PROMPT>>>", build_synthesis_prompt(
                 function, plan, context, prelude, accepted, functions, guided=guided,
@@ -408,6 +399,33 @@ def _behavior_retries(
             return behavior
         outcome.rust_code = code
     return None if retries else behavior_check(plan)
+
+
+def behavior_feedback(behavior) -> str:
+    """The counterexample sent back to the model (never an acceptance input)."""
+    mismatch = behavior.first_mismatch
+    if behavior.harness == "sequence":
+        calls = "\n".join(f"  {line}" for line in mismatch["inputs"]["sequence"])
+        return (
+            "The function compiles but a call sequence through the library's functions "
+            f"behaves differently from the C original ({behavior.mismatched} of "
+            f"{behavior.defined_cases} sequences differ; this function is blamed).\n"
+            f"Calls (hN names a handle):\n{calls}\n"
+            f"C output:    {mismatch['c']}\n"
+            f"Rust output: {mismatch['rust']}\n"
+            "Each call prints @function then its result: + a handle was returned, "
+            "NULL none, SKIP the call was skipped because its handle was NULL; "
+            "PANIC means the program aborted."
+        )
+    return (
+        f"The function compiles but behaves differently from the C original "
+        f"({behavior.mismatched} of {behavior.defined_cases} test inputs differ).\n"
+        f"Inputs: {json.dumps(mismatch['inputs'])}\n"
+        f"C output:    {mismatch['c']}\n"
+        f"Rust output: {mismatch['rust']}\n"
+        "Outputs list the return value, then every value written through a "
+        "mutable argument; PANIC means the C program aborted."
+    )
 
 
 def _rank(behavior) -> float:

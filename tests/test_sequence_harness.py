@@ -332,3 +332,32 @@ def test_null_result_does_not_exercise_its_constructor(correct_run):
     )
     assert _exercised(group, sequence, "\x1fval_parse NULL \x1fval_is_int 0")["val_parse"] is False
     assert _exercised(group, sequence, "\x1fval_parse + \x1fval_is_int 1")["val_parse"] is True
+
+
+def test_observing_the_parent_does_not_exercise_a_borrowed_mutation(correct_run):
+    from safemap.validation.sequence_harness import Call, Sequence, _exercised
+
+    _, _, plans, analysis, crate = correct_run
+    group = group_functions(plans, {f.name: f for f in analysis.functions}, crate)
+    calls = [
+        Call("bag_new", {}, target=0),
+        Call("bag_at", {"b": 0, "i": 0}, target=1),
+        Call("val_set_double", {"v": 1, "d": 1.5}, parent=1),
+        Call("bag_count", {"b": 0}),
+    ]
+    sequence = Sequence(calls, vars={0: ("bag", "heap"), 1: ("val", "borrow_mut")}, sources={1: 0})
+    line = "\x1fbag_new + \x1fbag_at + \x1fval_set_double \x1fbag_count 1"
+    assert _exercised(group, sequence, line)["val_set_double"] is False
+    calls.insert(3, Call("val_tag", {"v": 1}, parent=1))
+    line = "\x1fbag_new + \x1fbag_at + \x1fval_set_double \x1fval_tag 1 \x1fbag_count 1"
+    assert _exercised(group, sequence, line)["val_set_double"] is True
+
+
+def test_sequence_feedback_is_readable(tmp_path):
+    from safemap.translation.unit_synthesis import behavior_feedback
+
+    wrong = VAL_GET_INT.replace("ValKind::Int(i) => i,", "ValKind::Int(_) => 0,")
+    results, *_ = _validate(tmp_path, {**CORRECT, "int val_get_int(": wrong})
+    text = behavior_feedback(results["val_get_int"])
+    assert "\x1f" not in text and "@val_get_int" in text
+    assert "call sequence" in text and "h0 = " in text

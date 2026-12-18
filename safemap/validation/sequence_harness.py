@@ -794,13 +794,28 @@ def _exercised(group: Group, sequence: Sequence, line: str) -> dict[str, bool]:
             var = sequence.sources[var]
         return var
 
-    roots = []
+    touched = []
     for call in sequence.calls:
         fn = group.fns[call.function]
         vars_ = {call.args[p.c_name] for p in fn.handles() if call.args.get(p.c_name) is not None}
         if call.target is not None:
             vars_.add(call.target)
-        roots.append({root(v) for v in vars_})
+        touched.append(vars_)
+
+    def linked(i, j) -> bool:
+        """Call j reads what call i built or changed: the same handle, or a
+        borrow of the same type from the same owner (an observer of the
+        parent itself does not see a child's state)."""
+        for a in touched[i]:
+            for b in touched[j]:
+                if a == b:
+                    return True
+                kinds = (sequence.vars[a][1], sequence.vars[b][1])
+                if (root(a) == root(b) and sequence.vars[a][0] == sequence.vars[b][0]
+                        and any(kind.startswith("borrow") for kind in kinds)):
+                    return True
+        return False
+
     values = []
     for (name, rest) in segments:
         values.append(rest not in {"", "+", "NULL", "SKIP"})
@@ -815,7 +830,7 @@ def _exercised(group: Group, sequence: Sequence, line: str) -> dict[str, bool]:
             # NULL / err: nothing was built, later output on that handle is about NULL.
             result[call.function] |= values[i]
             continue
-        if values[i] or any(values[j] and roots[j] & roots[i] for j in range(i + 1, len(sequence.calls))):
+        if values[i] or any(values[j] and linked(i, j) for j in range(i + 1, len(sequence.calls))):
             result[call.function] = True
     return result
 
@@ -849,8 +864,8 @@ def _function_verdict(plan, group, fn, sequences, c_lines, rust_lines, undefined
         result.first_mismatch = {
             "case": k,
             "inputs": {"sequence": describe(group, sequences[k])},
-            "c": c_lines.get(k, ""),
-            "rust": rust_lines.get(k, "<no output>"),
+            "c": c_lines.get(k, "").replace(MARK, "@"),
+            "rust": rust_lines.get(k, "<no output>").replace(MARK, "@"),
         }
         return result
     exercised = any(
