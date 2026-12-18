@@ -1,9 +1,13 @@
 from __future__ import annotations
 
 import re
+from typing import TYPE_CHECKING
 
 from ..analysis.pointer_classifier import callback_signature, is_context_type, pointer_to_array_dims
 from ..models import FunctionInfo
+
+if TYPE_CHECKING:
+    from ..analysis.handle_types import HandleAnalysis
 
 C_TO_RUST = {
     "int": "i32",
@@ -246,6 +250,7 @@ def plan_signature(
     use_safe_signatures: bool = True,
     structs=None,
     functions: dict[str, FunctionInfo] | None = None,
+    handles: HandleAnalysis | None = None,
 ) -> tuple[str, list[str]]:
     """Plan a safe Rust signature and report every type it cannot map.
 
@@ -272,8 +277,18 @@ def plan_signature(
     output_types = []
     has_error_code = any(item.idiom_type == "error_code_return" for item in function.idioms)
     has_boolean_int = any(item.idiom_type == "boolean_int" for item in function.idioms)
+    role = handles.roles.get(function.name, "") if handles else ""
+    handle_kinds = handles.handle_params.get(function.name, {}) if role else {}
+    borrow_mut = role == "borrower" and _borrow_is_mutable(function, handles, functions)
     for parameter in function.parameters:
         fact = fact_by_name.get(parameter.name)
+        if parameter.name in handle_kinds:
+            planned = _handle_parameter(
+                function, parameter, handle_kinds[parameter.name], fact, borrow_mut,
+            )
+            if planned:
+                output.append(planned)
+            continue
         array = pointer_to_array_dims(parameter.c_type)
         if array is not None and fact is not None and fact.usage_kind == "array_reference":
             element = _scalar(array[0])
@@ -368,6 +383,10 @@ def plan_signature(
         else:
             output.append(f"{rust_identifier(parameter.name)}: {base}")
     return_type, return_issue = _return_type(function, known_structs)
+    if role in {"constructor", "borrower", "initializer"}:
+        return_type, return_issue = _handle_return(function, role, borrow_mut, handle_kinds), None
+        if role == "initializer":
+            has_error_code = has_boolean_int = False
     if return_issue:
         issues.append(f"return: {return_issue}")
     if has_boolean_int and function.return_type.strip() in {
@@ -390,6 +409,59 @@ def plan_signature(
         f"({', '.join(output)}) -> {return_type}"
     )
     return signature, issues
+
+
+def _nullable(function: FunctionInfo, name: str) -> bool:
+    """The C body tests the pointer for NULL (`!p`, `p == NULL`, `p &&`, `p ?`)."""
+    escaped = re.escape(name)
+    body = function.body[function.body.find("{"):]
+    return bool(re.search(
+        rf"!\s*{escaped}\b(?!\s*->)|\b{escaped}\s*[=!]=\s*(?:NULL|0)\b|(?:NULL|0)\s*[=!]=\s*{escaped}\b"
+        rf"|\b{escaped}\s*(?:&&|\|\||\?)|(?:\bif|\bwhile)\s*\(\s*{escaped}\s*\)",
+        body,
+    ))
+
+
+def _handle_parameter(function, parameter, kind, fact, borrow_mut) -> str | None:
+    """Spec section 1: a handle parameter by what the C body does with it."""
+    name, base = rust_identifier(parameter.name), rust_type(parameter.c_type)
+    if kind == "init":
+        return None
+    if kind in {"free", "consume"}:
+        return f"{name}: Box<{base}>"
+    mutable = kind == "write" or borrow_mut
+    reference = f"&mut {base}" if mutable else f"&{base}"
+    if _nullable(function, parameter.name) or (fact and fact.usage_kind == "nullable_pointer"):
+        return f"{name}: Option<{reference}>"
+    return f"{name}: {reference}"
+
+
+def _borrow_is_mutable(function, handles, functions) -> bool:
+    """A borrow is `&mut` when the library can mutate what it hands out."""
+    from ..analysis.handle_types import pointee_struct
+
+    returned = pointee_struct(function.return_type)
+    for other, kinds in handles.handle_params.items():
+        if handles.roles.get(other) != "mutator" or functions is None or other not in functions:
+            continue
+        for parameter in functions[other].parameters:
+            if kinds.get(parameter.name) == "write" and pointee_struct(parameter.c_type) == returned:
+                return True
+    return False
+
+
+def _handle_return(function, role, borrow_mut, handle_kinds) -> str:
+    base = rust_type(function.return_type)
+    if role == "constructor":
+        return f"Option<Box<{base}>>"
+    if role == "borrower":
+        return f"Option<&mut {base}>" if borrow_mut else f"Option<&{base}>"
+    # initializer: the caller-storage struct becomes the return value
+    param = next(item for item in function.parameters if handle_kinds.get(item.name) == "init")
+    target = rust_type(param.c_type)
+    if function.return_type.strip() == "void":
+        return target
+    return f"Result<{target}, {rust_type(function.return_type)}>"
 
 
 def _closure_type(c_type: str, known_structs) -> tuple[str, str | None]:

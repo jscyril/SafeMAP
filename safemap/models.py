@@ -239,6 +239,9 @@ class MigrationPlan(JsonModel):
     synthesis_rule: str | None = None
     analysis_backend: str = "unknown"
     internal_calls: list[str] = field(default_factory=list)
+    # Library-built struct ("handle") role, tested through call sequences.
+    handle_role: str = ""
+    handle_types: list[str] = field(default_factory=list)
     signature_issues: list[str] = field(default_factory=list)
 
 

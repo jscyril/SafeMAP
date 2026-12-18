@@ -285,5 +285,14 @@ def _resolve_kinds(handle_params, by_name, bodies, frees) -> None:
                     changed = True
         if not changed:
             break
+    # Freeing (or handing away) something a handle owns changes the handle.
+    releasers = set(frees) | {
+        name for (name, _), kind in resolved.items() if kind in {"free", "consume"}
+    }
+    release = "|".join(map(re.escape, sorted(releasers)))
     for (function_name, parameter), kind in resolved.items():
+        if kind == "read" and re.search(
+            rf"\b(?:{release})\s*\((?:[^()]*,)?\s*{re.escape(parameter)}\s*->", bodies[function_name],
+        ):
+            kind = "write"
         handle_params[function_name][parameter] = kind

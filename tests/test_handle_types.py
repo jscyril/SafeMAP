@@ -130,3 +130,88 @@ def test_handle_producer_taking_a_handle_and_file_io_get_no_role(tmp_path):
     assert h.roles["val_copy"] == ""
     assert h.roles["val_load"] == ""
     assert h.roles["val_new"] == "constructor"
+
+
+def _plans(tmp_path: Path, source: str | None = None):
+    from safemap.analysis.dependency_graph import create_translation_units
+    from safemap.translation.migration_planner import create_migration_plans
+
+    analysis = _analyze(tmp_path, source)
+    return create_migration_plans(analysis, create_translation_units(analysis))
+
+
+def test_planner_rows_for_handles(tmp_path):
+    plans = _plans(tmp_path)
+    by_function = {p.function: p for p in plans}
+    rejected = {p.function: p.reason for p in plans if p.status != "planned"}
+    sig = {p.function: p.target_signature for p in plans if p.status == "planned"}
+    assert not rejected, rejected
+    assert sig["val_int"] == "pub fn val_int(i: i32) -> Option<Box<val>>"
+    assert sig["val_parse"] == "pub fn val_parse(s: Option<&str>) -> Option<Box<val>>"
+    assert sig["bag_new"] == "pub fn bag_new() -> Option<Box<bag>>"
+    assert sig["val_init"] == "pub fn val_init(i: i32) -> Result<val, i32>"
+    assert sig["val_tag"] == "pub fn val_tag(v: &val) -> i32"
+    assert sig["val_is_int"] == "pub fn val_is_int(v: Option<&val>) -> bool"
+    assert sig["val_set_double"] == "pub fn val_set_double(v: &mut val, d: f64) -> ()"
+    assert sig["bag_at"] == "pub fn bag_at(b: &mut bag, i: i32) -> Option<&mut val>"
+    assert sig["bag_add"] == "pub fn bag_add(b: &mut bag, v: Box<val>) -> i32"
+    assert sig["val_free"] == "pub fn val_free(v: Box<val>) -> ()"
+    assert sig["bag_free"] == "pub fn bag_free(b: Box<bag>) -> ()"
+    assert by_function["bag_add"].handle_role == "mutator"
+    assert by_function["bag_add"].handle_types == ["bag", "val"]
+    assert by_function["val_tag"].handle_types == ["val"]
+
+
+def test_borrower_without_mutator_borrows_shared(tmp_path):
+    source = """
+#include <stdlib.h>
+struct leaf { int x; struct leaf *up; };
+struct tree { struct leaf *root; };
+struct tree *tree_new(void) { struct tree *t = malloc(sizeof *t); t->root = NULL; return t; }
+struct leaf *tree_root(const struct tree *t) { return t->root; }
+int leaf_x(const struct leaf *l) { return l->x; }
+"""
+    sig = {p.function: p.target_signature for p in _plans(tmp_path, source) if p.status == "planned"}
+    assert sig["tree_root"] == "pub fn tree_root(t: &tree) -> Option<&leaf>"
+
+
+def test_non_handle_plans_unchanged(tmp_path):
+    from tests.test_unit_engine import C_SOURCE
+    from safemap.analysis.dependency_graph import create_translation_units
+    from safemap.analysis.handle_types import HandleAnalysis
+    from safemap.translation.signature_generator import plan_signature
+
+    analysis = _analyze(tmp_path, C_SOURCE)
+    functions = {item.name: item for item in analysis.functions}
+    for function in analysis.functions:
+        assert plan_signature(function, True, analysis.structs, functions) == plan_signature(
+            function, True, analysis.structs, functions,
+            handles=HandleAnalysis(),
+        )
+    plans = _plans(tmp_path / "again", C_SOURCE)
+    assert all(p.handle_role == "" and p.handle_types == [] for p in plans)
+
+
+def test_freeing_a_field_is_a_write(tmp_path):
+    source = """
+#include <stdlib.h>
+struct node { int v; struct node *kid; };
+struct node *node_new(int v) { struct node *n = malloc(sizeof *n); n->v = v; n->kid = NULL; return n; }
+void node_free(struct node *n) { free(n); }
+void node_drop_kid(struct node *n) { node_free(n->kid); }
+"""
+    h = _handles(tmp_path, source)
+    assert h.handle_params["node_drop_kid"] == {"n": "write"}
+    assert h.roles["node_drop_kid"] == "mutator"
+
+
+def test_handle_type_is_never_projected(tmp_path):
+    source = """
+#include <stdlib.h>
+struct val { int tag; struct val *parent; };
+struct val *val_new(int t) { struct val *v = malloc(sizeof *v); v->tag = t; v->parent = NULL; return v; }
+int val_tag(struct val *v) { return v->tag; }
+"""
+    plans = {p.function: p for p in _plans(tmp_path, source)}
+    assert plans["val_tag"].handle_role == "observer"
+    assert plans["val_tag"].target_signature == "pub fn val_tag(v: &val) -> i32"

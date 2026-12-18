@@ -5,7 +5,8 @@ import re
 from ..models import (
     CAnalysis, EligibilityResult, MigrationPlan, PatternMigration, TranslationUnit,
 )
-from ..analysis.eligibility import classify_analysis
+from ..analysis.eligibility import SUPPORTED_POINTER_KINDS, classify_analysis
+from ..analysis.handle_types import find_handles, pointee_struct
 from .safe_synthesizer import detect_synthesis_rule
 from .signature_generator import plan_signature
 
@@ -43,6 +44,7 @@ def create_migration_plans(
     functions = {item.name: item for item in analysis.functions}
     known_functions = set(functions)
     eligibility_by_function = _eligibility_by_function(analysis)
+    handles = find_handles(analysis.functions, analysis.structs, analysis.globals) if use_safe_signatures else None
     plans = []
     for unit in units:
         function = functions[unit.c_function]
@@ -66,6 +68,9 @@ def create_migration_plans(
             and idiom.idiom_type in SAFE_PATTERNS
             and idiom.confidence >= threshold
         ]
+        role = handles.roles.get(function.name, "") if handles else ""
+        if role:
+            eligibility = _handle_eligibility(function, eligibility, handles)
         safe_candidate = eligibility.eligible_for_safe_translation
         status = (
             "planned"
@@ -80,6 +85,7 @@ def create_migration_plans(
             use_safe_signatures=use_safe_signatures,
             structs=analysis.structs,
             functions=functions,
+            handles=handles,
         )
         if status == "planned" and signature_issues:
             status = "rejected"
@@ -126,6 +132,13 @@ def create_migration_plans(
             internal_calls=[
                 call for call in function.calls if call in known_functions
             ],
+            handle_role=role,
+            handle_types=sorted({
+                name for name in (
+                    pointee_struct(function.return_type),
+                    *(pointee_struct(item.c_type) for item in function.parameters),
+                ) if handles and name in handles.types
+            }),
         )
         rule = detect_synthesis_rule(function, plan) if status == "planned" else None
         if not use_idiom_plans and rule != "scalar_return":
@@ -192,6 +205,30 @@ def _string_constraints(function) -> list[str]:
         "code reads or compares the terminator ('\\0'), treat the end of the &str "
         "as that NUL character so the result is the same"
     ]
+
+
+def _handle_eligibility(function, eligibility, handles) -> EligibilityResult:
+    """Handle parameters are typed by the handle analysis: an "unresolved
+    pointer" refusal caused only by them no longer applies."""
+    from dataclasses import replace
+
+    if eligibility.reasons != ["Pointer role, ownership, or aliasing could not be resolved statically"]:
+        return eligibility
+    kinds = handles.handle_params.get(function.name, {})
+    unresolved = {
+        fact.variable for fact in function.pointer_facts
+        if fact.usage_kind in {"unknown_raw_pointer", "pointer_arithmetic"}
+        or fact.usage_kind not in SUPPORTED_POINTER_KINDS
+    }
+    if not unresolved <= set(kinds):
+        return eligibility
+    return replace(
+        eligibility,
+        category="safe_translatable_with_api_change",
+        reasons=["Handle parameters are typed through the library's own API"],
+        eligible_for_safe_translation=True,
+        candidate_decision="candidate_safe",
+    )
 
 
 def _eligibility_by_function(analysis: CAnalysis) -> dict[str, EligibilityResult]:
