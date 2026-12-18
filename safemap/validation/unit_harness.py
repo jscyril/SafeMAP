@@ -61,6 +61,9 @@ class UnitBehavior(JsonModel):
     guided_cases: int = 0
     llm_cases: int = 0             # frozen LLM-written inputs (validation.extra_inputs)
     weakly_validated: bool = False
+    harness: str = "function"      # "sequence" for handle units (sequence_harness)
+    sequences: int = 0             # compared (defined) sequences the unit ran in
+    no_observable_output: bool = False  # a destructor: accepted on matching sequences alone
 
 
 MUTABLE_STRING_CAPACITY = 4096
@@ -115,11 +118,22 @@ def validate_units(
     extra_inputs: dict | None = None,
 ) -> dict[str, UnitBehavior]:
     """`extra_inputs` (llm_inputs.load) adds frozen inputs after the guided
-    ones; pass it for acceptance only, never for repair feedback."""
-    specs, results = build_specs(c_source, functions, plans, structs, unit_ids, cases=cases, seed=seed)
+    ones; pass it for acceptance only, never for repair feedback. Units with a
+    handle role are tested through call sequences (sequence_harness)."""
+    from .sequence_harness import validate_sequences  # imports this module
+
+    handle_units = {plan.unit_id for plan in plans if plan.handle_role and plan.unit_id in unit_ids}
+    plain = [unit for unit in unit_ids if unit not in handle_units]
+    specs, results = build_specs(c_source, functions, plans, structs, plain, cases=cases, seed=seed)
     work.mkdir(parents=True, exist_ok=True)
-    return _validate_specs(c_source, rust_root, work, specs, results, seed=seed,
-                           include_dirs=include_dirs, guided=guided, extra_inputs=extra_inputs)
+    results = _validate_specs(c_source, rust_root, work, specs, results, seed=seed,
+                              include_dirs=include_dirs, guided=guided, extra_inputs=extra_inputs)
+    if handle_units:
+        results.update(validate_sequences(
+            c_source, rust_root, work, functions, plans, structs, sorted(handle_units),
+            cases=cases, seed=seed, include_dirs=include_dirs, guided=guided,
+        ))
+    return results
 
 
 def build_specs(c_source: Path, functions, plans, structs, unit_ids, *, cases: int, seed: int):
@@ -858,7 +872,7 @@ def _build_c(c_source, work, specs, results, include_dirs, seed, extra_flags=(),
         ranges = []
         for index, spec in enumerate(specs):
             start = sum(part.count("\n") + 1 for part in parts)
-            parts.append(_c_unit(index, spec))
+            parts.append(spec.render_c(index) if hasattr(spec, "render_c") else _c_unit(index, spec))
             ranges.append((start, sum(part.count("\n") + 1 for part in parts), spec))
         parts.append(_c_main(specs))
         harness = work / "c_harness.c"
@@ -1094,7 +1108,8 @@ def _build_rust(rust_root, work, specs, results, seed):
         for index, spec in enumerate(specs):
             (source / f"u{index}.rs").write_text(
                 "#![allow(unused_mut, unused_variables, unused_parens)]\nuse super::*;\n"
-                + _rust_unit(index, spec, crate) + "\n",
+                + (spec.render_rust(index, crate) if hasattr(spec, "render_rust") else _rust_unit(index, spec, crate))
+                + "\n",
                 encoding="utf-8",
             )
             modules.append(f"mod u{index};")
@@ -1168,38 +1183,57 @@ def _parse_lines(text: str) -> dict[int, str]:
     return lines
 
 
-def _compare(index, spec, c_binary, rust_binary, work, seed) -> UnitBehavior:
-    total = len(spec.values)
-    result = UnitBehavior(spec.plan.unit_id, spec.function.name, "failed", cases=total, seed=seed)
-    if spec.llm_cases:
-        result.llm_cases = spec.llm_cases
-        result.generator = GENERATOR + "+llm-inputs"
+def _run_c_oracle(c_binary, index, total, work, *, stop_early=True):
+    """Run cases of one unit on the C oracle, restarting after each abort.
+
+    Returns (lines by case, undefined case indices, {"timeout": case or None,
+    "stopped": bool}). With `stop_early`, a timeout ends the run and the run
+    stops once the unit cannot reach MIN_DEFINED_FRACTION; without it (call
+    sequences), a timed-out case counts as undefined and the run continues.
+    """
     env = dict(os.environ)
     env["ASAN_OPTIONS"] = "detect_leaks=0:abort_on_error=0:halt_on_error=1:symbolize=0"
     env["UBSAN_OPTIONS"] = "halt_on_error=1:print_stacktrace=0"
     c_lines: dict[int, str] = {}
     undefined: list[int] = []
+    state = {"timeout": None, "stopped": False}
     start = 0
     while start < total:
         run = run_command([str(c_binary), str(index), str(start)], work, timeout=120, env=env)
         got = _parse_lines(run.stdout)
         c_lines.update(got)
         if run.status == "passed":
-            break
+            return c_lines, undefined, state
         last = max([k for k in got if k >= start], default=start - 1)
         if run.reason and "Timed out" in run.reason:
-            result.status, result.reason = "c_oracle_timeout", f"C oracle did not terminate at case {last + 1}"
-            return result
-        if "Sanitizer" in run.stderr or "runtime error:" in run.stderr:
+            if stop_early:
+                state["timeout"] = last + 1
+                return c_lines, undefined, state
+            undefined.append(last + 1)
+        elif "Sanitizer" in run.stderr or "runtime error:" in run.stderr:
             undefined.append(last + 1)
             # Past this point the unit cannot reach MIN_DEFINED_FRACTION: stop
             # restarting the oracle case by case (same verdict, much sooner).
-            if len(undefined) > total - MIN_DEFINED_FRACTION * total:
-                break
+            if stop_early and len(undefined) > total - MIN_DEFINED_FRACTION * total:
+                state["stopped"] = last + 2 < total
+                return c_lines, undefined, state
         else:
             # Defined termination (abort, exit, failed assert): Rust must panic.
             c_lines[last + 1] = "PANIC"
         start = last + 2
+    return c_lines, undefined, state
+
+
+def _compare(index, spec, c_binary, rust_binary, work, seed) -> UnitBehavior:
+    total = len(spec.values)
+    result = UnitBehavior(spec.plan.unit_id, spec.function.name, "failed", cases=total, seed=seed)
+    if spec.llm_cases:
+        result.llm_cases = spec.llm_cases
+        result.generator = GENERATOR + "+llm-inputs"
+    c_lines, undefined, oracle = _run_c_oracle(c_binary, index, total, work)
+    if oracle["timeout"] is not None:
+        result.status, result.reason = "c_oracle_timeout", f"C oracle did not terminate at case {oracle['timeout']}"
+        return result
     result.undefined_cases = len(undefined)
     defined = [k for k in range(total) if k in c_lines]
     result.defined_cases = len(defined)
@@ -1212,7 +1246,7 @@ def _compare(index, spec, c_binary, rust_binary, work, seed) -> UnitBehavior:
         result.edges_covered = len(set().union(*(per_case[k] for k in defined if k < len(per_case))))
     if result.defined_cases < MIN_DEFINED_FRACTION * total:
         result.status = "insufficient_defined_inputs"
-        stopped = start < total and not (run.status == "passed")
+        stopped = oracle["stopped"]
         result.reason = (
             f"C oracle had undefined behavior on {'at least ' if stopped else ''}"
             f"{len(undefined)}/{total} inputs"

@@ -181,3 +181,154 @@ def test_callee_of_a_later_role_is_moved_before_its_caller(tmp_path):
 
     order = order_plans([plan("get_str", "observer", ["get_value"]), plan("get_value", "borrower"), plan("new", "constructor")])
     assert [item.function for item in order] == ["new", "get_value", "get_str"]
+
+
+# ---------------------------------------------------------------- Task 4: sequences
+
+import random  # noqa: E402
+
+import pytest  # noqa: E402
+
+from safemap.validation.sequence_harness import generate_sequences, group_functions  # noqa: E402
+from safemap.validation.unit_harness import validate_units  # noqa: E402
+
+CASES, SEED = 150, 3
+
+
+def _validate(tmp_path: Path, responses: dict, *, reject=(), unit_ids=None, cases=CASES):
+    project, analysis, plans, store, crate, outcomes = _synthesize(
+        tmp_path, {TYPE_UNIT_MARKER: TYPES, **responses},
+    )
+    for plan in plans:
+        if plan.function in reject:
+            plan.status = "rejected"
+    compiled = [item.unit_id for item in outcomes.values() if item.status == "compiled"]
+    work = store.path("validation/units")
+    behavior = validate_units(
+        Path(project.c_files[0]), crate, work, analysis.functions, plans, analysis.structs,
+        unit_ids if unit_ids is not None else compiled, cases=cases, seed=SEED,
+    )
+    by_unit = {plan.unit_id: plan.function for plan in plans}
+    return {by_unit[unit]: item for unit, item in behavior.items()}, work, plans, analysis, crate
+
+
+@pytest.fixture(scope="module")
+def correct_run(tmp_path_factory):
+    # More sequences than the fault tests: rare paths (a full bag) must show up.
+    return _validate(tmp_path_factory.mktemp("correct"), CORRECT, cases=400)
+
+
+def _transcript(work: Path) -> str:
+    return (work / "sequences" / "transcript.txt").read_text()
+
+
+def _status(results):
+    return {name: item.status for name, item in results.items()}
+
+
+def test_correct_handle_library_is_accepted(correct_run):
+    results, *_ = correct_run
+    assert set(_status(results).values()) == {"passed"}, {
+        name: (item.status, item.reason) for name, item in results.items()
+    }
+    for name, item in results.items():
+        assert item.harness == "sequence" and item.sequences > 0, name
+    assert results["val_free"].no_observable_output is True
+    assert results["bag_free"].no_observable_output is True
+    assert results["val_tag"].no_observable_output is False
+    assert results["val_tag"].edges > 0 and results["val_tag"].edges_covered > 0
+
+
+def test_wrong_getter_blames_only_the_getter(tmp_path):
+    wrong = VAL_GET_INT.replace("ValKind::Int(i) => i,", "ValKind::Int(_) => 0,")
+    results, *_ = _validate(tmp_path, {**CORRECT, "int val_get_int(": wrong})
+    status = _status(results)
+    assert status["val_get_int"] == "failed"
+    assert results["val_get_int"].first_mismatch is not None
+    for name in ("val_int", "val_tag", "val_set_double", "bag_new", "bag_add", "val_free"):
+        assert status[name] == "passed", (name, results[name].reason)
+
+
+def test_missing_write_blames_only_the_setter(tmp_path):
+    wrong = VAL_SET_DOUBLE.replace("v.kind = ValKind::Double(d);", "if let ValKind::Double(x) = &mut v.kind { *x = d; }")
+    results, *_ = _validate(tmp_path, {**CORRECT, "void val_set_double(": wrong})
+    status = _status(results)
+    assert status["val_set_double"] == "failed"
+    for name in ("val_int", "val_tag", "val_get_int", "bag_at", "val_free"):
+        assert status[name] == "passed", (name, results[name].reason)
+
+
+def test_wrong_constructor_blames_its_sequences(tmp_path):
+    # Visible to several observers (tag, payload, is_int): no single removal explains it.
+    wrong = VAL_INT.replace("ValKind::Int(i)", "ValKind::Double(i as f64)")
+    results, *_ = _validate(tmp_path, {**CORRECT, "struct val *val_int(": wrong})
+    status = _status(results)
+    assert status["val_int"] == "failed"
+    assert status["val_parse"] == "failed"  # calls val_int
+
+
+def test_consumer_moves_ownership(correct_run):
+    results, work, *_ = correct_run
+    assert results["bag_add"].status == "passed"
+    assert results["bag_add"].undefined_cases == 0
+    # A third add on one bag: C returns -1 and keeps ownership, Rust drops the Box.
+    assert any(
+        line.count("\x1fbag_add 0") == 2 and "\x1fbag_add -1" in line
+        for line in _transcript(work).splitlines()
+    )
+
+
+def test_initializer_is_a_constructor(correct_run):
+    results, work, *_ = correct_run
+    assert results["val_init"].status == "passed"
+    assert "\x1fval_init err -1" in _transcript(work)
+
+
+def test_null_constructor_results_are_skipped(correct_run):
+    results, work, *_ = correct_run
+    text = _transcript(work)
+    assert "\x1fval_parse NULL" in text and " SKIP" in text
+    assert "\x1fval_parse +" in text
+    assert results["val_parse"].status == "passed"
+
+
+def test_refused_constructor_makes_users_untestable(tmp_path):
+    results, *_ = _validate(tmp_path, CORRECT, reject=("val_int", "val_parse", "val_init"))
+    status = _status(results)
+    assert status["val_tag"] == "untestable_no_constructor"
+    assert status["val_set_double"] == "untestable_no_constructor"
+    assert status["bag_count"] == "passed"
+
+
+def test_single_unit_validation_finds_group_in_crate(tmp_path, correct_run):
+    _, _, plans, *_ = correct_run
+    unit = next(plan.unit_id for plan in plans if plan.function == "val_tag")
+    results, *_ = _validate(tmp_path, CORRECT, unit_ids=[unit])
+    assert list(results) == ["val_tag"]
+    assert results["val_tag"].status == "passed"
+
+
+def test_borrowed_handle_mutated_within_step(correct_run):
+    results, _, plans, analysis, crate = correct_run
+    group = group_functions(plans, {f.name: f for f in analysis.functions}, crate)
+    sequences = generate_sequences(group, random.Random(f"{SEED}:seq:test"), CASES)
+    assert any(
+        later.function == "val_set_double" and later.args["v"] == call.target
+        for sequence in sequences
+        for i, call in enumerate(sequence.calls) if call.function == "bag_at"
+        for later in sequence.calls[i + 1:]
+    )
+    assert results["bag_at"].status == "passed" and results["val_set_double"].status == "passed"
+
+
+def test_null_result_does_not_exercise_its_constructor(correct_run):
+    from safemap.validation.sequence_harness import Call, Sequence, _exercised
+
+    _, _, plans, analysis, crate = correct_run
+    group = group_functions(plans, {f.name: f for f in analysis.functions}, crate)
+    sequence = Sequence(
+        [Call("val_parse", {"s": "x"}, target=0), Call("val_is_int", {"v": 0})],
+        vars={0: ("val", "heap")},
+    )
+    assert _exercised(group, sequence, "\x1fval_parse NULL \x1fval_is_int 0")["val_parse"] is False
+    assert _exercised(group, sequence, "\x1fval_parse + \x1fval_is_int 1")["val_parse"] is True

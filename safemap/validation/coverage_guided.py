@@ -60,6 +60,7 @@ void sm_cov_case(int k) {
         fprintf(sm_out, "E %u", sm_n);
         for (size_t i = 0; i < sm_npcs; i++) if (sm_pcs[2 * i + 1] & 1) fprintf(sm_out, " %zu", i + 1);
         fprintf(sm_out, "\n");
+        for (size_t i = 0; i < sm_npcs; i++) if (sm_pcs[2 * i + 1] & 1) fprintf(sm_out, "F %zu %lx\n", i + 1, (unsigned long)sm_pcs[2 * i]);
     }
     fprintf(sm_out, "%d", k);
     for (uint32_t i = 0; i < sm_nhits; i++) { fprintf(sm_out, " %u", sm_hits[i]); sm_seen[sm_hits[i]] = 0; }
@@ -236,8 +237,9 @@ def _c_name(spec) -> str:
     return "sm_original_main" if spec.function.name == "main" else spec.function.name
 
 
-def _run(binary: Path, index: int, total: int, work: Path):
-    """Per-case edge lists of one unit; cases with sanitizer aborts are dropped."""
+def _run(binary: Path, index: int, total: int, work: Path, pcs: dict | None = None):
+    """Per-case edge lists of one unit; cases with sanitizer aborts are dropped.
+    `pcs`, if given, receives entry guard -> function entry PC."""
     cov = work / f"cov_{index}.txt"
     cov.unlink(missing_ok=True)
     env = dict(os.environ, SM_COV_FILE=str(cov),
@@ -251,7 +253,9 @@ def _run(binary: Path, index: int, total: int, work: Path):
         if cov.exists():
             for line in cov.read_text().splitlines():
                 parts = line.split()
-                if parts and parts[0] == "E":
+                if parts and parts[0] == "F" and pcs is not None and len(parts) == 3:
+                    pcs[int(parts[1])] = int(parts[2], 16)
+                elif parts and parts[0] == "E":
                     edges_total, entries = int(parts[1]), sorted(map(int, parts[2:]))
                 elif parts and parts[0].lstrip("-").isdigit():
                     per_case[int(parts[0])] = [int(p) for p in parts[1:]]
