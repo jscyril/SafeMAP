@@ -101,6 +101,10 @@ As of the current local validation pass:
 | Accepted final Rust policy | `#![forbid(unsafe_code)]`, no unsafe blocks/functions, no raw-pointer public API |
 | Benchmark table export | `benchmark_results.csv`, `benchmark_results.md`, `paper_tables.md`, `paper_tables.tex`, `manifest.json`, plus combined evaluation summary |
 
+The commands below run without `--config`, so they use the default `legacy`
+engine and reproduce the v1/v2 results in this section. v3 runs use the unit
+engine through `--config research/v3_*.yaml` (see `research/V3_CHANGES.md`).
+
 The most recent SafeMAP-only final evaluation was verified locally with:
 
 ```bash
