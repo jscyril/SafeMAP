@@ -155,6 +155,16 @@ def test_type_unit_comments_may_say_unsafe(tmp_path):
     assert json.loads(store.path("synthesis/type_unit.json").read_text())["status"] == "admitted"
 
 
+def test_type_unit_may_open_with_an_allow_attribute(tmp_path):
+    """parson's type unit (bundle_run1) began with #![allow(non_camel_case_types)],
+    which is an error once placed after the crate header."""
+    allowing = "#![allow(non_camel_case_types)]\n\n" + TYPES
+    plain = "struct pt { int x; int y; };\nint pt_sum(struct pt p) { return p.x + p.y; }\n"
+    *_, store, crate, _ = _synthesize(tmp_path, {TYPE_UNIT_MARKER: allowing, **CORRECT}, plain)
+    assert "pub struct pt" in (crate / "src" / "lib.rs").read_text()
+    assert json.loads(store.path("synthesis/type_unit.json").read_text())["status"] == "admitted"
+
+
 def test_failed_type_unit_blocks_only_handle_units(tmp_path):
     bad = TYPES + "\npub fn sneaky() { unsafe {} }"
     *_, store, crate, outcomes = _synthesize(
@@ -407,3 +417,11 @@ def test_each_rust_sequence_is_its_own_function(correct_run):
     assert rust.count("fn sm_s") == 30
     dispatch = rust[rust.index("pub fn sm_unit_0"):]
     assert "push_str" not in dispatch
+
+
+def test_type_unit_prompt_names_structs_the_crate_already_defines(tmp_path):
+    """tinyexpr's type unit (bundle_run1) redefined `state`, a plain struct in the prelude."""
+    plain = "struct pt { int x; int y; };\nint pt_sum(struct pt p) { return p.x + p.y; }\n"
+    *_, store, _, _ = _synthesize(tmp_path, {TYPE_UNIT_MARKER: TYPES, **CORRECT}, plain)
+    prompt = store.path("prompts/type_unit.txt").read_text()
+    assert "Already defined in the crate (use them, do not redefine): `pt`" in prompt

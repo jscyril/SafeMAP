@@ -235,8 +235,14 @@ def order_plans(plans: list[MigrationPlan], everything: list[MigrationPlan] | No
     return ordered
 
 
-def build_type_unit_prompt(structs: list[StructInfo], plans: list[MigrationPlan], c_context: str) -> str:
+def build_type_unit_prompt(
+    structs: list[StructInfo], plans: list[MigrationPlan], c_context: str, defined: list[str] = (),
+) -> str:
     names = sorted({name for plan in plans for name in plan.handle_types})
+    already = (
+        "Already defined in the crate (use them, do not redefine): "
+        + ", ".join(f"`{name}`" for name in defined) + "\n\n"
+    ) if defined else ""
     signatures = "\n".join(
         f"{plan.target_signature};  // {plan.handle_role}"
         for plan in plans if plan.handle_role
@@ -255,7 +261,7 @@ Rules: no `unsafe`, no raw pointers, no `extern`, std only. Return only Rust
 items (structs, enums, derives, impls of std traits), no functions named like
 the C functions, no prose.
 
-C definitions:
+{already}C definitions:
 {c_context or '(none)'}
 
 Planned Rust signatures that will use these types:
@@ -269,7 +275,8 @@ def _type_unit(analysis, planned, context, client, store, output, project_name, 
     record = {"status": "failed", "rust_code": "", "reason": "no LLM client: handle types need a type unit"}
     if client is not None:
         handle_plans = [plan for plan in planned if plan.handle_role]
-        prompt = build_type_unit_prompt(analysis.structs, handle_plans, _struct_definitions(context))
+        defined = re.findall(r"^pub struct (\w+)", prelude, re.MULTILINE)
+        prompt = build_type_unit_prompt(analysis.structs, handle_plans, _struct_definitions(context), defined)
         store.write_text("prompts/type_unit.txt", prompt)
         try:
             response = client.generate(prompt, SYNTHESIS_SYSTEM_PROMPT)
@@ -279,7 +286,8 @@ def _type_unit(analysis, planned, context, client, store, output, project_name, 
             record["reason"] = f"llm_error: {error}"
         else:
             store.write_text("responses/type_unit.txt", response.text)
-            code = _strip_fence(response.text)
+            # The crate header already sets the allows; an inner attribute after the prelude won't compile.
+            code = re.sub(r"(?m)^[ \t]*#!\[allow\([^\]]*\)\][ \t]*\n?", "", _strip_fence(response.text)).strip()
             try:
                 # Comments may mention `unsafe`; cargo check enforces forbid(unsafe_code).
                 reject_forbidden_constructs(re.sub(r"//[^\n]*|/\*.*?\*/", "", code, flags=re.DOTALL))
