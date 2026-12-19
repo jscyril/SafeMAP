@@ -31,6 +31,58 @@ def parse_function_response(response: str, expected_name: str) -> str:
     return function
 
 
+_ITEM = re.compile(r"(pub(?:\([^)]*\))?\s+)?fn\s+(?:r#)?(\w+)")
+_SKIP = re.compile(r"\s+|//[^\n]*|/\*.*?\*/|#\[[^\]]*\]", re.DOTALL)
+
+
+def top_level_functions(text: str) -> list[tuple[str, bool, int, int]] | None:
+    """(name, is_pub, start, end) of each top-level `fn`; None if anything other
+    than functions, comments and attributes is at the top level."""
+    items = []
+    position = 0
+    while True:
+        while (skip := _SKIP.match(text, position)) and skip.end() > position:
+            position = skip.end()
+        if position >= len(text):
+            return items
+        match = _ITEM.match(text, position)
+        if match is None:
+            return None
+        opening = text.find("{", match.end())
+        closing = matching_brace(text, opening) if opening >= 0 else None
+        if closing is None:
+            return None
+        items.append((match.group(2), bool(match.group(1)), position, closing + 1))
+        position = closing + 1
+
+
+def parse_unit_response(response: str, public: list[str], private: list[str]) -> str:
+    """Several top-level functions: exactly `public` (as `pub fn`) and
+    `private` (as plain `fn`), with only comments and attributes between them."""
+    text = response.strip()
+    fenced = re.fullmatch(r"```(?:rust)?\s*(.*?)\s*```", text, re.DOTALL)
+    if fenced:
+        text = fenced.group(1).strip()
+    found = top_level_functions(text)
+    if found is None:
+        raise ValueError("Response must contain only the functions " + ", ".join(public + private))
+    items = {name: is_pub for name, is_pub, _, _ in found}
+    missing = [name for name in public + private if name not in items]
+    if missing:
+        raise ValueError("Response does not define " + ", ".join(missing))
+    extra = sorted(set(items) - set(public) - set(private))
+    if extra:
+        raise ValueError("Response defines functions that were not asked for: " + ", ".join(extra))
+    for name in public:
+        if not items[name]:
+            raise ValueError(f"{name} must be public (`pub fn`)")
+    for name in private:
+        if items[name]:
+            raise ValueError(f"{name} must be private (`fn`, not `pub fn`)")
+    reject_forbidden_constructs(text)
+    return text
+
+
 def reject_forbidden_constructs(source: str) -> None:
     checks = {
         "unsafe Rust": r"\bunsafe\b",

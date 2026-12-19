@@ -10,13 +10,18 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from ..artifacts import ArtifactStore
 from ..llm.client import LLMClient, ProviderUnavailable
-from ..llm.prompts import SYNTHESIS_REPAIR_TEMPLATE, SYNTHESIS_SYSTEM_PROMPT, SYNTHESIS_TEMPLATE
-from ..llm.response_parser import matching_brace, parse_function_response, reject_forbidden_constructs
+from ..llm.prompts import (
+    BUNDLE_SYNTHESIS_TEMPLATE, SYNTHESIS_REPAIR_TEMPLATE, SYNTHESIS_SYSTEM_PROMPT, SYNTHESIS_TEMPLATE,
+)
+from ..llm.response_parser import (
+    matching_brace, parse_function_response, parse_unit_response, reject_forbidden_constructs,
+    top_level_functions,
+)
 from ..models import CAnalysis, FunctionInfo, JsonModel, MigrationPlan, StructInfo, TranslationUnit
 from ..process import run_command
 from ..repair.error_parser import parse_cargo_diagnostics
@@ -94,7 +99,14 @@ def synthesize_units(
     accepted: dict[str, str] = {}
     outcomes: list[UnitOutcome] = []
     type_unit: dict | None = None
+    plan_by_function = {plan.function: plan for plan in plans}
     for plan in order_plans(planned):
+        provided = _provided(accepted)
+        if plan.bundled_helpers:
+            # A helper already written by an earlier unit is called, not redefined.
+            plan = replace(plan, bundled_helpers=[
+                name for name in plan.bundled_helpers if _rust_name(name) not in provided
+            ])
         function = functions[plan.function]
         outcome = UnitOutcome(plan.unit_id, plan.function, "no_candidate")
         if plan.handle_role:
@@ -110,9 +122,14 @@ def synthesize_units(
                 store.write_json(f"synthesis/{plan.unit_id}.json", outcome)
                 outcomes.append(outcome)
                 continue
+        written = {member.function for member in plan.members} | set(plan.bundled_helpers)
+        calls = set(plan.internal_calls) | {
+            call for name in plan.bundled_helpers if name in plan_by_function
+            for call in plan_by_function[name].internal_calls
+        }
         missing = sorted(
-            call for call in plan.internal_calls
-            if call != plan.function and call not in accepted
+            call for call in calls
+            if call != plan.function and call not in written and _rust_name(call) not in provided
         )
         if missing:
             outcome.status = "dependency_missing"
@@ -122,6 +139,7 @@ def synthesize_units(
         candidates = []
         if (
             not plan.handle_role
+            and not _is_bundle(plan)
             and plan.synthesis_support == "implemented_support"
             and detect_synthesis_rule(function, plan)
         ):
@@ -338,7 +356,7 @@ def _llm_synthesize(
         outcome.attempts += 1
         store.write_text(f"responses/{plan.unit_id}_{label}.txt", response.text)
         try:
-            code = parse_function_response(response.text, _rust_name(plan.function))
+            code = _parse_candidate(plan, response.text)
             error = _admit(output, project_name, prelude, accepted, plan, code)
             status = "compile_failed"
         except ValueError as rejection:
@@ -391,7 +409,7 @@ def _behavior_retries(
             outcome.models.append(response.model)
         store.write_text(f"responses/{plan.unit_id}_{label}.txt", response.text)
         try:
-            code = parse_function_response(response.text, _rust_name(plan.function))
+            code = _parse_candidate(plan, response.text)
         except ValueError:
             code = None
         if code is None or _admit(output, project_name, prelude, accepted, plan, code) is not None:
@@ -449,12 +467,19 @@ def _admit(
     code: str,
 ) -> str | None:
     """Return None if the candidate is policy-clean and compiles, else why not."""
-    declared = _signature_of(code)
-    if _normalize(declared) != _normalize(plan.target_signature):
-        return (
-            "Signature mismatch. Required exactly:\n"
-            f"{plan.target_signature}\nGot:\n{declared}"
-        )
+    if _is_bundle(plan):
+        declared_items = _item_signatures(code)
+        for name, target in _bundle_parts(plan)[0]:
+            declared = declared_items.get(_rust_name(name), "(missing)")
+            if _normalize(declared) != _normalize(target):
+                return f"Signature mismatch for {name}. Required exactly:\n{target}\nGot:\n{declared}"
+    else:
+        declared = _signature_of(code)
+        if _normalize(declared) != _normalize(plan.target_signature):
+            return (
+                "Signature mismatch. Required exactly:\n"
+                f"{plan.target_signature}\nGot:\n{declared}"
+            )
     _write_crate(output, project_name, prelude, [*accepted.values(), code])
     check = run_command(
         ["cargo", "check", "--message-format=json", "--quiet"],
@@ -467,6 +492,89 @@ def _admit(
     errors = [item.rendered or item.message for item in diagnostics if item.level == "error"]
     _write_crate(output, project_name, prelude, list(accepted.values()))
     return "\n".join(errors) or check.stderr or "cargo check failed"
+
+
+def _is_bundle(plan: MigrationPlan) -> bool:
+    """A recursive group, or a unit that must also write internal helpers."""
+    return bool(plan.members or plan.bundled_helpers)
+
+
+def _bundle_parts(plan: MigrationPlan) -> tuple[list[tuple[str, str]], list[str]]:
+    """(C name, target signature) of the public functions; C names of the private ones."""
+    if plan.members:
+        public = [(m.function, m.target_signature) for m in plan.members if m.status == "planned"]
+        private = [m.function for m in plan.members if m.status == "helper"]
+    else:
+        public, private = [(plan.function, plan.target_signature)], []
+    return public, private + list(plan.bundled_helpers)
+
+
+def _parse_candidate(plan: MigrationPlan, text: str) -> str:
+    if not _is_bundle(plan):
+        return parse_function_response(text, _rust_name(plan.function))
+    public, private = _bundle_parts(plan)
+    return parse_unit_response(text, [_rust_name(n) for n, _ in public], [_rust_name(n) for n in private])
+
+
+def _item_signatures(code: str) -> dict[str, str]:
+    """Rust name -> signature of each top-level function in `code`."""
+    return {
+        name: _signature_of(code[start:end])
+        for name, _, start, end in top_level_functions(code) or []
+    }
+
+
+def _provided(accepted: dict[str, str]) -> dict[str, str]:
+    """Every function the accepted code defines, public or private."""
+    provided: dict[str, str] = {}
+    for code in accepted.values():
+        provided.update(_item_signatures(code))
+    return provided
+
+
+def _bundle_prompt(plan, context, prelude, provided, functions, *, guided: bool) -> str:
+    public, private = _bundle_parts(plan)
+    names = [name for name, _ in public] + private
+    contexts: list[str] = []
+    for name in names:
+        text = c_context_for(functions[name], context)
+        if text and text not in contexts:
+            contexts.append(text)
+    calls = sorted({call for name in names for call in functions[name].calls if call in functions} - set(names))
+    callees = [provided[_rust_name(call)] + ";" for call in calls if _rust_name(call) in provided]
+    facts = {
+        name: {
+            "pointer_facts": [item.to_dict() for item in functions[name].pointer_facts],
+            "idioms": [item.to_dict() for item in functions[name].idioms],
+            "calls": functions[name].calls,
+        }
+        for name in names
+    }
+    guidance = {
+        "candidate_decision": plan.candidate_decision,
+        "patterns": [item.to_dict() for item in plan.patterns],
+        "type_migrations": plan.type_migrations,
+        "constraints": plan.constraints,
+    }
+    helpers = (
+        "   Also write these C functions as private Rust functions (`fn`, not `pub fn`),\n"
+        "   with safe signatures of your choice; only the functions above call them: "
+        + ", ".join(private) + "\n"
+    ) if private else ""
+    replacements = {
+        "<<<TARGET_SIGNATURES>>>": "\n".join(f"   {signature}" for _, signature in public),
+        "<<<PRIVATE_HELPERS>>>": helpers,
+        "<<<C_FUNCTION>>>": "\n\n".join(functions[name].body for name in names),
+        "<<<C_CONTEXT>>>": "\n".join(contexts) or "(none)",
+        "<<<RUST_TYPES>>>": prelude or "(none)",
+        "<<<RUST_CALLEES>>>": "\n".join(callees) or "(none)",
+        "<<<ANALYSIS_FACTS>>>": json.dumps(facts, indent=2) if guided else "(withheld: unguided ablation)",
+        "<<<MIGRATION_PLAN>>>": json.dumps(guidance, indent=2) if guided else "(withheld: unguided ablation)",
+    }
+    prompt = BUNDLE_SYNTHESIS_TEMPLATE
+    for marker, value in replacements.items():
+        prompt = prompt.replace(marker, value)
+    return prompt
 
 
 def _signature_of(code: str) -> str:
@@ -548,10 +656,13 @@ def build_synthesis_prompt(
     *,
     guided: bool = True,
 ) -> str:
+    provided = _provided(accepted)
+    if _is_bundle(plan):
+        return _bundle_prompt(plan, context, prelude, provided, functions, guided=guided)
     callees = [
-        _signature_of(accepted[call]) + ";"
+        provided[_rust_name(call)] + ";"
         for call in plan.internal_calls
-        if call in accepted and call != plan.function
+        if _rust_name(call) in provided and call != plan.function
     ]
     facts = {
         "pointer_facts": [item.to_dict() for item in function.pointer_facts],
