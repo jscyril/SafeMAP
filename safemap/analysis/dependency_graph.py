@@ -68,7 +68,7 @@ def strongly_connected_components(graph: dict[str, set[str]]) -> list[list[str]]
         index += 1
         stack.append(node)
         on_stack.add(node)
-        for neighbor in graph.get(node, set()):
+        for neighbor in sorted(graph.get(node, set())):
             if neighbor not in indices:
                 visit(neighbor)
                 lowlink[node] = min(lowlink[node], lowlink[neighbor])

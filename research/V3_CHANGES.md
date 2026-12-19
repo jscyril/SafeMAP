@@ -413,6 +413,15 @@ contract use it; the deterministic lane cannot (no type unit).
   in metrics; a "Sequence Validation" table in the benchmark summary and paper
   tables. The headline metric is unchanged (fully safe accepted units).
 
+- **Restarts** (operational, not a method change). With `SAFEMAP_LLM_CACHE`
+  set, LLM responses are stored on disk and an identical request is answered
+  from the store, so a run restarted after a usage-limit stop replays the
+  calls it already made instead of starting a library over (Claude Code's
+  5-hour window covers about half of parson). Not used by the agent
+  baseline. Translation units are now numbered independently of Python's
+  hash seed (Tarjan's search visited callees in set order), so a restarted run
+  sends the same prompts in the same order.
+
 Known limits. A constructor fault that only one observer can see is
 indistinguishable from that observer being wrong; b2 blames the observer and
 accepts the constructor. Coverage-guided mutation of producer arguments is not

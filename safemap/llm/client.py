@@ -199,7 +199,41 @@ class FallbackLLMClient(LLMClient):
 
 
 def build_client(config: LLMConfig) -> LLMClient:
-    """The configured provider, followed by `llm.fallbacks` in order."""
+    """The configured provider, followed by `llm.fallbacks` in order.
+
+    With SAFEMAP_LLM_CACHE set, responses are kept in that directory and an
+    identical request is answered from it: a run restarted after a usage-limit
+    stop replays what it already received (not for the agent, which edits files).
+    """
+    cache = os.environ.get("SAFEMAP_LLM_CACHE")
+    client = _build_client(config)
+    if cache and config.provider != "claude_code_agent":
+        return CachedLLMClient(client, Path(cache), config.model)
+    return client
+
+
+class CachedLLMClient(LLMClient):
+    def __init__(self, inner: LLMClient, directory: Path, model: str):
+        self.inner, self.directory, self.model = inner, Path(directory), model
+        self.directory.mkdir(parents=True, exist_ok=True)
+
+    def generate(self, prompt, system_prompt=None, *, max_tokens=None, timeout=None,
+                 temperature=None) -> LLMResponse:
+        key = hashlib.sha256(json.dumps(
+            [self.model, system_prompt, prompt, max_tokens, temperature]
+        ).encode()).hexdigest()
+        path = self.directory / f"{key}.json"
+        if path.exists():
+            return LLMResponse(**json.loads(path.read_text(encoding="utf-8")))
+        response = self.inner.generate(prompt, system_prompt, max_tokens=max_tokens,
+                                       timeout=timeout, temperature=temperature)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(dataclasses.asdict(response)), encoding="utf-8")
+        tmp.replace(path)  # never a half-written entry
+        return response
+
+
+def _build_client(config: LLMConfig) -> LLMClient:
     if not config.fallbacks:
         return _single_client(config)
     configs = [config] + [
