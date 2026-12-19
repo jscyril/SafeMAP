@@ -614,8 +614,10 @@ def _signature_of(code: str) -> str:
 
 
 def _normalize(signature: str) -> str:
-    text = re.sub(r"\s+", " ", signature).strip()
-    text = re.sub(r"\s*([(),:<>&\[\];])\s*", r"\1", text)
+    # Lifetimes don't change how a function is called; elided ones sometimes can't compile.
+    text = re.sub(r"'[A-Za-z_]\w*\s*,?", "", signature)
+    text = re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s*([(),:<>&\[\];])\s*", r"\1", text).replace("<>", "")
     return text.replace("->()", "")
 
 
