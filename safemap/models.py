@@ -229,6 +229,7 @@ class MemberPlan(JsonModel):
     handle_types: list[str] = field(default_factory=list)
     signature_issues: list[str] = field(default_factory=list)
     reason: str | None = None
+    is_static: bool = False  # C `static`: callable only through other functions
 
 
 @dataclass
@@ -341,6 +342,9 @@ class RunMetrics(JsonModel):
     # internal helpers written inside an accepted unit (not counted as accepted).
     recursive_group_unit_ids: list[str] = field(default_factory=list)
     bundled_unit_ids: list[str] = field(default_factory=list)
+    # `<unit>#<function>`: static group members never called alone, accepted
+    # through the group's other members (see validation/members.py).
+    caller_tested_member_ids: list[str] = field(default_factory=list)
     repair_attempts: int = 0
     llm_calls: int = 0
     llm_input_tokens: int = 0

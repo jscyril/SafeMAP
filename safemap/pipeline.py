@@ -665,6 +665,7 @@ def _score_unit_crate(
                 metrics.no_observable_output_unit_ids.append(unit_id)
             if plan_by_unit[unit_id].members:
                 metrics.recursive_group_unit_ids.append(unit_id)
+                metrics.caller_tested_member_ids += [f"{unit_id}#{name}" for name in behavior.caller_tested]
         else:
             final[unit_id] = behavior.status
     # A refused internal helper written inside an accepted unit: reported, not accepted.

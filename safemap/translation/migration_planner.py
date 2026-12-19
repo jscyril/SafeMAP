@@ -234,6 +234,7 @@ def _group_plan(unit: TranslationUnit, members: list[MigrationPlan], functions: 
             function=member.function, target_signature=member.target_signature, status=status,
             handle_role=member.handle_role, handle_types=list(member.handle_types),
             signature_issues=list(member.signature_issues), reason=member.reason,
+            is_static=functions[member.function].is_static,
         ))
     planned = [member for member in members if member.status == "planned"]
     base = planned[0] if planned else members[0]

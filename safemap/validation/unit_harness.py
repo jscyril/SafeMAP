@@ -64,6 +64,7 @@ class UnitBehavior(JsonModel):
     harness: str = "function"      # "sequence" for handle units (sequence_harness)
     sequences: int = 0             # compared (defined) sequences the unit ran in
     no_observable_output: bool = False  # a destructor: accepted on matching sequences alone
+    caller_tested: list[str] = field(default_factory=list)  # group members (validation/members.py)
 
 
 MUTABLE_STRING_CAPACITY = 4096

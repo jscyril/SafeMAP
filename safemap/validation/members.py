@@ -47,20 +47,33 @@ def member_ids(plans: list[MigrationPlan], unit_ids: list[str]) -> list[str]:
     return ids
 
 
-def merge_members(unit_id: str, results: dict[str, UnitBehavior]) -> UnitBehavior | None:
-    """Passed only if every member passed; otherwise the first member that did
-    not, named in the reason (its counterexample is the feedback)."""
+def merge_members(
+    unit_id: str, results: dict[str, UnitBehavior], static: set[str] | frozenset = frozenset(),
+) -> UnitBehavior | None:
+    """Passed if every member passed, except that a `static` member no sequence
+    calls on its own is tested through the members that call it (C code outside
+    the file cannot call it either); at least one member must pass. Otherwise
+    the first member that did not pass, named in the reason (its
+    counterexample is the feedback)."""
     members = [result for key, result in sorted(results.items()) if key.startswith(unit_id + SEPARATOR)]
     if not members:
         return None
-    failing = next((result for result in members if result.status != "passed"), None)
+    unseen = [r.function for r in members if r.function in static and r.status == "not_exercised"]
+    failing = next((r for r in members if r.status != "passed" and r.function not in unseen), None)
+    if failing is None and len(unseen) == len(members):
+        failing = members[0]
     if failing is not None:
         return replace(failing, unit_id=unit_id, reason=f"{failing.function}: {failing.reason or failing.status}")
+    members = [result for result in members if result.function not in unseen]
     first = members[0]
     return replace(
         first,
         unit_id=unit_id,
-        reason="; ".join(f"{result.function}: {result.reason}" for result in members),
+        caller_tested=unseen,
+        reason="; ".join(
+            [f"{result.function}: {result.reason}" for result in members]
+            + [f"{name}: tested through its callers" for name in unseen]
+        ),
         cases=sum(result.cases for result in members),
         defined_cases=sum(result.defined_cases for result in members),
         undefined_cases=sum(result.undefined_cases for result in members),
@@ -78,7 +91,8 @@ def merge_all(plans: list[MigrationPlan], results: dict[str, UnitBehavior]) -> d
     merged = {key: value for key, value in results.items() if SEPARATOR not in key}
     for plan in plans:
         if plan.members:
-            verdict = merge_members(plan.unit_id, results)
+            static = {member.function for member in plan.members if member.is_static}
+            verdict = merge_members(plan.unit_id, results, static)
             if verdict is not None:
                 merged[plan.unit_id] = verdict
     return merged

@@ -51,6 +51,7 @@ def test_destructor_group_plans_its_static_member(tmp_path):
     assert statuses == {"node_free": "planned", "node_free_children": "planned"}
     signatures = {m.function: m.target_signature for m in plan.members}
     assert signatures["node_free_children"] == "pub fn node_free_children(n: &mut node) -> ()"
+    assert {m.function: m.is_static for m in plan.members} == {"node_free": False, "node_free_children": True}
 
 
 def test_refused_static_helper_is_bundled_into_its_callers(tmp_path):
@@ -219,6 +220,24 @@ def test_merge_passes_only_when_all_members_pass():
     assert merged.status == "failed" and merged.reason == "b: differs" and merged.unit_id == "u"
     assert merged.first_mismatch == bad.first_mismatch
     assert merge_members("u", {"x#a": ok}) is None
+
+
+def test_static_member_never_called_alone_is_tested_through_its_callers():
+    """parson's json_array_free (bundle_run2): only json_value_free can reach it."""
+    from safemap.validation.members import merge_members
+    from safemap.validation.unit_harness import UnitBehavior
+
+    ok = UnitBehavior("u#free", "free", "passed", "matched", defined_cases=3, matched=3)
+    unseen = UnitBehavior("u#inner", "inner", "not_exercised", "Never called in a generated sequence")
+    bad = UnitBehavior("u#inner", "inner", "failed", "differs", mismatched=1)
+    merged = merge_members("u", {"u#free": ok, "u#inner": unseen}, static={"inner"})
+    assert merged.status == "passed" and merged.caller_tested == ["inner"]
+    assert "inner: tested through its callers" in merged.reason
+    # A public member must be exercised itself; a static one must not fail.
+    assert merge_members("u", {"u#free": ok, "u#inner": unseen}).status == "not_exercised"
+    assert merge_members("u", {"u#free": ok, "u#inner": bad}, static={"inner"}).status == "failed"
+    # Some member has to pass.
+    assert merge_members("u", {"u#inner": unseen}, static={"inner"}).status == "not_exercised"
 
 
 def test_expand_members_keeps_single_units_and_splits_groups(tmp_path):
