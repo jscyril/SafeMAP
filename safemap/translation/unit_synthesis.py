@@ -16,7 +16,8 @@ from pathlib import Path
 from ..artifacts import ArtifactStore
 from ..llm.client import LLMClient, ProviderUnavailable
 from ..llm.prompts import (
-    BUNDLE_SYNTHESIS_TEMPLATE, SYNTHESIS_REPAIR_TEMPLATE, SYNTHESIS_SYSTEM_PROMPT, SYNTHESIS_TEMPLATE,
+    BUNDLE_SYNTHESIS_TEMPLATE, BUNDLE_SYSTEM_PROMPT, SYNTHESIS_REPAIR_TEMPLATE, SYNTHESIS_SYSTEM_PROMPT,
+    SYNTHESIS_TEMPLATE,
 )
 from ..llm.response_parser import (
     matching_brace, parse_function_response, parse_unit_response, reject_forbidden_constructs,
@@ -100,7 +101,7 @@ def synthesize_units(
     outcomes: list[UnitOutcome] = []
     type_unit: dict | None = None
     plan_by_function = {plan.function: plan for plan in plans}
-    for plan in order_plans(planned):
+    for plan in order_plans(planned, plans):
         provided = _provided(accepted)
         if plan.bundled_helpers:
             # A helper already written by an earlier unit is called, not redefined.
@@ -194,27 +195,39 @@ def synthesize_units(
     return outcomes
 
 
-def order_plans(plans: list[MigrationPlan]) -> list[MigrationPlan]:
+def order_plans(plans: list[MigrationPlan], everything: list[MigrationPlan] | None = None) -> list[MigrationPlan]:
     """Non-handle plans in their order, then handle plans by role (constructors
     first, destructors last); a handle callee is moved before its caller, so
-    dependency order still holds when an observer calls a borrower."""
+    dependency order still holds when an observer calls a borrower. A call to
+    any member of a recursive group waits for the group, and the callees of a
+    unit's bundled helpers (looked up in `everything`, refused plans included)
+    come before the unit."""
     rank = {role: index for index, role in enumerate(ROLE_ORDER)}
     plain = [plan for plan in plans if not plan.handle_role]
     handles = sorted(
         (plan for plan in plans if plan.handle_role),
         key=lambda plan: rank.get(plan.handle_role, len(rank)),
     )
-    by_function = {plan.function: plan for plan in plans}
+    by_function = {}
+    for plan in plans:
+        by_function[plan.function] = plan
+        for member in plan.members:
+            by_function[member.function] = plan
+    helpers = {plan.function: plan for plan in everything or []}
     ordered: list[MigrationPlan] = []
     seen: set[str] = set()
 
     def visit(plan: MigrationPlan) -> None:
-        if plan.function in seen:
+        if plan.unit_id in seen:
             return
-        seen.add(plan.function)
-        for call in plan.internal_calls:
-            if call in by_function and call != plan.function:
-                visit(by_function[call])
+        seen.add(plan.unit_id)
+        calls = list(plan.internal_calls) + [
+            call for name in plan.bundled_helpers if name in helpers for call in helpers[name].internal_calls
+        ]
+        for call in calls:
+            target = by_function.get(call)
+            if target is not None and target.unit_id != plan.unit_id:
+                visit(target)
         ordered.append(plan)
 
     for plan in [*plain, *handles]:
@@ -341,7 +354,7 @@ def _llm_synthesize(
         label = tag + ("synthesis" if attempt == 0 else f"repair_{attempt}")
         store.write_text(f"prompts/{plan.unit_id}_{label}.txt", prompt)
         try:
-            response = client.generate(prompt, SYNTHESIS_SYSTEM_PROMPT, **sampling)
+            response = client.generate(prompt, _system_prompt(plan), **sampling)
         except ProviderUnavailable:
             # Abort the run: an outage must not be scored as a method failure.
             raise
@@ -396,7 +409,7 @@ def _behavior_retries(
         label = f"{tag}behavior_{retry}"
         store.write_text(f"prompts/{plan.unit_id}_{label}.txt", prompt)
         try:
-            response = client.generate(prompt, SYNTHESIS_SYSTEM_PROMPT, **sampling)
+            response = client.generate(prompt, _system_prompt(plan), **sampling)
         except ProviderUnavailable:
             raise
         except Exception:  # keep the compiled candidate; final scoring decides
@@ -498,6 +511,10 @@ def _admit(
     errors = [item.rendered or item.message for item in diagnostics if item.level == "error"]
     _write_crate(output, project_name, prelude, list(accepted.values()))
     return "\n".join(errors) or check.stderr or "cargo check failed"
+
+
+def _system_prompt(plan: MigrationPlan) -> str:
+    return BUNDLE_SYSTEM_PROMPT if _is_bundle(plan) else SYNTHESIS_SYSTEM_PROMPT
 
 
 def _is_bundle(plan: MigrationPlan) -> bool:

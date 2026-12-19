@@ -173,7 +173,8 @@ def create_migration_plans(
         plans.append(plan)
     _enforce_supported_dependency_closure(plans)
     if use_bundles:
-        _assign_bundled_helpers(plans, functions)
+        grouped = {name for unit in units if len(unit.members) > 1 for name in unit.members}
+        _assign_bundled_helpers(plans, functions, grouped)
     return plans
 
 
@@ -257,7 +258,7 @@ def _group_plan(unit: TranslationUnit, members: list[MigrationPlan], functions: 
     return group
 
 
-def _assign_bundled_helpers(plans: list[MigrationPlan], functions: dict) -> None:
+def _assign_bundled_helpers(plans: list[MigrationPlan], functions: dict, grouped: set[str]) -> None:
     """Refused internal callees each planned unit must write privately
     (transitively); a helper that needs a non-bundleable refused function is
     itself not bundleable, so its caller keeps waiting for it."""
@@ -273,7 +274,9 @@ def _assign_bundled_helpers(plans: list[MigrationPlan], functions: dict) -> None
         if name in memo:
             return memo[name]
         plan = by_function.get(name)
-        if plan is None or name in seen or not bundleable(plan, functions[name], file_io):
+        # A member of a refused recursive group is never bundled: the group was
+        # refused as a whole, possibly for safety (another member).
+        if plan is None or name in seen or name in grouped or not bundleable(plan, functions[name], file_io):
             return False
         result = all(
             by_function.get(call) is not None and (by_function[call].status == "planned" or ok(call, seen | {name}))

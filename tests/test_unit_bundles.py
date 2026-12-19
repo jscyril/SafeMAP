@@ -266,6 +266,8 @@ def test_bundles_end_to_end(tmp_path):
     assert unit_of["is_even"] in accepted, outcomes
     assert unit_of["is_even"] in metrics["recursive_group_unit_ids"]
     assert unit_of["node_pair"] in accepted, outcomes
+    assert unit_of["node_free"] in accepted, outcomes  # the destructor group, through sequences
+    assert unit_of["node_add_child"] in accepted, outcomes  # calls the helper node_pair wrote
     assert outcomes[unit_of["node_make"]] == "bundled"
     assert metrics["bundled_unit_ids"] == [unit_of["node_make"]]
     assert unit_of["node_make"] not in accepted
@@ -282,3 +284,107 @@ def test_group_feedback_names_the_failing_member(tmp_path):
     assert feedback_for(group, bad).startswith("In `is_odd`: ")
     single = _plans(tmp_path)["node_value"]
     assert not feedback_for(single, bad).startswith("In ")
+
+
+# ---------------------------------------------------------------- final review fixes
+
+def _bare(name, role="", calls=(), members=(), helpers=(), status="planned"):
+    from safemap.models import MemberPlan, MigrationPlan
+
+    return MigrationPlan(
+        unit_id=f"u_{name}", target_signature="", patterns=[], constraints=[],
+        validation_requirements=[], function=name, handle_role=role, handle_types=["t"] if role else [],
+        internal_calls=list(calls), status=status, bundled_helpers=list(helpers),
+        members=[MemberPlan(m, "", "planned", handle_role=role) for m in members],
+    )
+
+
+def test_caller_of_a_non_first_group_member_waits_for_the_group():
+    """parson: the destructor group (first member json_array_free) was ordered
+    after 29 callers of json_value_free, which all ended dependency_missing."""
+    from safemap.translation.unit_synthesis import order_plans
+
+    group = _bare("array_free", "destructor", members=["array_free", "value_free"])
+    caller = _bare("set_value", "mutator", calls=["value_free"])
+    order = [p.function for p in order_plans([caller, group, _bare("make", "constructor")])]
+    assert order.index("array_free") < order.index("set_value")
+
+
+def test_callee_of_a_bundled_helper_comes_before_the_caller():
+    """parson: json_value_init_object bundles json_object_make, which calls json_object_init."""
+    from safemap.translation.unit_synthesis import order_plans
+
+    helper = _bare("object_make", calls=["object_init"], status="rejected")
+    init = _bare("object_init", "mutator")
+    caller = _bare("init_object", "constructor", helpers=["object_make"])
+    order = [p.function for p in order_plans([caller, init], [caller, init, helper])]
+    assert order.index("object_init") < order.index("init_object")
+
+
+def test_a_refused_group_is_never_bundled(tmp_path):
+    """walk_a (aliasing refusal) and walk_b (global state) recurse into each
+    other: the group is refused for walk_b, so api must not bundle walk_a."""
+    source = """
+static int counter;
+static int walk_b(int *a, int *b, int n);
+static int walk_a(int *a, int *b, int n) { if (n <= 0) return *a; *a += *b; return walk_b(a, b, n - 1); }
+static int walk_b(int *a, int *b, int n) { counter++; if (n <= 0) return *b; *b += *a; return walk_a(a, b, n - 1); }
+int api(int n) { int x = 1, y = 2; return walk_a(&x, &y, n); }
+"""
+    plans = _plans_from(tmp_path, source)
+    assert plans["walk_a"].status != "planned"
+    assert plans["api"].bundled_helpers == []
+    assert "walk_a" in plans["api"].internal_calls
+
+
+def test_helper_calling_a_safety_refused_function_is_not_bundled(tmp_path):
+    source = FIXTURE.read_text(encoding="utf-8") + """
+static struct node *node_tagged(struct node *parent, int v) {
+    struct node *n = node_make(parent, v);
+    if (n != NULL) n->value = bump();
+    return n;
+}
+struct node *node_with_id(int v) {
+    struct node *n = malloc(sizeof(struct node));
+    if (n == NULL) return NULL;
+    n->value = v; n->parent = NULL;
+    n->child = node_tagged(n, v);
+    return n;
+}
+"""
+    plans = _plans_from(tmp_path, source)
+    assert plans["node_with_id"].bundled_helpers == []
+    assert "node_tagged" in plans["node_with_id"].internal_calls
+
+
+def _plans_from(tmp_path: Path, source: str) -> dict:
+    project = tmp_path / "proj"
+    project.mkdir(parents=True, exist_ok=True)
+    (project / "lib.c").write_text(source, encoding="utf-8")
+    analysis = analyze_c_project(ingest_project(project, ArtifactStore.create(tmp_path / "out", "proj")))
+    keyed = {}
+    for plan in create_migration_plans(analysis, create_translation_units(analysis), use_handles=True, use_bundles=True):
+        keyed[plan.function] = plan
+        for member in plan.members:
+            keyed[member.function] = plan
+    return keyed
+
+
+def test_bundle_calls_get_a_bundle_system_prompt(tmp_path, monkeypatch):
+    from safemap.llm.client import StaticLLMClient
+    from safemap.llm.prompts import BUNDLE_SYSTEM_PROMPT, SYNTHESIS_SYSTEM_PROMPT
+
+    systems = {}
+    original = StaticLLMClient.generate
+
+    def record(self, prompt, system_prompt=None, **kwargs):
+        if "Translate these C functions" in prompt:
+            systems["bundle"] = system_prompt
+        elif "Translate this C function" in prompt:
+            systems["single"] = system_prompt
+        return original(self, prompt, system_prompt, **kwargs)
+
+    monkeypatch.setattr(StaticLLMClient, "generate", record)
+    _synthesize(tmp_path, CORRECT)
+    assert systems["bundle"] == BUNDLE_SYSTEM_PROMPT
+    assert systems["single"] == SYNTHESIS_SYSTEM_PROMPT

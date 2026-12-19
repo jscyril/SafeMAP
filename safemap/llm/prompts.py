@@ -61,6 +61,12 @@ SYNTHESIS_SYSTEM_PROMPT = (
     "observable behavior. You never use unsafe code. You reply with Rust code only."
 )
 
+BUNDLE_SYSTEM_PROMPT = (
+    "You translate a few related C functions (mutually recursive, or a function "
+    "with its internal helpers) into safe Rust functions with identical "
+    "observable behavior. You never use unsafe code. You reply with Rust code only."
+)
+
 SYNTHESIS_TEMPLATE = """Translate this C function into safe Rust.
 
 Hard requirements:
