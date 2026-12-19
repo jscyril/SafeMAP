@@ -250,7 +250,8 @@ def _type_unit(analysis, planned, context, client, store, output, project_name, 
             store.write_text("responses/type_unit.txt", response.text)
             code = _strip_fence(response.text)
             try:
-                reject_forbidden_constructs(code)
+                # Comments may mention `unsafe`; cargo check enforces forbid(unsafe_code).
+                reject_forbidden_constructs(re.sub(r"//[^\n]*|/\*.*?\*/", "", code, flags=re.DOTALL))
                 error = _check_crate(output, project_name, "\n\n".join(p for p in [prelude, code] if p), items)
             except ValueError as rejection:
                 error = f"Policy rejection: {rejection}"

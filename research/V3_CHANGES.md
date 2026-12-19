@@ -437,6 +437,45 @@ scalars, strings and handles only. On the development corpus only parson
 handle types; json-parser's `json_value` is built only by `json_parse` with
 settings callbacks and stays refused.
 
+## First sequence run (development data, 2026-12-19)
+
+**seq_run1** (`research/v3_development_claude_code.yaml`, Claude Code CLI
+2.1.352-353, parson and tinyexpr only; raw outputs in
+`SafeMAP_versions/v3/raw_runs/seq_run1`): parson **21** accepted units (cc_run1:
+8), **12** of them through sequences (constructors `json_value_init_null`,
+`_boolean`, `_number`; observers `json_value_get_type`, `_get_number`,
+`_get_boolean`, `json_type`, `json_number`, `json_boolean`,
+`json_object_get_count`, `json_object_get_name`, `json_array_get_count`).
+tinyexpr **23** (unchanged): its type unit was refused, see below.
+No destructor was accepted, so no "no observable output" acceptances.
+
+What limits parson now (front end, not the model):
+
+- **Recursive groups.** The unit engine plans one function per translation
+  unit. parson's three mutually recursive groups get a plan for one member
+  only: the destructors (`json_value_free`, `json_object_free`,
+  `json_array_free`, `json_object_deinit`), insertion (`json_object_add`,
+  `json_object_grow_and_rehash`) and the parser (`parse_value`,
+  `parse_array_value`, `parse_object_value`). 28 units wait on
+  `json_value_free` alone (`dependency_missing`: 64 handle units in all).
+- **Internal handle helpers.** `json_value_init_array` / `_object` call
+  `json_array_make(wrapping_value)` / `json_object_make`, refused as "a new
+  handle made from another" (the rule meant for deep copies). Without them no
+  sequence builds an array or object: 15 array/object functions were
+  `not_exercised`.
+- A handle function with no idiom pattern is refused even when eligible
+  (`json_array_free`: "Handle parameters are typed through the library's own
+  API").
+
+tinyexpr: the type unit was refused because the model's doc comments said
+"without unsafe casts"; comments are now ignored by that check (cargo check
+still enforces `forbid(unsafe_code)`). Even with types, tinyexpr's
+constructors are refused (`te_compile`: `variables` escapes; `new_expr`), so
+its handle units would be `untestable_no_constructor`.
+
+The run needed four restarts (two usage-limit stops, two memory kills);
+see the restart and harness-size notes above.
+
 ## Evaluating v3
 
 The ten v2 held-out libraries are development data. The v3 held-out corpus

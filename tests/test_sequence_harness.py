@@ -148,6 +148,13 @@ def test_type_unit_is_admitted_and_used(tmp_path):
     }
 
 
+def test_type_unit_comments_may_say_unsafe(tmp_path):
+    """tinyexpr's type unit was refused for a doc comment ("without unsafe casts")."""
+    commented = "/// Owned children, without unsafe casts.\n" + TYPES + "\n/* no unsafe here */"
+    *_, store, _, _ = _synthesize(tmp_path, {TYPE_UNIT_MARKER: commented, **CORRECT})
+    assert json.loads(store.path("synthesis/type_unit.json").read_text())["status"] == "admitted"
+
+
 def test_failed_type_unit_blocks_only_handle_units(tmp_path):
     bad = TYPES + "\npub fn sneaky() { unsafe {} }"
     *_, store, crate, outcomes = _synthesize(
