@@ -1,6 +1,6 @@
 # Recursive groups and internal helpers in the unit engine
 
-Status: draft for approval (2026-12-19)
+Status: approved 2026-12-19
 Follows: `2026-12-07-api-sequence-validation-design.md` (approved 2026-12-18)
 
 ## Intent
