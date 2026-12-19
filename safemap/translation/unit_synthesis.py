@@ -387,7 +387,7 @@ def _behavior_retries(
         behavior = behavior_check(plan)
         if behavior is None or behavior.status != "failed" or not behavior.first_mismatch:
             return behavior
-        error = behavior_feedback(behavior)
+        error = feedback_for(plan, behavior)
         prompt = SYNTHESIS_REPAIR_TEMPLATE.replace(
             "<<<ORIGINAL_PROMPT>>>", build_synthesis_prompt(
                 function, plan, context, prelude, accepted, functions, guided=guided,
@@ -418,6 +418,12 @@ def _behavior_retries(
             return behavior
         outcome.rust_code = code
     return None if retries else behavior_check(plan)
+
+
+def feedback_for(plan: MigrationPlan, behavior) -> str:
+    """Behaviour feedback; for a recursive group, which member failed."""
+    text = behavior_feedback(behavior)
+    return f"In `{behavior.function}`: {text}" if plan.members else text
 
 
 def behavior_feedback(behavior) -> str:

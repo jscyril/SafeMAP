@@ -33,6 +33,7 @@ from .translation.rewriter import rewrite_function
 from .translation.safe_synthesizer import synthesize_safe_crate
 from .translation.unit_synthesis import render_struct_prelude, synthesize_units
 from .validation.llm_inputs import load as load_extra_inputs
+from .validation.members import expand_members, member_ids, merge_all
 from .validation.unit_harness import validate_units
 from .repair.compiler_repair import repair_function
 from .validation.validator import validate_project
@@ -552,13 +553,16 @@ def _feedback_check(project, analysis, store, config, final_root, plans):
         return None
 
     def check(plan):
-        return validate_units(
+        # A handle unit is tested with the rest of its group (all plans); a
+        # recursive group member by member.
+        scope = [plan] + [item for item in plans if item.unit_id != plan.unit_id] if plan.handle_role else [plan]
+        results = validate_units(
             Path(project.c_files[0]), final_root, store.path(f"validation/feedback/{plan.unit_id}"),
-            # A handle unit is tested with the rest of its group (all plans).
-            analysis.functions, plans if plan.handle_role else [plan], analysis.structs, [plan.unit_id],
+            analysis.functions, expand_members(scope), analysis.structs, member_ids([plan], [plan.unit_id]),
             cases=config.validation.differential_test_inputs,
             seed=config.validation.seed + 7919,
-        ).get(plan.unit_id)
+        )
+        return merge_all([plan], results).get(plan.unit_id)
     return check
 
 
@@ -629,13 +633,13 @@ def _score_unit_crate(
     behaviors = {}
     checkable = [unit_id for unit_id in compiled if unit_id not in lint_rejected]
     if crate_ok and checkable and config.validation.run_differential_tests and len(project.c_files) == 1:
-        behaviors = validate_units(
+        behaviors = merge_all(plans, validate_units(
             Path(project.c_files[0]), final_root, store.path("validation/units"),
-            analysis.functions, plans, analysis.structs, checkable,
+            analysis.functions, expand_members(plans), analysis.structs, member_ids(plans, checkable),
             cases=config.validation.differential_test_inputs,
             seed=config.validation.seed,
             extra_inputs=load_extra_inputs(config.validation.extra_inputs),
-        )
+        ))
     store.write_json("validation/results.json", validation)
     store.write_json("validation/unit_behavior.json", {key: item.to_dict() for key, item in behaviors.items()})
     raw_pointer_api = re.compile(r"\*(?:const|mut)\s")
@@ -659,8 +663,19 @@ def _score_unit_crate(
                 metrics.sequence_validated_unit_ids.append(unit_id)
             if behavior.no_observable_output:
                 metrics.no_observable_output_unit_ids.append(unit_id)
+            if plan_by_unit[unit_id].members:
+                metrics.recursive_group_unit_ids.append(unit_id)
         else:
             final[unit_id] = behavior.status
+    # A refused internal helper written inside an accepted unit: reported, not accepted.
+    unit_of_function = {plan.function: plan.unit_id for plan in plans}
+    helpers = sorted({
+        unit_of_function[name] for unit_id, status in final.items() if status == "accepted"
+        for name in plan_by_unit[unit_id].bundled_helpers if name in unit_of_function
+    })
+    for unit_id in helpers:
+        final[unit_id] = "bundled"
+    metrics.bundled_unit_ids = helpers
     metrics.compile_success_units = len(metrics.compiled_unit_ids)
     metrics.policy_safe_units = len(metrics.policy_safe_unit_ids)
     metrics.behaviorally_validated_units = len(metrics.behaviorally_validated_unit_ids)
@@ -711,7 +726,7 @@ def _direct_unit_acceptance(
     )
     clippy_ok, lint_rejected = _clippy_decision(
         validation, final_root, config,
-        {plan.unit_id: {plan.function} for plan in contract},
+        {plan.unit_id: {plan.function, *(m.function for m in plan.members)} for plan in contract},
         {unit.unit_id: unit.dependencies for unit in units},
     )
     crate_ok = (
@@ -725,10 +740,16 @@ def _direct_unit_acceptance(
     final: dict[str, str] = {}
     matching = []
     for plan in contract:
-        found = re.search(rf"pub\s+fn\s+(?:r#)?{re.escape(plan.function)}\s*\(", source)
-        if found is None:
+        # A recursive group needs every planned member, each with its signature.
+        wanted = [(m.function, m.target_signature) for m in plan.members if m.status == "planned"] or [
+            (plan.function, plan.target_signature)]
+        found = [re.search(rf"pub\s+fn\s+(?:r#)?{re.escape(name)}\s*\(", source) for name, _ in wanted]
+        if any(item is None for item in found):
             final[plan.unit_id] = "missing"
-        elif _normalize_signature(source[found.start():].split("{", 1)[0]) != _normalize_signature(plan.target_signature):
+        elif any(
+            _normalize_signature(source[item.start():].split("{", 1)[0]) != _normalize_signature(signature)
+            for item, (_, signature) in zip(found, wanted)
+        ):
             final[plan.unit_id] = "interface_mismatch"
         elif not crate_ok:
             final[plan.unit_id] = "crate_validation_failed"
@@ -742,15 +763,16 @@ def _direct_unit_acceptance(
         shutil.copytree(final_root, scoring, ignore=shutil.ignore_patterns("target"), dirs_exist_ok=True)
         (scoring / "src" / "main.rs").unlink(missing_ok=True)
         (scoring / "src" / "lib.rs").write_text(source, encoding="utf-8")
-        behaviors = validate_units(
+        scored = [plan for plan in contract if plan.unit_id in matching]
+        behaviors = merge_all(scored, validate_units(
             Path(project.c_files[0]), scoring, store.path("validation/units"),
             # Only signature-matching plans: a handle group is built from these.
-            analysis.functions, [plan for plan in contract if plan.unit_id in matching],
-            analysis.structs, matching,
+            analysis.functions, expand_members(scored),
+            analysis.structs, member_ids(scored, matching),
             cases=config.validation.differential_test_inputs,
             seed=config.validation.seed,
             extra_inputs=load_extra_inputs(config.validation.extra_inputs),
-        )
+        ))
     store.write_json("validation/unit_behavior.json", {key: item.to_dict() for key, item in behaviors.items()})
     accepted = []
     for unit_id in matching:
@@ -803,7 +825,7 @@ def _normalize_signature(signature: str) -> str:
 
 def _count_unit_failures(metrics: RunMetrics, final: dict[str, str]) -> None:
     for unit_id, status in final.items():
-        if status in {"accepted", "compiled"}:
+        if status in {"accepted", "compiled", "bundled"}:
             continue
         category = UNIT_FAILURE_CATEGORY.get(status, status)
         metrics.failure_categories[category] = metrics.failure_categories.get(category, 0) + 1

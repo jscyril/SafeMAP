@@ -200,3 +200,85 @@ def test_single_function_prompt_is_unchanged(tmp_path):
     on_text = store_on.path(name).read_text().replace(str(tmp_path / "on"), "")
     off_text = store_off.path(name).read_text().replace(str(tmp_path / "off"), "")
     assert on_text == off_text
+
+
+# ---------------------------------------------------------------- validation
+
+def test_merge_passes_only_when_all_members_pass():
+    from safemap.validation.members import merge_members
+    from safemap.validation.unit_harness import UnitBehavior
+
+    ok = UnitBehavior("u#a", "a", "passed", "", defined_cases=3, matched=3)
+    also = UnitBehavior("u#c", "c", "passed", "", defined_cases=2, matched=2, harness="sequence")
+    bad = UnitBehavior("u#b", "b", "failed", "differs", defined_cases=3, mismatched=1,
+                       first_mismatch={"inputs": {}, "c": "1", "rust": "2"})
+    merged = merge_members("u", {"u#a": ok, "u#c": also, "x#a": bad})
+    assert merged.status == "passed" and merged.unit_id == "u"
+    assert merged.defined_cases == 5 and merged.harness == "sequence"
+    merged = merge_members("u", {"u#a": ok, "u#b": bad})
+    assert merged.status == "failed" and merged.reason == "b: differs" and merged.unit_id == "u"
+    assert merged.first_mismatch == bad.first_mismatch
+    assert merge_members("u", {"x#a": ok}) is None
+
+
+def test_expand_members_keeps_single_units_and_splits_groups(tmp_path):
+    from safemap.validation.members import expand_members
+
+    keyed = _plans(tmp_path)
+    plans = list({id(p): p for p in keyed.values()}.values())
+    expanded = {p.unit_id: p for p in expand_members(plans)}
+    group = keyed["node_free"]
+    assert f"{group.unit_id}#node_free" in expanded and f"{group.unit_id}#node_free_children" in expanded
+    member = expanded[f"{group.unit_id}#node_free_children"]
+    assert member.function == "node_free_children" and member.handle_role == "mutator" and not member.members
+    single = keyed["node_value"]
+    assert expanded[single.unit_id] is single
+
+
+def test_bundles_end_to_end(tmp_path):
+    from safemap.config import SafeMapConfig
+    from safemap.llm.client import StaticLLMClient
+    from safemap.pipeline import run_pipeline
+    from safemap.translation.unit_synthesis import TYPE_UNIT_MARKER
+
+    project = tmp_path / "bundles"
+    project.mkdir()
+    (project / "lib.c").write_text(FIXTURE.read_text(encoding="utf-8"), encoding="utf-8")
+    config = SafeMapConfig()
+    config.translation.engine = "unit"
+    config.translation.use_c2rust = False
+    config.translation.use_llm = True
+    config.translation.max_behavior_retries = 1
+    config.translation.handle_sequences = True
+    config.translation.unit_bundles = True
+    config.validation.run_clippy = False
+    config.validation.differential_test_inputs = 150
+    store = run_pipeline(project, tmp_path / "results", config, StaticLLMClient({TYPE_UNIT_MARKER: TYPES, **CORRECT}))
+    metrics = store.read_json("reports/metrics.json")
+    unit_of = {}
+    for path in store.path("plans").glob("unit_*.json"):
+        plan = store.read_json(f"plans/{path.stem}.json")
+        unit_of[plan["function"]] = path.stem
+        for member in plan["members"]:
+            unit_of[member["function"]] = path.stem
+    accepted = set(metrics["fully_safe_accepted_unit_ids"])
+    outcomes = metrics["unit_outcomes"]
+    assert unit_of["is_even"] in accepted, outcomes
+    assert unit_of["is_even"] in metrics["recursive_group_unit_ids"]
+    assert unit_of["node_pair"] in accepted, outcomes
+    assert outcomes[unit_of["node_make"]] == "bundled"
+    assert metrics["bundled_unit_ids"] == [unit_of["node_make"]]
+    assert unit_of["node_make"] not in accepted
+    assert outcomes[unit_of["next_id"]] != "accepted"
+
+
+def test_group_feedback_names_the_failing_member(tmp_path):
+    from safemap.translation.unit_synthesis import feedback_for
+    from safemap.validation.unit_harness import UnitBehavior
+
+    group = _plans(tmp_path)["is_even"]
+    bad = UnitBehavior(group.unit_id, "is_odd", "failed", "is_odd: differs", defined_cases=3, mismatched=1,
+                       first_mismatch={"inputs": {"n": 1}, "c": "1", "rust": "0"})
+    assert feedback_for(group, bad).startswith("In `is_odd`: ")
+    single = _plans(tmp_path)["node_value"]
+    assert not feedback_for(single, bad).startswith("In ")

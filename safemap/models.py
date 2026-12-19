@@ -337,6 +337,10 @@ class RunMetrics(JsonModel):
     # destructors accepted with no observable output.
     sequence_validated_unit_ids: list[str] = field(default_factory=list)
     no_observable_output_unit_ids: list[str] = field(default_factory=list)
+    # Accepted recursive groups (one unit, several functions), and refused
+    # internal helpers written inside an accepted unit (not counted as accepted).
+    recursive_group_unit_ids: list[str] = field(default_factory=list)
+    bundled_unit_ids: list[str] = field(default_factory=list)
     repair_attempts: int = 0
     llm_calls: int = 0
     llm_input_tokens: int = 0
