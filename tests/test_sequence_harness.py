@@ -361,3 +361,42 @@ def test_sequence_feedback_is_readable(tmp_path):
     text = behavior_feedback(results["val_get_int"])
     assert "\x1f" not in text and "@val_get_int" in text
     assert "call sequence" in text and "h0 = " in text
+
+
+def test_borrow_chains_of_one_type_stay_shallow():
+    """A borrower returning its own type (parson's json_value_get_parent) nested
+    without bound; the Rust rendering doubles per level (7-9 MB harnesses)."""
+    import random
+    from safemap.validation.sequence_harness import MAX_BORROW_DEPTH, Group, _Fn, _Param, generate_sequences
+
+    def fn(name, role, params, returns, ret_type="", ret_mut=False):
+        return _Fn(name, role, None, None, params, returns, value="i32", ret_type=ret_type, ret_mut=ret_mut)
+
+    v = lambda mode: [_Param("v", "handle", "val", mode)]
+    group = Group({
+        "make": fn("make", "constructor", [], "ctor", "val"),
+        "parent": fn("parent", "borrower", v("mut"), "borrow", "val", ret_mut=True),
+        "tag": fn("tag", "observer", v("ref"), "scalar"),
+        "drop": fn("drop", "destructor", v("box"), "unit"),
+    }, {}, {"val"})
+    for sequence in generate_sequences(group, random.Random(3), 2000):
+        depth = {}
+        for index, call in enumerate(sequence.calls):
+            if call.function == "parent":
+                depth[index] = 1 + depth.get(call.parent, 0) if call.parent is not None else 1
+        assert max(depth.values(), default=0) <= MAX_BORROW_DEPTH
+
+
+def test_each_rust_sequence_is_its_own_function(correct_run):
+    """rustc's memory grows with function size: 1000 sequences in one match
+    took 5-8 GB on parson. One small function per sequence."""
+    import random
+    from safemap.validation.sequence_harness import _SequenceSpec, generate_sequences
+
+    _, _, plans, analysis, crate = correct_run
+    group = group_functions(plans, {f.name: f for f in analysis.functions}, crate)
+    sequences = generate_sequences(group, random.Random(1), 30)
+    rust = _SequenceSpec(group, sequences, "sequences").render_rust(0, "lib")
+    assert rust.count("fn sm_s") == 30
+    dispatch = rust[rust.index("pub fn sm_unit_0"):]
+    assert "push_str" not in dispatch

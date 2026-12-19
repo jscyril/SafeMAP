@@ -389,7 +389,8 @@ contract use it; the deterministic lane cannot (no type unit).
   library: 1-2 producer calls, random observer / mutator / borrower calls
   (an observer after every producer and mutator; a mutation is repeated with
   probability 1/2, reaching "full" and duplicate paths; a borrow lives for
-  1-3 calls of its step), then up to 4 observers and a destructor per live
+  1-3 calls of its step; at most 2 nested borrows, since parson's
+  `json_value_get_parent` returns its own type), then up to 4 observers and a destructor per live
   handle. Length 2-8 before the final step; `differential_test_inputs`
   sequences, seed `validation.seed` (feedback: seed + 7919). String arguments
   use the function's own literals 30% of the time. A NULL handle prints
@@ -421,6 +422,11 @@ contract use it; the deterministic lane cannot (no type unit).
   baseline. Translation units are now numbered independently of Python's
   hash seed (Tarjan's search visited callees in set order), so a restarted run
   sends the same prompts in the same order.
+- **Harness size.** The first parson run stopped twice on memory: unbounded
+  nested borrows made 7-9 MB Rust harnesses (each borrow renders the rest of
+  its step in both arms), and one 1000-arm function took rustc to 8 GB. With
+  the 2-level cap and one function per sequence, the parson harness is
+  2.7 MB and compiles with rustc at 0.6 GB.
 
 Known limits. A constructor fault that only one observer can see is
 indistinguishable from that observer being wrong; b2 blames the observer and

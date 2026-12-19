@@ -50,6 +50,9 @@ MIN_LENGTH, MAX_LENGTH = 2, 8
 # Step 3 calls observers on every live handle; libraries such as parson have
 # dozens per type. shortcut: at most this many per handle, raise if coverage is low.
 FINAL_OBSERVERS = 4
+# Nested borrows per step: the Rust rendering repeats the rest of a step in the
+# NULL and non-NULL arms of each borrow, so code doubles with every level.
+MAX_BORROW_DEPTH = 2
 # Mismatching sequences whose blame is computed by removal; the rest are
 # explained by a function already blamed, or blame everything they call.
 MAX_BLAME_SEQUENCES = 100
@@ -337,7 +340,7 @@ class _Generator:
         if self.rng.random() < 0.5 and depth < 2:
             self.mutate(var, depth + 1, fn)
 
-    def borrow(self, var: int, parent: int | None = None) -> None:
+    def borrow(self, var: int, parent: int | None = None, depth: int = 1) -> None:
         type_ = self.seq.vars[var][0]
         mutable = parent is None or self.seq.vars[var][1] != "borrow"
         borrowers = [fn for fn in self.fns("borrower") if self._fits(fn, type_, mutable=mutable)]
@@ -359,9 +362,9 @@ class _Generator:
                 if mutators:
                     self.call(self.rng.choice(mutators), current, index)
                     self.observe(current, index)
-            elif choice == "borrower":
+            elif choice == "borrower" and depth < MAX_BORROW_DEPTH:
                 before = len(self.seq.calls)
-                self.borrow(current, index)
+                self.borrow(current, index, depth + 1)
                 if len(self.seq.calls) > before:
                     return  # the nested step ends this one: its borrow is the newest
             else:
@@ -407,10 +410,15 @@ class _SequenceSpec:
         return "\n".join(lines)
 
     def render_rust(self, index: int, crate: str) -> str:
-        lines = [f"pub fn sm_unit_{index}(k: usize) -> String {{", "    let mut o = String::new();", "    match k {"]
-        for k, sequence in enumerate(self.values):
-            lines.append(f"        {k} => {{ " + _rust_sequence(self.group, sequence, crate) + " }")
-        lines += ["        _ => {}", "    }", "    o", "}"]
+        # One function per sequence: rustc's memory grows with function size.
+        lines = [
+            f"fn sm_s{k}() -> String {{ let mut o = String::new(); "
+            + _rust_sequence(self.group, sequence, crate) + " o }"
+            for k, sequence in enumerate(self.values)
+        ]
+        lines += [f"pub fn sm_unit_{index}(k: usize) -> String {{", "    match k {"]
+        lines += [f"        {k} => sm_s{k}()," for k in range(len(self.values))]
+        lines += ["        _ => String::new(),", "    }", "}"]
         return "\n".join(lines)
 
 
