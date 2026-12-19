@@ -126,6 +126,7 @@ def _walk_clang(
                 start_line=start.line,
                 end_line=end.line,
                 calls=calls,
+                is_static=child.linkage == cindex.LinkageKind.INTERNAL,
             ))
         elif (
             child.kind == kinds.STRUCT_DECL
@@ -458,8 +459,16 @@ def _fallback_functions(path: Path, source: str) -> list[FunctionInfo]:
             start_line=source.count("\n", 0, match.start()) + 1,
             end_line=source.count("\n", 0, end) + 1,
             calls=calls,
+            is_static=_regex_is_static(match.group(0), match.group("name"), source),
         ))
     return functions
+
+
+def _regex_is_static(header: str, name: str, source: str) -> bool:
+    """`static` on the definition, or on an earlier declaration of `name`."""
+    if re.match(r"\s*static\b", header):
+        return True
+    return re.search(rf"(?m)^[ \t]*static\b[^;{{}}()]*\b{re.escape(name)}\s*\([^;{{}}]*\)\s*;", source) is not None
 
 
 def _matching_brace(source: str, opening: int) -> int | None:

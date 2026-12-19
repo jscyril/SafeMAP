@@ -3,10 +3,10 @@ from __future__ import annotations
 import re
 
 from ..models import (
-    CAnalysis, EligibilityResult, MigrationPlan, PatternMigration, TranslationUnit,
+    CAnalysis, EligibilityResult, MemberPlan, MigrationPlan, PatternMigration, TranslationUnit,
 )
 from ..analysis.eligibility import SUPPORTED_POINTER_KINDS, classify_analysis
-from ..analysis.handle_types import find_handles, pointee_struct
+from ..analysis.handle_types import FILE_IO, find_handles, pointee_struct
 from .safe_synthesizer import detect_synthesis_rule
 from .signature_generator import plan_signature
 
@@ -41,6 +41,7 @@ def create_migration_plans(
     use_safe_signatures: bool = True,
     use_idiom_plans: bool = True,
     use_handles: bool = False,
+    use_bundles: bool = False,
 ) -> list[MigrationPlan]:
     functions = {item.name: item for item in analysis.functions}
     known_functions = set(functions)
@@ -50,8 +51,7 @@ def create_migration_plans(
         if use_handles and use_safe_signatures else None
     )
     plans = []
-    for unit in units:
-        function = functions[unit.c_function]
+    def plan_for(unit: TranslationUnit, function) -> MigrationPlan:
         eligibility = eligibility_by_function.get(function.name)
         if eligibility is None:
             eligibility = EligibilityResult(
@@ -79,7 +79,8 @@ def create_migration_plans(
         status = (
             "planned"
             if safe_candidate and (
-                patterns or _is_safe_scalar_candidate(function)
+                # A handle function's interface comes from the handle analysis.
+                patterns or _is_safe_scalar_candidate(function) or role
             )
             else "rejected"
         )
@@ -163,9 +164,136 @@ def create_migration_plans(
             if eligibility.candidate_decision == "candidate_safe"
             else "not_applicable"
         )
+        return plan
+
+    for unit in units:
+        plan = plan_for(unit, functions[unit.c_function])
+        if use_bundles and len(unit.members) > 1:
+            plan = _group_plan(unit, [plan_for(unit, functions[name]) for name in unit.members], functions)
         plans.append(plan)
     _enforce_supported_dependency_closure(plans)
+    if use_bundles:
+        _assign_bundled_helpers(plans, functions)
     return plans
+
+
+# Refusals about a signature the planner could not choose. An internal
+# function refused for one of these can be written privately by the model.
+SIGNATURE_REFUSALS = {
+    "Pointer role, ownership, or aliasing could not be resolved statically",
+    "Multiple mutable pointer-like parameters create unresolved aliasing risk",
+}
+
+
+def _file_io_functions(functions: dict) -> set[str]:
+    io: set[str] = set()
+    changed = True
+    while changed:
+        changed = False
+        for item in functions.values():
+            if item.name not in io and set(item.calls) & (FILE_IO | io):
+                io.add(item.name)
+                changed = True
+    return io
+
+
+def bundleable(plan: MigrationPlan, function, file_io: frozenset[str] | set[str] = frozenset()) -> bool:
+    """An internal function refused only because no safe signature could be
+    planned. Never one refused for safety: global state, unsafe, unsupported
+    constructs, callbacks, file I/O."""
+    if not function.is_static or plan.status == "planned" or plan.members:
+        return False
+    if function.name in file_io:
+        return False
+    if any(fact.usage_kind in {"callback", "callback_context"} for fact in function.pointer_facts):
+        return False
+    eligible = plan.eligibility in {"safe_translatable", "safe_translatable_with_api_change"}
+    return (set(plan.eligibility_reasons) <= SIGNATURE_REFUSALS and bool(plan.eligibility_reasons)) or (
+        eligible and bool(plan.signature_issues)
+    )
+
+
+def _group_plan(unit: TranslationUnit, members: list[MigrationPlan], functions: dict) -> MigrationPlan:
+    """One plan for a recursive group: every member planned, or an internal
+    member written privately (`helper`); any other member refuses the group."""
+    from dataclasses import replace
+    from .unit_synthesis import ROLE_ORDER
+
+    file_io = _file_io_functions(functions)
+    entries, refusal = [], None
+    for member in members:
+        if member.status == "planned":
+            status = "planned"
+        elif bundleable(member, functions[member.function], file_io):
+            status = "helper"
+        else:
+            refusal = refusal or f"{member.function}: {member.reason}"
+            continue
+        entries.append(MemberPlan(
+            function=member.function, target_signature=member.target_signature, status=status,
+            handle_role=member.handle_role, handle_types=list(member.handle_types),
+            signature_issues=list(member.signature_issues), reason=member.reason,
+        ))
+    planned = [member for member in members if member.status == "planned"]
+    base = planned[0] if planned else members[0]
+    names = {member.function for member in members}
+    roles = [member.handle_role for member in members if member.handle_role]
+    group = replace(
+        base,
+        function=unit.c_function,
+        members=entries,
+        internal_calls=sorted({call for member in members for call in member.internal_calls} - names),
+        handle_role=max(roles, key=ROLE_ORDER.index) if roles else "",
+        handle_types=sorted({name for member in members for name in member.handle_types}),
+        synthesis_rule=None,
+        synthesis_support="not_implemented" if planned else base.synthesis_support,
+    )
+    if refusal or not planned:
+        group.status = "rejected"
+        group.reason = refusal or base.reason
+        group.members = []
+    else:
+        group.status, group.reason = "planned", None
+    return group
+
+
+def _assign_bundled_helpers(plans: list[MigrationPlan], functions: dict) -> None:
+    """Refused internal callees each planned unit must write privately
+    (transitively); a helper that needs a non-bundleable refused function is
+    itself not bundleable, so its caller keeps waiting for it."""
+    by_function = {}
+    for plan in plans:
+        by_function[plan.function] = plan
+        for member in plan.members:
+            by_function[member.function] = plan
+    file_io = _file_io_functions(functions)
+    memo: dict[str, bool] = {}
+
+    def ok(name: str, seen: frozenset = frozenset()) -> bool:
+        if name in memo:
+            return memo[name]
+        plan = by_function.get(name)
+        if plan is None or name in seen or not bundleable(plan, functions[name], file_io):
+            return False
+        result = all(
+            by_function.get(call) is not None and (by_function[call].status == "planned" or ok(call, seen | {name}))
+            for call in plan.internal_calls
+        )
+        memo[name] = result
+        return result
+
+    for plan in plans:
+        if plan.status != "planned":
+            continue
+        helpers, stack = set(), list(plan.internal_calls)
+        while stack:
+            call = stack.pop()
+            callee = by_function.get(call)
+            if call in helpers or callee is None or callee.status == "planned" or not ok(call):
+                continue
+            helpers.add(call)
+            stack.extend(callee.internal_calls)
+        plan.bundled_helpers = sorted(helpers)
 
 
 def _enforce_supported_dependency_closure(

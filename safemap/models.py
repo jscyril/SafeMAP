@@ -146,6 +146,8 @@ class FunctionInfo(JsonModel):
     calls: list[str] = field(default_factory=list)
     pointer_facts: list[PointerFact] = field(default_factory=list)
     idioms: list[DetectedIdiom] = field(default_factory=list)
+    # Internal linkage (`static`): not part of the library's API.
+    is_static: bool = False
 
 
 @dataclass
@@ -217,6 +219,19 @@ class PatternMigration(JsonModel):
 
 
 @dataclass
+class MemberPlan(JsonModel):
+    """One function of a recursive group. `helper`: no safe signature could be
+    planned, but it is internal, so the model writes it privately."""
+    function: str
+    target_signature: str
+    status: str  # planned | helper
+    handle_role: str = ""
+    handle_types: list[str] = field(default_factory=list)
+    signature_issues: list[str] = field(default_factory=list)
+    reason: str | None = None
+
+
+@dataclass
 class MigrationPlan(JsonModel):
     unit_id: str
     target_signature: str
@@ -243,6 +258,10 @@ class MigrationPlan(JsonModel):
     handle_role: str = ""
     handle_types: list[str] = field(default_factory=list)
     signature_issues: list[str] = field(default_factory=list)
+    # A recursive group: one entry per function (empty for one function).
+    members: list[MemberPlan] = field(default_factory=list)
+    # Refused internal callees this unit's code defines as private functions.
+    bundled_helpers: list[str] = field(default_factory=list)
 
 
 @dataclass

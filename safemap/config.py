@@ -51,6 +51,9 @@ class TranslationConfig:
     # Plan units on library-built structs ("handles") and test them through
     # call sequences (v3). Off by default so v1/v2 runs are unchanged.
     handle_sequences: bool = False
+    # Translate a recursive group as one unit and let a unit write refused
+    # internal helpers privately (v3). Off by default.
+    unit_bundles: bool = False
 
 
 @dataclass

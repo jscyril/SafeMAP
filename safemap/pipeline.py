@@ -78,6 +78,7 @@ def run_pipeline(
             use_safe_signatures=config.translation.use_safe_signatures,
             use_idiom_plans=config.translation.use_idiom_plans,
             use_handles=config.translation.handle_sequences,
+            use_bundles=config.translation.unit_bundles,
         )
         if config.translation.use_static_guidance
         else _unguided_plans(units)
@@ -788,6 +789,7 @@ def _direct_contract(analysis, units, config) -> list:
         plan for plan in create_migration_plans(
             analysis, units, config.translation.automatic_confidence_threshold,
             use_handles=config.translation.handle_sequences,
+            use_bundles=config.translation.unit_bundles,
         )
         if plan.status == "planned"
     ]
