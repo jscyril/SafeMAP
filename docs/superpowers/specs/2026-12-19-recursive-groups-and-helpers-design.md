@@ -92,8 +92,10 @@ A callee `H` of a unit `U` is **bundled into U** when all hold:
   `unsafe_required`, file I/O, callbacks); and every callee of `H` is itself
   accepted or bundleable (the closure is bundled together).
 
-A bundleable helper is never synthesized on its own once a caller needs it.
-Model failures (`compile_failed`, a failed behaviour check) are not reasons to
+A helper refused at planning is bundleable from the start. A planned helper is
+tried on its own first (synthesis order already puts callees first); only if
+it ends in one of the untestable statuses above does it become bundleable for
+its callers, which are synthesized after it. Model failures (`compile_failed`, a failed behaviour check) are not reasons to
 bundle: the helper was tried and lost.
 
 The first caller whose translation is accepted carries the helper's code. Later
