@@ -63,10 +63,12 @@ no function-level filtering.
 - Implementation, configuration and model are frozen before the first run;
   any later change is an amendment, disclosed and reported beside the sealed
   numbers.
-- SafeMAP (`safemap_guided`) is run once (decided 2026-12-20, before the
-  freeze: a run takes days under the Claude Code usage limit). Every other
-  LLM configuration is run three times; its results are reported as the
-  range and the mean, not the best run.
+- SafeMAP (`safemap_guided`) and the agent baseline are run once each
+  (decided 2026-12-20, before the freeze: each run takes days under the
+  Claude Code usage limit, and the two compared methods get the same
+  number of runs). The direct LLM baseline is run three times and reported
+  as the range and the mean, not the best run; its spread is the only
+  run-to-run variation measured, and is reported as such.
 - No LLM response cache (`SAFEMAP_LLM_CACHE` unset): every run asks the
   model afresh.
 - The v2 held-out libraries are reported only as development data.
@@ -85,7 +87,7 @@ the Claude Code CLI, the version recorded per run:
 Order: freeze; generate the LLM-written inputs once
 (`scripts/generate_llm_inputs.py research/v3_heldout.yaml
 research/v3_heldout_llm_inputs.json`) and record their hash; then one run
-of SafeMAP and three runs of each other LLM configuration. Every configuration is scored by the same per-unit
+of SafeMAP, one of the agent baseline and three of the direct LLM baseline. Every configuration is scored by the same per-unit
 acceptance check with the same frozen inputs. Raw outputs go to
 `SafeMAP_versions/v3/raw_runs/heldout_*`.
 

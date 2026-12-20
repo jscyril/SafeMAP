@@ -1,5 +1,5 @@
 # v3 held-out evaluation (research/V3_EVALUATION_PROTOCOL.md), sealed by
-# research/implementation_freeze_v3.json. Modes: llm_only (Claude Code agent baseline). Each run three times.
+# research/implementation_freeze_v3.json. Modes: llm_only (Claude Code agent baseline). Run once (V3_EVALUATION_PROTOCOL.md).
 # Same settings as the development run (research/v3_agent_baseline.yaml) except the corpus and the
 # frozen LLM-written inputs, generated once before any translation.
 project:
