@@ -476,6 +476,75 @@ its handle units would be `untestable_no_constructor`.
 The run needed four restarts (two usage-limit stops, two memory kills);
 see the restart and harness-size notes above.
 
+## Recursive groups and internal helpers (development data, 2026-12-19 to 2026-12-21)
+
+Design: `docs/superpowers/specs/2026-12-19-recursive-groups-and-helpers-design.md`,
+flag `translation.unit_bundles`. A recursive group (several mutually recursive
+functions) is planned, written and accepted as one unit; a refused `static`
+helper whose refusal is only about its signature is written privately inside
+each caller. Group members are tested one by one and merged; a `static` member
+that no sequence calls on its own is tested through the members that call it
+(C code outside the file cannot call it either), as long as no member fails
+and one passes (`caller_tested_member_ids`).
+
+Runs on parson and tinyexpr (`safemap_guided`, `research/v3_development_claude_code.yaml`,
+Claude Sonnet 4.6; outputs in `SafeMAP_versions/v3/raw_runs/bundle_run*`).
+printf and tiny-regex-c were left out: their groups stay refused.
+
+| Run | Commit | Change | parson | tinyexpr |
+|---|---|---|---|---|
+| cc_run1 | d831938 | v2 method | 8 | 23 |
+| seq_run1 | f7f4a36 | call sequences | 21 | 23 |
+| bundle_run1 | fbd1b3f | groups and helpers | 8 | 23 |
+| bundle_run2 | 5759549 | type unit fixes | 51 | 23 |
+| bundle_run3 | 31d88c1 ¹ | lifetimes, timeout, static members | 41 | 23 |
+| bundle_run4 | 54371c1 | run 3 re-scored: blame fix | **56** | 23 |
+
+Accepted units out of 138 (parson) and 37 (tinyexpr). ¹ Same code as
+04a0250; only documents changed.
+
+- bundle_run1 lost both type units: parson's opened with `#![allow(...)]`
+  (an error after the struct prelude), tinyexpr's redefined the prelude struct
+  `state`. Allow lines are now dropped and the prompt names the structs the
+  crate already defines; the type unit also gets one retry with the error.
+- bundle_run2: 32 of 36 blocked parson units traced to two units.
+  `json_object_getn_value`'s planned signature needs a lifetime to compile and
+  the model's `<'a>` version was refused 12 times (the signature check now
+  ignores lifetimes); the `json_object_add` group timed out at 600 s (now
+  1200 s).
+- bundle_run3 compiled all three parson groups and `json_parse_string`, but
+  fell to 41: the parse functions are wrong (`json_parse_string_with_comments`
+  builds a value from `"0x32"`, C returns NULL), and since producers are never
+  removed in b2 blame, every function in those sequences was blamed. A
+  producer whose own printed result is the first difference now takes the
+  blame alone (a constructor bug seen only through later observers still
+  blames the whole sequence).
+- bundle_run4 replays run 3's model answers (1 new call): +15 against run 3,
+  none lost. The destructor group (`json_value_free` with three static
+  members) is the first accepted group. 47 of 56 are sequence-validated; 3
+  bundled helpers.
+
+Still limiting parson: the parse functions themselves (translation bugs);
+the parser and `json_object_add` groups compile but cannot be driven in
+sequences (`&mut &str` and `Option<&mut i8>` parameters); 7 array functions
+are `not_exercised` (no sequence printed an output that depends on them);
+`json_value_init_string_with_len` hits C undefined behaviour on most
+sequences. tinyexpr is unchanged: `te_compile` stays refused, so nothing
+builds a `te_expr` and its destructor group is `untestable_no_constructor`.
+
+Cost of running under the Claude Code 5-hour limit: bundle_run3 took 27
+restarts over two days, and two thirds of each window went to re-testing
+after a restart; the cargo build output filled the disk (95 GB). Behaviour
+verdicts are now cached (`SAFEMAP_VALIDATION_CACHE`), model timeouts are
+cached, a full disk stops the run instead of recording the library as
+failed, and `target` directories are deleted once a library is done.
+bundle_run4 took 65 minutes.
+
+Held-out protocol decisions (2026-12-20, before the freeze; see
+`research/V3_EVALUATION_PROTOCOL.md`): SafeMAP and the agent baseline run
+once each, the direct LLM baseline three times, and no response cache is
+used.
+
 ## Evaluating v3
 
 The ten v2 held-out libraries are development data. The v3 held-out corpus
@@ -487,8 +556,8 @@ implementation freeze, before any SafeMAP execution on it. Use
 
 ## Not done yet
 
-- parson's value graph: handle units are now planned and tested through
-  sequences (above); not yet run on the development corpus. Deep copies,
+- parson's value graph: parse functions, the parser group's `&mut &str`
+  cursor in sequences, array functions no sequence exercises. Deep copies,
   nested borrows and file I/O stay refused.
 - Callbacks stored in struct fields (microtar's `tar->read`, argparse).
 - Structs with pointer fields (tinyexpr's `state`: a `const char *` cursor).
