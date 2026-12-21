@@ -284,6 +284,18 @@ def test_wrong_constructor_blames_its_sequences(tmp_path):
     assert status["val_parse"] == "failed"  # calls val_int
 
 
+def test_constructor_whose_own_result_differs_takes_the_blame_alone(tmp_path):
+    """parson (bundle_run3): json_parse_string_with_comments("0x32") built a value
+    where C returned NULL, and every getter in those sequences was failed."""
+    wrong = VAL_PARSE.replace("if b.is_empty() || !(b[0].is_ascii_digit() || b[0] == b'-')", "if b.is_empty()")
+    assert wrong != VAL_PARSE
+    results, *_ = _validate(tmp_path, {**CORRECT, "struct val *val_parse(": wrong})
+    status = _status(results)
+    assert status["val_parse"] == "failed"
+    for name in ("val_int", "val_tag", "val_get_int", "val_is_int", "val_free", "bag_add"):
+        assert status[name] == "passed", (name, results[name].reason)
+
+
 def test_consumer_moves_ownership(correct_run):
     results, work, *_ = correct_run
     assert results["bag_add"].status == "passed"

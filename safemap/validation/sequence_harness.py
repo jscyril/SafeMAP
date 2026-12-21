@@ -682,7 +682,8 @@ def validate_sequences(
             results[unit_id] = verdict(plan, "harness_build_failed", failure)
         return results
     mismatched = [k for k in range(len(sequences)) if k in c_lines and rust_lines.get(k) != c_lines[k]]
-    blamed = _blame_all(c_source, rust_root, seq_work / "blame", group, sequences, mismatched, include_dirs, seed)
+    blamed = _blame_all(c_source, rust_root, seq_work / "blame", group, sequences, mismatched, include_dirs, seed,
+                        c_lines, rust_lines)
     coverage = _coverage(c_source, seq_work / "coverage", group, sequences, c_lines, include_dirs, seed) if guided else {}
     _write_transcript(seq_work, group, sequences, c_lines, rust_lines)
 
@@ -743,8 +744,27 @@ def blame(sequence: Sequence, matched_without: dict[str, bool]) -> set[str]:
     return fixes or {call.function for call in sequence.calls}
 
 
-def _blame_all(c_source, rust_root, work, group, sequences, mismatched, include_dirs, seed) -> dict[str, int]:
+def _first_producer_diff(group: Group, sequence: Sequence, c_line: str, rust_line: str) -> str | None:
+    """The producer whose own printed result is the first output that differs
+    (e.g. a value built where C returned NULL), if that is where they part."""
+    c_parts, rust_parts = _segments(c_line), _segments(rust_line or "")
+    for index, call in enumerate(sequence.calls):
+        if index >= len(c_parts) or index >= len(rust_parts) or c_parts[index] != rust_parts[index]:
+            if index < len(c_parts) and index < len(rust_parts) and group.fns[call.function].role in PRODUCERS:
+                return call.function
+            return None
+    return None
+
+
+def _blame_all(c_source, rust_root, work, group, sequences, mismatched, include_dirs, seed,
+               c_lines=None, rust_lines=None) -> dict[str, int]:
     """Function -> index of a sequence that blames it."""
+    original_c, original_rust = c_lines or {}, rust_lines or {}
+
+    def unexplained(k) -> set[str]:
+        # Producers cannot be removed; one whose own result differs first is the culprit.
+        culprit = _first_producer_diff(group, sequences[k], original_c.get(k, ""), original_rust.get(k, ""))
+        return {culprit} if culprit else {c.function for c in sequences[k].calls}
     blamed: dict[str, int] = {}
     analysed = mismatched[:MAX_BLAME_SEQUENCES]
     variants, owners = [], []
@@ -759,7 +779,8 @@ def _blame_all(c_source, rust_root, work, group, sequences, mismatched, include_
         for index, (k, name) in enumerate(owners):
             outcome[k][name] = not failure and index in c_lines and rust_lines.get(index) == c_lines[index]
     log = []
-    suspects = {k: blame(sequences[k], outcome[k]) for k in analysed}
+    suspects = {k: blame(sequences[k], outcome[k]) if any(outcome[k].values()) else unexplained(k)
+                for k in analysed}
     # Unambiguous first: one suspect, or nothing explains it (all blamed).
     for k in analysed:
         if len(suspects[k]) == 1 or not any(outcome[k].values()):
@@ -775,8 +796,8 @@ def _blame_all(c_source, rust_root, work, group, sequences, mismatched, include_
     work.mkdir(parents=True, exist_ok=True)
     (work / "blame.txt").write_text("\n".join(log) + "\n", encoding="utf-8")
     for k in mismatched[MAX_BLAME_SEQUENCES:]:
-        names = {c.function for c in sequences[k].calls}
-        if not names & set(blamed):
+        names = unexplained(k)
+        if not {c.function for c in sequences[k].calls} & set(blamed):
             for name in names:
                 blamed.setdefault(name, k)
     return blamed
