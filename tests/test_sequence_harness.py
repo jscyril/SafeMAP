@@ -165,6 +165,17 @@ def test_type_unit_may_open_with_an_allow_attribute(tmp_path):
     assert json.loads(store.path("synthesis/type_unit.json").read_text())["status"] == "admitted"
 
 
+def test_rejected_type_unit_is_asked_once_more_with_the_error(tmp_path):
+    """One failed type unit blocked 97 parson units (bundle_run1): it gets one retry."""
+    broken = TYPES + "\npub struct Broken { x: Missing }\n"
+    responses = {"Your previous answer was rejected": TYPES, TYPE_UNIT_MARKER: broken, **CORRECT}
+    *_, store, _, outcomes = _synthesize(tmp_path, responses)
+    record = json.loads(store.path("synthesis/type_unit.json").read_text())
+    assert record["status"] == "admitted" and record["attempts"] == 2
+    retry = store.path("prompts/type_unit_retry.txt").read_text()
+    assert "Missing" in retry and "Reply with the corrected Rust items only." in retry
+
+
 def test_failed_type_unit_blocks_only_handle_units(tmp_path):
     bad = TYPES + "\npub fn sneaky() { unsafe {} }"
     *_, store, crate, outcomes = _synthesize(

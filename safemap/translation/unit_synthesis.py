@@ -270,22 +270,25 @@ Planned Rust signatures that will use these types:
 
 
 def _type_unit(analysis, planned, context, client, store, output, project_name, prelude, items) -> dict:
-    """Ask once for the library's handle type definitions and admit them with
-    `cargo check`, like a function (no signature check)."""
+    """Ask for the library's handle type definitions and admit them with
+    `cargo check`, like a function (no signature check); a rejected answer is
+    asked once more with the error, since every handle unit depends on it."""
     record = {"status": "failed", "rust_code": "", "reason": "no LLM client: handle types need a type unit"}
     if client is not None:
         handle_plans = [plan for plan in planned if plan.handle_role]
         defined = re.findall(r"^pub struct (\w+)", prelude, re.MULTILINE)
         prompt = build_type_unit_prompt(analysis.structs, handle_plans, _struct_definitions(context), defined)
-        store.write_text("prompts/type_unit.txt", prompt)
-        try:
-            response = client.generate(prompt, SYNTHESIS_SYSTEM_PROMPT)
-        except ProviderUnavailable:
-            raise
-        except Exception as error:
-            record["reason"] = f"llm_error: {error}"
-        else:
-            store.write_text("responses/type_unit.txt", response.text)
+        request, name = prompt, "type_unit"
+        for attempt in (1, 2):
+            store.write_text(f"prompts/{name}.txt", request)
+            try:
+                response = client.generate(request, SYNTHESIS_SYSTEM_PROMPT)
+            except ProviderUnavailable:
+                raise
+            except Exception as error:
+                record = {"status": "failed", "rust_code": "", "reason": f"llm_error: {error}", "attempts": attempt}
+                break
+            store.write_text(f"responses/{name}.txt", response.text)
             # The crate header already sets the allows; an inner attribute after the prelude won't compile.
             code = re.sub(r"(?m)^[ \t]*#!\[allow\([^\]]*\)\][ \t]*\n?", "", _strip_fence(response.text)).strip()
             try:
@@ -295,9 +298,16 @@ def _type_unit(analysis, planned, context, client, store, output, project_name, 
             except ValueError as rejection:
                 error = f"Policy rejection: {rejection}"
             record = {"status": "admitted" if error is None else "failed",
-                      "rust_code": code if error is None else "", "reason": error or ""}
-            if error is not None:
-                record["rejected_code"] = code
+                      "rust_code": code if error is None else "", "reason": error or "", "attempts": attempt}
+            if error is None:
+                break
+            record["rejected_code"] = code
+            request, name = (
+                "Your previous answer was rejected. Fix it.\n\n" + prompt
+                + "\n\nYour previous answer:\n" + code
+                + "\n\nRejection reason (compiler errors or policy violations):\n" + error
+                + "\n\nReply with the corrected Rust items only.\n"
+            ), "type_unit_retry"
     _write_crate(output, project_name, prelude, items)
     store.write_json("synthesis/type_unit.json", record)
     return record

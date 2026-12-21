@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import csv
 import copy
+import errno
 import json
 import os
 import platform
+import shutil
 import subprocess
 from collections import Counter
 from datetime import datetime, timezone
@@ -20,6 +22,25 @@ from ..pipeline import run_pipeline
 from .baseline_runner import BASELINES
 
 RESULT_SCHEMA_VERSION = "safemap.benchmark_results.v3"
+
+
+def drop_build_output(run_dir: Path) -> None:
+    """Delete cargo `target` directories under a finished run: rebuildable, and
+    they filled the disk (95 GB over a few development runs)."""
+    for target in sorted(Path(run_dir).rglob("target"), key=lambda path: len(path.parts)):
+        if target.is_dir() and (target.parent / "Cargo.toml").exists():  # cargo's, not a C project's own
+            shutil.rmtree(target, ignore_errors=True)
+
+
+def _failed_row(metadata, project, mode, error) -> dict:
+    return {
+        **metadata,
+        "project": project.name, "mode": mode.name,
+        "loc_c": _project_c_loc(project),
+        **_source_c_project_metrics(project),
+        **_failed_target_result(project),
+        "status": "failed", "reason": str(error),
+    }
 
 
 def run_benchmarks(
@@ -170,17 +191,16 @@ def run_benchmarks(
                 })
             except ProviderUnavailable:
                 raise
+            except OSError as error:
+                if error.errno == errno.ENOSPC:
+                    raise  # the machine's fault: a restart must redo this library
+                rows.append(_failed_row(metadata, project, mode, error))
             except Exception as error:
-                rows.append({
-                    **metadata,
-                    "project": project.name, "mode": mode.name,
-                    "loc_c": _project_c_loc(project),
-                    **_source_c_project_metrics(project),
-                    **_failed_target_result(project),
-                    "status": "failed", "reason": str(error),
-                })
+                rows.append(_failed_row(metadata, project, mode, error))
             with checkpoint.open("a", encoding="utf-8") as handle:
                 handle.write(json.dumps({"key": list(key), "row": rows[-1]}, default=str) + "\n")
+            if rows[-1].get("run_dir"):
+                drop_build_output(Path(rows[-1]["run_dir"]))
     columns = [
         "result_schema_version", "generated_at_utc", "git_commit", "git_dirty",
         "project", "mode", "status", "reason", "run_dir", "loc_c",

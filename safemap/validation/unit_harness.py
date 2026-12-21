@@ -9,6 +9,8 @@ minimum fraction of defined inputs to be accepted.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import random
 import re
@@ -103,7 +105,37 @@ class _UnitSpec:
     llm_cases: int = 0
 
 
-def validate_units(
+def validate_units(c_source: Path, rust_root: Path, work: Path, functions: list[FunctionInfo],
+                   plans: list[MigrationPlan], structs: list[StructInfo], unit_ids: list[str],
+                   **options) -> dict[str, UnitBehavior]:
+    """With SAFEMAP_VALIDATION_CACHE set, verdicts are kept in that directory,
+    keyed by everything that decides them (C source, the crate, plans, units,
+    options and this package's code), so a restart skips work it has done.
+    A cache hit writes no transcripts under `work`."""
+    cache = os.environ.get("SAFEMAP_VALIDATION_CACHE")
+    if not cache:
+        return _validate_units(c_source, rust_root, work, functions, plans, structs, unit_ids, **options)
+    digest = hashlib.sha256()
+    for path in [Path(c_source), *sorted((Path(rust_root) / "src").rglob("*.rs")), Path(rust_root) / "Cargo.toml",
+                 *sorted(Path(__file__).parent.glob("*.py"))]:
+        if path.is_file():
+            digest.update(str(path.name).encode() + b"\0" + path.read_bytes() + b"\0")
+    # shortcut: include_dirs are keyed by name, not content; fine while the corpus is fixed per run.
+    digest.update(json.dumps([[f.to_dict() for f in functions], [p.to_dict() for p in plans],
+                              [s.to_dict() for s in structs], sorted(unit_ids), options],
+                             sort_keys=True, default=str).encode())
+    entry = Path(cache) / f"{digest.hexdigest()}.json"
+    if entry.exists():
+        return {key: UnitBehavior(**value) for key, value in json.loads(entry.read_text(encoding="utf-8")).items()}
+    results = _validate_units(c_source, rust_root, work, functions, plans, structs, unit_ids, **options)
+    entry.parent.mkdir(parents=True, exist_ok=True)
+    tmp = entry.with_suffix(".tmp")
+    tmp.write_text(json.dumps({key: value.to_dict() for key, value in results.items()}), encoding="utf-8")
+    tmp.replace(entry)  # never a half-written entry
+    return results
+
+
+def _validate_units(
     c_source: Path,
     rust_root: Path,
     work: Path,

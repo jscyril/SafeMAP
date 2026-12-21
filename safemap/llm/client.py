@@ -35,6 +35,10 @@ RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 MAX_RETRIES = 10
 
 
+class ModelTimeout(RuntimeError):
+    """The model did not answer in time (cached: a restart does not wait again)."""
+
+
 class ProviderUnavailable(RuntimeError):
     """The provider stayed unavailable after all retries (infrastructure, not method, failure)."""
 
@@ -224,12 +228,21 @@ class CachedLLMClient(LLMClient):
         ).encode()).hexdigest()
         path = self.directory / f"{key}.json"
         if path.exists():
-            return LLMResponse(**json.loads(path.read_text(encoding="utf-8")))
-        response = self.inner.generate(prompt, system_prompt, max_tokens=max_tokens,
-                                       timeout=timeout, temperature=temperature)
+            entry = json.loads(path.read_text(encoding="utf-8"))
+            if "timeout" in entry:
+                raise ModelTimeout(entry["timeout"])
+            return LLMResponse(**entry)
+        try:
+            response = self.inner.generate(prompt, system_prompt, max_tokens=max_tokens,
+                                           timeout=timeout, temperature=temperature)
+            entry = dataclasses.asdict(response)
+        except ModelTimeout as error:
+            entry, response = {"timeout": str(error)}, error
         tmp = path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(dataclasses.asdict(response)), encoding="utf-8")
+        tmp.write_text(json.dumps(entry), encoding="utf-8")
         tmp.replace(path)  # never a half-written entry
+        if isinstance(response, ModelTimeout):
+            raise response
         return response
 
 
@@ -319,7 +332,7 @@ class ClaudeCodeClient(LLMClient):
                 run = subprocess.run(command, input=prompt, capture_output=True, text=True,
                                      timeout=timeout or self.config.timeout_seconds)
             except subprocess.TimeoutExpired as error:
-                raise RuntimeError(f"Claude Code did not finish in {error.timeout:.0f}s") from error
+                raise ModelTimeout(f"Claude Code did not finish in {error.timeout:.0f}s") from error
             if self.agent:
                 self._save_transcript(prompt, run.stdout)
             result = _last_result(run.stdout)

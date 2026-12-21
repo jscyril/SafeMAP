@@ -778,3 +778,45 @@ def test_sequence_summary_reports_sequence_acceptances() -> None:
         {"mode": "safemap_guided", "sequence_validated_units": "", "no_observable_output_units": ""},
     ]
     assert _sequence_summary_rows(rows) == ["| safemap_guided | 2 | 1 |"]
+
+
+def test_a_full_disk_stops_the_run_without_checkpointing_a_failure(tmp_path: Path, monkeypatch) -> None:
+    """bundle_run3 hit ENOSPC: a "failed" row would make every restart skip the library."""
+    import errno
+
+    import pytest
+
+    from safemap.benchmarks import benchmark_runner
+    from safemap.config import SafeMapConfig
+
+    (tmp_path / "bench" / "lib").mkdir(parents=True)
+    (tmp_path / "bench" / "lib" / "lib.c").write_text("int f(void) { return 0; }\n")
+
+    def full(*args, **kwargs):
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+    monkeypatch.setattr(benchmark_runner, "run_pipeline", full)
+    output = tmp_path / "out" / "results.csv"
+    with pytest.raises(OSError):
+        benchmark_runner.run_benchmarks(tmp_path / "bench", output, SafeMapConfig(), modes=["safemap_guided"])
+    checkpoint = output.with_suffix(".rows.jsonl")
+    assert not checkpoint.exists() or checkpoint.read_text() == ""
+
+
+def test_build_output_is_dropped_but_results_are_kept(tmp_path: Path) -> None:
+    """bundle_run3 filled the disk with 95 GB of cargo target directories."""
+    from safemap.benchmarks.benchmark_runner import drop_build_output
+
+    run = tmp_path / "run"
+    for target in ("final/rust/target/debug", "validation/feedback/unit_1/rust_harness/target/release"):
+        (run / target).mkdir(parents=True)
+        (run / target / "big.rlib").write_bytes(b"x" * 10)
+        (run / target).parent.parent.joinpath("Cargo.toml").write_text("[package]\n")
+    (run / "project/target").mkdir(parents=True)  # a C project's own folder: kept
+    (run / "final/rust/src").mkdir(parents=True)
+    (run / "final/rust/src/lib.rs").write_text("pub fn f() {}\n")
+    (run / "reports").mkdir()
+    (run / "reports/metrics.json").write_text("{}")
+    drop_build_output(run)
+    assert [p.relative_to(run).as_posix() for p in run.rglob("target")] == ["project/target"]
+    assert (run / "final/rust/src/lib.rs").exists() and (run / "reports/metrics.json").exists()

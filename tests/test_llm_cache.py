@@ -43,3 +43,22 @@ def test_translation_units_do_not_depend_on_the_hash_seed():
         for seed in range(1, 6)
     }
     assert len(outputs) == 1
+
+
+def test_a_timed_out_request_is_not_asked_again(tmp_path):
+    """bundle_run3: a 20-minute call that timed out was repeated on every restart."""
+    import pytest
+    from safemap.llm.client import CachedLLMClient, LLMClient, ModelTimeout
+
+    class Slow(LLMClient):
+        calls = 0
+
+        def generate(self, prompt, system_prompt=None, **kwargs):
+            Slow.calls += 1
+            raise ModelTimeout("Claude Code did not finish in 1200s")
+
+    client = CachedLLMClient(Slow(), tmp_path, "m")
+    for _ in range(2):
+        with pytest.raises(ModelTimeout, match="1200s"):
+            client.generate("p")
+    assert Slow.calls == 1
