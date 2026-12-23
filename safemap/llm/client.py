@@ -12,6 +12,7 @@ import time
 import urllib.error
 import urllib.request
 from abc import ABC, abstractmethod
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -208,6 +209,7 @@ def build_client(config: LLMConfig) -> LLMClient:
     With SAFEMAP_LLM_CACHE set, responses are kept in that directory and an
     identical request is answered from it: a run restarted after a usage-limit
     stop replays what it already received (not for the agent, which edits files).
+    A request repeated within a run is a new sample, stored on its own.
     """
     cache = os.environ.get("SAFEMAP_LLM_CACHE")
     client = _build_client(config)
@@ -220,13 +222,16 @@ class CachedLLMClient(LLMClient):
     def __init__(self, inner: LLMClient, directory: Path, model: str):
         self.inner, self.directory, self.model = inner, Path(directory), model
         self.directory.mkdir(parents=True, exist_ok=True)
+        self.asked: Counter[str] = Counter()
 
     def generate(self, prompt, system_prompt=None, *, max_tokens=None, timeout=None,
                  temperature=None) -> LLMResponse:
         key = hashlib.sha256(json.dumps(
             [self.model, system_prompt, prompt, max_tokens, temperature]
         ).encode()).hexdigest()
-        path = self.directory / f"{key}.json"
+        self.asked[key] += 1
+        repeat = f"-{self.asked[key]}" if self.asked[key] > 1 else ""
+        path = self.directory / f"{key}{repeat}.json"
         if path.exists():
             entry = json.loads(path.read_text(encoding="utf-8"))
             if "timeout" in entry:

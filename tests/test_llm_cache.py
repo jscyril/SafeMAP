@@ -12,6 +12,15 @@ def test_restart_replays_identical_prompts_without_calling_the_model(tmp_path):
     assert again.generate("p", "other system").text == "two"
 
 
+def test_a_repeated_request_is_a_new_sample_and_a_restart_replays_both(tmp_path):
+    """bundle_run2-4: best-of-3 samples 2 and 3 send the same request, and the
+    cache answered sample 3 with sample 2's text."""
+    first = CachedLLMClient(StaticLLMClient(["one", "two"]), tmp_path, "m")
+    assert [first.generate("p", temperature=0.7).text for _ in range(2)] == ["one", "two"]
+    again = CachedLLMClient(StaticLLMClient(["three"]), tmp_path, "m")
+    assert [again.generate("p", temperature=0.7).text for _ in range(3)] == ["one", "two", "three"]
+
+
 def test_cache_is_keyed_by_model(tmp_path):
     CachedLLMClient(StaticLLMClient(["a"]), tmp_path, "m1").generate("p")
     assert CachedLLMClient(StaticLLMClient(["b"]), tmp_path, "m2").generate("p").text == "b"
@@ -57,8 +66,7 @@ def test_a_timed_out_request_is_not_asked_again(tmp_path):
             Slow.calls += 1
             raise ModelTimeout("Claude Code did not finish in 1200s")
 
-    client = CachedLLMClient(Slow(), tmp_path, "m")
-    for _ in range(2):
+    for _ in range(2):  # the run and its restart
         with pytest.raises(ModelTimeout, match="1200s"):
-            client.generate("p")
+            CachedLLMClient(Slow(), tmp_path, "m").generate("p")
     assert Slow.calls == 1

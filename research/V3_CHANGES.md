@@ -543,7 +543,17 @@ bundle_run4 took 65 minutes.
 Held-out protocol decisions (2026-12-20, before the freeze; see
 `research/V3_EVALUATION_PROTOCOL.md`): SafeMAP and the agent baseline run
 once each, the direct LLM baseline three times, and no response cache is
-used.
+used. (The cache rule changed on 2026-12-23: each run has its own empty cache,
+only to resume itself.)
+
+**Best-of-3 was best-of-2 under the response cache** (found 2026-12-23). The
+second and third samples send the same request, so the cache answered the third
+with the second's text: identical in 8 of 8 units with three samples in
+bundle_run2, 106 of 106 in bundle_run3 and 5 of 5 in bundle_run4 (seq_run1: 5
+of 8; cc_run1, no cache: 1 of 8). The seq_run1 and bundle_run* numbers above
+may therefore be slightly low. A request repeated within a run is now asked
+again and stored separately. bundle_run5 repeats bundle_run4 with this fix, as
+the Sonnet 4.6 side of the model comparison with Sonnet 5.5 (s55_run1).
 
 ## Evaluating v3
 

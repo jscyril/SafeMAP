@@ -69,8 +69,12 @@ no function-level filtering.
   number of runs). The direct LLM baseline is run three times and reported
   as the range and the mean, not the best run; its spread is the only
   run-to-run variation measured, and is reported as such.
-- No LLM response cache (`SAFEMAP_LLM_CACHE` unset): every run asks the
-  model afresh.
+- Every run starts with its own empty response cache (`SAFEMAP_LLM_CACHE`),
+  used only to resume that same run after a usage-limit stop; no answer is
+  shared between runs or configurations, and a request repeated within a run
+  (best-of-3 samples) is asked again. The agent baseline is never cached.
+  (Changed 2026-12-23, before the freeze; the 2026-12-20 rule was no cache,
+  under which every stop restarts the current library from zero.)
 - The v2 held-out libraries are reported only as development data.
 
 Configurations (decided 2026-12-04, before any SafeMAP execution on the
