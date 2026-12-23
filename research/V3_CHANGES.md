@@ -555,6 +555,26 @@ may therefore be slightly low. A request repeated within a run is now asked
 again and stored separately. bundle_run5 repeats bundle_run4 with this fix, as
 the Sonnet 4.6 side of the model comparison with Sonnet 5.5 (s55_run1).
 
+## Model comparison before the freeze (development data, 2026-12-23)
+
+parson and tinyexpr, `safemap_guided`, commit 803acbc.
+
+| Run | Model | parson | tinyexpr | Model calls | Output tokens |
+|---|---|---|---|---|---|
+| bundle_run5 | Sonnet 4.6 (mostly replayed answers) | 56 | 23 | 165 | 794,715 |
+| s55_run1 | Sonnet 5.5 (empty cache) | 47 | 23 | 181 | 65,008 |
+
+Independent third samples did not change the Sonnet 4.6 score. Sonnet 5.5's
+string type does not store the C length, so `json_value_init_string_with_len`
+with a length that includes the terminating NUL reports 9 where C reports 10;
+the error shows only through later observers, so whole sequences are blamed.
+As a diagnosis only, re-scoring both crates without that constructor gives 58
+(Sonnet 5.5) and 57 (Sonnet 4.6); the scores of record are 47 and 56.
+
+Rule set before the second Sonnet 5.5 run (s55_run2, empty caches): switch to
+Sonnet 5.5, baselines included, if it scores 56 or more on parson; otherwise
+stay on Sonnet 4.6. Both Sonnet 5.5 runs are reported.
+
 ## Evaluating v3
 
 The ten v2 held-out libraries are development data. The v3 held-out corpus
