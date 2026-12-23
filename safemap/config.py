@@ -74,6 +74,8 @@ class LLMConfig:
     fallbacks: list = field(default_factory=list)
     # claude_code_agent: where full agent transcripts are kept (audit trail).
     transcript_dir: str | None = None
+    # claude_code providers: reasoning effort (`claude --effort`); None is the CLI's default.
+    effort: str | None = None
 
 
 @dataclass

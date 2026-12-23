@@ -589,6 +589,14 @@ accepts every unit s55_run1 did, plus `get_quoted_string`, and fails the same
 run-to-run noise. Both runs pass `json_parse_string` and
 `json_parse_string_with_comments`, which Sonnet 4.6 fails.
 
+Reasoning effort: the runs above use Claude Code's default (nothing was
+passed). `llm.effort` now passes `--effort`, and is part of the response cache
+key. s55_high_run1 is one run of Sonnet 5.5 at high effort with empty caches
+(`research/v3_development_sonnet55_high.yaml`). Rule set before it: freeze with
+high effort, baselines included, if it scores 56 or more on parson and costs
+at most half of Sonnet 4.6 per call ($0.041); otherwise freeze Sonnet 5.5
+without it. The run is reported either way.
+
 ## Evaluating v3
 
 The ten v2 held-out libraries are development data. The v3 held-out corpus

@@ -1232,6 +1232,7 @@ def _direct_llm_translation(
         "requested_model": llm_config.model,
         "base_url": llm_config.base_url,
         "temperature": llm_config.temperature,
+        "effort": llm_config.effort,
         "max_tokens": llm_config.direct_max_tokens,
         "timeout_seconds": llm_config.direct_timeout_seconds,
         "retry_index": 0,

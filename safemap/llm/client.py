@@ -214,7 +214,8 @@ def build_client(config: LLMConfig) -> LLMClient:
     cache = os.environ.get("SAFEMAP_LLM_CACHE")
     client = _build_client(config)
     if cache and config.provider != "claude_code_agent":
-        return CachedLLMClient(client, Path(cache), config.model)
+        model = f"{config.model}@{config.effort}" if config.effort else config.model
+        return CachedLLMClient(client, Path(cache), model)
     return client
 
 
@@ -329,6 +330,7 @@ class ClaudeCodeClient(LLMClient):
                 "claude", "-p", "--model", self.config.model,
                 "--setting-sources", "", "--strict-mcp-config", "--no-session-persistence",
                 "--system-prompt", system_prompt or "You translate C code into safe Rust.",
+                *(["--effort", self.config.effort] if self.config.effort else []),
             ] + ([
                 "--tools", "Read,Write,Edit,Bash,Glob,Grep", "--permission-mode", "bypassPermissions",
                 "--output-format", "stream-json", "--verbose",

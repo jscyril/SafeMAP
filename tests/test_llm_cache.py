@@ -70,3 +70,26 @@ def test_a_timed_out_request_is_not_asked_again(tmp_path):
         with pytest.raises(ModelTimeout, match="1200s"):
             CachedLLMClient(Slow(), tmp_path, "m").generate("p")
     assert Slow.calls == 1
+
+
+def test_effort_reaches_the_cli_and_has_its_own_cache_entries(tmp_path, monkeypatch):
+    import json
+    import subprocess
+    from safemap.llm import client as module
+
+    commands = []
+
+    def run(command, **kwargs):
+        commands.append(command)
+        reply = {"type": "result", "result": f"answer {len(commands)}", "usage": {}, "modelUsage": {}}
+        return subprocess.CompletedProcess(command, 0, json.dumps(reply), "")
+
+    monkeypatch.setattr(module.subprocess, "run", run)
+    monkeypatch.setattr(module.shutil, "which", lambda name: f"/usr/bin/{name}")
+    monkeypatch.setenv("SAFEMAP_LLM_CACHE", str(tmp_path))
+    default = LLMConfig(provider="claude_code", model="m")
+    high = LLMConfig(provider="claude_code", model="m", effort="high")
+    assert build_client(default).generate("p").text == "answer 1"
+    assert build_client(high).generate("p").text == "answer 2"  # not the default's answer
+    assert "--effort" not in commands[0]
+    assert commands[1][commands[1].index("--effort") + 1] == "high"
