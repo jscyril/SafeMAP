@@ -597,6 +597,11 @@ high effort, baselines included, if it scores 56 or more on parson and costs
 at most half of Sonnet 4.6 per call ($0.041); otherwise freeze Sonnet 5.5
 without it. The run is reported either way.
 
+s55_high_run1 (commit 990e2ea) scored 48 on parson and 23 on tinyexpr, with
+the same accepted units as s55_run2 (180 calls, 84,097 output tokens, $0.014
+per call). The string type again does not store the C length. By the rule, high
+effort is not used.
+
 ## Evaluating v3
 
 The ten v2 held-out libraries are development data. The v3 held-out corpus
