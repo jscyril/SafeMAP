@@ -557,12 +557,13 @@ the Sonnet 4.6 side of the model comparison with Sonnet 5.5 (s55_run1).
 
 ## Model comparison before the freeze (development data, 2026-12-23)
 
-parson and tinyexpr, `safemap_guided`, commit 803acbc.
+parson and tinyexpr, `safemap_guided`, commit 803acbc (s55_run2: fd45a4b, same code).
 
 | Run | Model | parson | tinyexpr | Model calls | Output tokens |
 |---|---|---|---|---|---|
 | bundle_run5 | Sonnet 4.6 (mostly replayed answers) | 56 | 23 | 165 | 794,715 |
 | s55_run1 | Sonnet 5.5 (empty cache) | 47 | 23 | 181 | 65,008 |
+| s55_run2 | Sonnet 5.5 (empty cache) | 48 | 23 | 182 | 66,251 |
 
 Independent third samples did not change the Sonnet 4.6 score. Sonnet 5.5's
 string type does not store the C length, so `json_value_init_string_with_len`
@@ -581,6 +582,12 @@ because of cost. Claude Code's own cost figures average $0.013 per call for
 Sonnet 5.5 (s55_run1) and $0.082 for Sonnet 4.6 (the answers cached for
 bundle_run5), about 6 times less. Sonnet 5.5 had scored lower on parson (47
 against 56), and s55_run2's string type also lacks the C length.
+
+s55_run2 then scored 48 on parson, so the rule would have kept Sonnet 4.6. It
+accepts every unit s55_run1 did, plus `get_quoted_string`, and fails the same
+11 units that Sonnet 4.6 passes, with the same length error: repeatable, not
+run-to-run noise. Both runs pass `json_parse_string` and
+`json_parse_string_with_comments`, which Sonnet 4.6 fails.
 
 ## Evaluating v3
 
