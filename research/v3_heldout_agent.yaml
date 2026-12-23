@@ -44,7 +44,7 @@ llm:
   # (C sources, planned signatures and types) and its src/lib.rs is scored by
   # the unchanged per-unit acceptance check. Transcripts are kept for audit.
   provider: claude_code_agent
-  model: claude-sonnet-4-6
+  model: claude-sonnet-5-5
   timeout_seconds: 3600
   direct_timeout_seconds: 3600
   api_key_env: UNUSED

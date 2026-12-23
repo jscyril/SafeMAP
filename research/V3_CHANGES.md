@@ -575,6 +575,13 @@ Rule set before the second Sonnet 5.5 run (s55_run2, empty caches): switch to
 Sonnet 5.5, baselines included, if it scores 56 or more on parson; otherwise
 stay on Sonnet 4.6. Both Sonnet 5.5 runs are reported.
 
+Decision 2026-12-24, overriding that rule while s55_run2 was still running and
+unscored: the held-out evaluation uses Sonnet 5.5 for every LLM configuration,
+because of cost. Claude Code's own cost figures average $0.013 per call for
+Sonnet 5.5 (s55_run1) and $0.082 for Sonnet 4.6 (the answers cached for
+bundle_run5), about 6 times less. Sonnet 5.5 had scored lower on parson (47
+against 56), and s55_run2's string type also lacks the C length.
+
 ## Evaluating v3
 
 The ten v2 held-out libraries are development data. The v3 held-out corpus

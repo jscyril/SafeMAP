@@ -78,7 +78,8 @@ no function-level filtering.
 - The v2 held-out libraries are reported only as development data.
 
 Configurations (decided 2026-12-04, before any SafeMAP execution on the
-held-out corpus), all with Claude Sonnet 4.6 (`claude-sonnet-4-6`) through
+held-out corpus), all with Claude Sonnet 5.5 (`claude-sonnet-5-5`; changed from Sonnet 4.6
+on 2026-12-24, before the freeze, see `research/V3_CHANGES.md`) through
 the Claude Code CLI, the version recorded per run:
 
 | Configuration | Config file | Mode |
