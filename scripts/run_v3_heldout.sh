@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# v3 held-out evaluation, after research/implementation_freeze_v3.json is committed.
+# v3 held-out evaluation, after the freeze record is committed.
 # Order per research/V3_EVALUATION_PROTOCOL.md: LLM-written inputs once, C2Rust
 # once, then three rounds of the four LLM configurations, two at a time.
 # Safe to stop and start again: finished libraries are kept.
 set -e
 cd /mnt/data/college/research/SafeMAP
-test -f research/implementation_freeze_v3.json
+F=research/implementation_freeze_v3_amendment1.json  # the freeze plus the amendments in the protocol
+test -f $F
 test -z "$(git status --porcelain --untracked-files=no)"
-frozen=$(python -c "import json; print(json.load(open('research/implementation_freeze_v3.json'))['git_commit'])")
+frozen=$(python -c "import json; print(json.load(open('$F'))['git_commit'])")
 git diff --quiet "$frozen" -- safemap scripts docker external_corpus/v3_heldout research/v3_heldout.yaml \
   research/v3_heldout_agent.yaml research/v3_heldout_corpus_manifest.json research/V3_EVALUATION_PROTOCOL.md
 test -z "${SAFEMAP_MODEL:-}${SAFEMAP_BASE_URL:-}"
@@ -21,7 +22,8 @@ run() {  # name, then benchmark arguments: every run has its own caches, only to
   $U $R/$1.log -- $B "${@:2}" --output $R/$1/results.csv
 }
 if [ ! -f research/v3_heldout_llm_inputs.json ]; then
-  SAFEMAP_LLM_CACHE=$R/heldout_inputs_llm_cache $U $R/heldout_inputs.log -- python scripts/generate_llm_inputs.py research/v3_heldout.yaml research/v3_heldout_llm_inputs.json $C
+  SAFEMAP_LLM_CACHE=$R/heldout_inputs_llm_cache $U $R/heldout_inputs.log -- python scripts/generate_llm_inputs.py research/v3_heldout.yaml research/v3_heldout_llm_inputs.partial.json $C
+  mv research/v3_heldout_llm_inputs.partial.json research/v3_heldout_llm_inputs.json  # only once complete
   sha256sum research/v3_heldout_llm_inputs.json >> $R/heldout_inputs.log
 fi
 run heldout_c2rust --config research/v3_heldout.yaml --mode c2rust_only

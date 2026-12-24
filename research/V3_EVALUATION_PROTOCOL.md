@@ -154,3 +154,28 @@ measures the drafting and repair, not the planning of interfaces.
   by hand as equivalent or an input gap. Mutants are made in the bodies of the
   units' public functions, not in private helpers they call. (Limited to run 1 on 2026-12-24,
   before any held-out run, because of the manual work.)
+
+## Amendments after the freeze
+
+The original record, `research/implementation_freeze_v3.json` (commit 4d54ee7,
+sealed and pushed 2026-12-25 01:33), is kept unchanged.
+
+**Amendment 1** (2026-12-25, during the generation of the LLM-written inputs,
+before any library was translated by any configuration and before any score
+existed). `research/implementation_freeze_v3_amendment1.json` seals the amended
+code, which every run uses.
+
+- Fault: the evaluation was killed twice for lack of memory at `serial`. Its
+  write loop retries for ever on an invalid descriptor and prints an error each
+  time; the harness kept all of a test program's output in memory until the
+  120 s timeout. Every configuration is scored by the same harness.
+- Fix (`safemap/process.py`): of each output stream the first 64 MB and the last
+  1 MB are kept. Timeouts and verdict rules are unchanged. 70 stored verdicts
+  (semver, tinyexpr, printf) came out identical.
+- `scripts/run_v3_heldout.sh`: the LLM-written inputs go to a partial file until
+  they are complete, since a restart would have taken a partial file for the
+  whole; the script checks the code against the amended record. The inputs
+  already generated for libraries before `serial` are kept.
+- To find the fault, the input-generation step alone, without a model, was run
+  on `serial`, `sgp4`, `threadpool` and `zabuffer`, and part of `serial`'s C
+  source was read. Nothing was changed for the sake of any score.
