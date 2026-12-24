@@ -713,6 +713,20 @@ and `semver.c/include`, and microtar), one run each, Sonnet 5.5: SafeMAP, the
 direct LLM and the agent baseline each accept 28 of 33 on semver and 2 of 25
 on microtar; C2Rust compiles both.
 
+**Baselines on parson and tinyexpr** (commit 66915bf, Sonnet 5.5, medium
+effort, one run each, same acceptance check):
+
+| Configuration | parson (138) | tinyexpr (37) | Model calls | Output tokens |
+|---|---|---|---|---|
+| SafeMAP, s55_types_run1 / run2 | 57 (corrected) / 47 | 23 / 23 (replayed) | 153 / 176 | 56,107 / 67,346 |
+| Direct LLM, s55_direct_dev | 67 | 24 | 2 | 61,353 |
+| Agent baseline, s55_agent_dev | 70 | 20 | 2 | 53,059 |
+
+**On parson both baselines accept more units than either SafeMAP run**; on
+tinyexpr the three are close. Both baselines receive SafeMAP's planned
+signatures and types in their prompt, so this compares ways of generating the
+bodies, not the use of SafeMAP's analysis against none. The freeze is on hold.
+
 ## Evaluating v3
 
 The ten v2 held-out libraries are development data. The v3 held-out corpus
