@@ -23,7 +23,7 @@ import random
 import re
 from pathlib import Path
 
-from ..process import run_command
+from ..process import run_command, run_parallel
 
 ROUNDS = 6
 CANDIDATES_PER_ROUND = 400
@@ -95,10 +95,9 @@ def guide(specs, c_source: Path, work: Path, include_dirs: list[str], seed: int)
         built, kept = _build_c(c_source, work, [t for _, t in pairs], {}, include_dirs, seed,
                                extra_flags=flags, extra_sources=[runtime])
         originals = {id(t): s for s, t in pairs}
-        for index, t in enumerate(kept):
+        for t, hits in _run_all(built, kept, work):
             spec = originals[id(t)]
             st = state[id(spec)]
-            hits = _run(built, index, len(t.values), work)
             if hits is None:
                 continue
             entries, total, per_case = hits
@@ -168,9 +167,8 @@ def measure(batches, c_source: Path, work: Path, include_dirs: list[str], seed: 
     built, kept = _build_c(c_source, work, [t for _, t in pairs], {}, include_dirs, seed,
                            extra_flags=flags, extra_sources=[runtime])
     originals = {id(t): s for s, t in pairs}
-    for index, t in enumerate(kept):
+    for t, hits in _run_all(built, kept, work):
         spec = originals[id(t)]
-        hits = _run(built, index, len(t.values), work)
         if hits is None:
             continue
         low, high = spec.coverage["range"]
@@ -197,9 +195,8 @@ def _add_boundary_cases(c_source, work, active, state, include_dirs, seed, flags
     built, kept = _build_c(c_source, work, [t for _, t in pairs], {}, include_dirs, seed,
                            extra_flags=flags, extra_sources=[runtime])
     originals = {id(t): s for s, t in pairs}
-    for index, t in enumerate(kept):
+    for t, hits in _run_all(built, kept, work):
         st = state[id(originals[id(t)])]
-        hits = _run(built, index, len(t.values), work)
         if hits is None:
             continue
         low, high = st["range"]
@@ -267,6 +264,12 @@ def _run(binary: Path, index: int, total: int, work: Path, pcs: dict | None = No
     if not entries:
         return None
     return entries, edges_total, per_case
+
+
+def _run_all(binary: Path, specs, work: Path) -> list:
+    """(spec, its `_run` result) for each unit of the build."""
+    return list(zip(specs, run_parallel(
+        lambda index, cwd: _run(binary, index, len(specs[index].values), cwd), len(specs), work)))
 
 
 def _function_range(per_case, entries, total):

@@ -19,7 +19,7 @@ from pathlib import Path
 
 from ..analysis.pointer_classifier import callback_signature, is_context_type, pointer_to_array_dims
 from ..models import FunctionInfo, JsonModel, MigrationPlan, StructInfo
-from ..process import run_command
+from ..process import run_command, run_parallel
 from .coverage_guided import guide, measure
 from .llm_inputs import inputs_for
 from ..translation.signature_generator import (
@@ -212,8 +212,10 @@ def _validate_specs(c_source, rust_root, work, specs, results, *, seed, include_
         if len(kept) == len(specs):
             break
         specs = kept
-    for index, spec in enumerate(specs):
-        results[spec.plan.unit_id] = _compare(index, spec, c_binary, rust_binary, work, seed)
+    for behavior in run_parallel(
+        lambda index, cwd: _compare(index, specs[index], c_binary, rust_binary, cwd, seed), len(specs), work,
+    ):
+        results[behavior.unit_id] = behavior
     return results
 
 

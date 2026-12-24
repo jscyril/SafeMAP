@@ -3,6 +3,7 @@ from __future__ import annotations
 import shutil
 import subprocess
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .models import CommandResult
@@ -55,6 +56,17 @@ def run_command(
             status="failed",
             reason=f"Timed out after {timeout} seconds",
         )
+
+
+def run_parallel(task, count: int, work: Path) -> list:
+    """[task(0, dir), task(1, dir), ...], four at a time, each in a directory of
+    its own so that programs writing files cannot meet."""
+    def one(index: int):
+        cwd = work / f"run_{index}"
+        cwd.mkdir(parents=True, exist_ok=True)
+        return task(index, cwd)
+    with ThreadPoolExecutor(4) as pool:
+        return list(pool.map(one, range(count)))
 
 
 def _text(value: str | bytes | None) -> str:

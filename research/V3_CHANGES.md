@@ -763,6 +763,11 @@ its 47 an unlucky one. Step 0 passes its rule (at least 10% for the direct LLM).
 **Draft, then repair** (modes `draft_repair` and the control `best_of_drafts`)
 is implemented as designed; the unit engine is unchanged.
 
+First real repair (semver, smoke2): 27, then 27, then 29 units after two repairs.
+The harness now runs the test programs of different functions four at a time,
+each in its own directory. All 60 stored verdicts of semver and tinyexpr came
+out identical.
+
 ## Evaluating v3
 
 The ten v2 held-out libraries are development data. The v3 held-out corpus
