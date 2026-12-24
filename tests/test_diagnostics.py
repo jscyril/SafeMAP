@@ -62,6 +62,21 @@ def test_c2rust_nightly_feature_failure_is_baseline_compile_issue() -> None:
     assert "baseline compile failure" in _diagnose_c2rust_compile_failure(result)
 
 
+def test_c2rust_crash_is_not_reported_as_missing_headers() -> None:
+    result = CommandResult(
+        command=["c2rust", "transpile"],
+        cwd=".",
+        exit_code=101,
+        stderr="In file included from /usr/include/stdio.h:444:\n"
+        "thread 'main' panicked at conversion.rs:950:22:\nType conversion not implemented\n",
+        status="failed",
+    )
+
+    assert _diagnose_c2rust_failure(result) == (
+        "C2Rust crashed: panicked at conversion.rs:950:22: Type conversion not implemented"
+    )
+
+
 def test_miri_missing_component_is_unsupported() -> None:
     reason = _miri_unsupported_reason("error: no such command: `miri`")
 

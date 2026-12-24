@@ -79,6 +79,14 @@ no function-level filtering.
   (best-of-3 samples) is asked again. The agent baseline is never cached.
   (Changed 2026-12-23, before the freeze; the 2026-12-20 rule was no cache,
   under which every stop restarts the current library from zero.)
+- C2Rust runs in the pinned image (`docker/c2rust`, image ID recorded per
+  run); its output is compiled with `nightly-2023-04-15`, the toolchain that
+  C2Rust 0.22.1 itself names for its output (v2 used `nightly-2026-03-01`).
+  A failure caused by our setup is fixed, rerun and disclosed. A library that
+  C2Rust cannot translate in that image counts as a failure with its reason
+  and is never left out: the numbers translated and compiled are reported out
+  of 20, and code measurements over the translated libraries, with their
+  number. (Decided 2026-12-24, before the freeze.)
 - The v2 held-out libraries are reported only as development data.
 
 Configurations (decided 2026-12-04, before any SafeMAP execution on the
@@ -111,5 +119,7 @@ acceptance check with the same frozen inputs. Raw outputs go to
   translation and kept only where they reach a new edge;
 - whether the unit is weakly validated (edge coverage below 80%); such units
   are counted as accepted and reported separately;
-- a mutation analysis of every accepted unit (`scripts/harness_mutation_check.py`),
-  with every surviving mutant classified by hand as equivalent or an input gap.
+- a mutation analysis of every unit accepted in the first SafeMAP run
+  (`scripts/harness_mutation_check.py`), with every surviving mutant classified
+  by hand as equivalent or an input gap. (Limited to run 1 on 2026-12-24,
+  before any held-out run, because of the manual work.)

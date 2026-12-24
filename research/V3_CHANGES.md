@@ -683,8 +683,13 @@ differs from the one in the v2 freeze. With it, all eight libraries of
 s55_dev_run2 transpile and six compile. printf and sds do not: C2Rust emits
 `core::ffi::VaListImpl`, which the image's nightly-2026-03-01 no longer has,
 and sds also takes references to packed fields. The recorded reason ("requires
-nightly feature gates") is wrong for both. Open before the freeze: the row
-status, and whether to pin an older nightly.
+nightly feature gates") is wrong for both.
+
+Fixed the same day: a `c2rust_only` row is `failed`, with the reason, when
+C2Rust does not finish, and the two wrong reasons are corrected. The image
+(`safemap-c2rust:0.22.1-llvm14-v3`) now has `nightly-2023-04-15`, the toolchain
+C2Rust 0.22.1 names for its own output. All ten development libraries
+transpile and nine compile; sds fails on references to packed fields (E0793).
 
 ## Evaluating v3
 

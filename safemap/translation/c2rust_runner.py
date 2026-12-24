@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 
@@ -75,7 +76,7 @@ def run_c2rust(project: ProjectInfo, store: ArtifactStore) -> CommandResult:
 
 # Raw C2Rust output needs nightly feature gates; the pinned image provides
 # this toolchain (see docker/c2rust/Dockerfile).
-C2RUST_NIGHTLY = "nightly-2026-03-01"
+C2RUST_NIGHTLY = "nightly-2023-04-15"
 
 
 def _docker_command(
@@ -194,7 +195,10 @@ def _diagnose_c2rust_failure(result: CommandResult) -> str | None:
             "compatible with the installed c2rust binary, or set "
             "SAFEMAP_C2RUST_RESOURCE_DIR and SAFEMAP_C2RUST_LIB_DIR explicitly."
         )
-    if "stddef.h" in output or "stdio.h" in output or "stdlib.h" in output:
+    panic = re.search(r"panicked at .*(?:\n.*)?", result.stderr)
+    if panic:
+        return "C2Rust crashed: " + " ".join(panic.group(0).split())
+    if re.search(r"std(?:def|io|lib)\.h' file not found", output):
         return (
             "C2Rust could not resolve standard C headers. Check the Clang resource "
             "directory and C_INCLUDE_PATH; SAFEMAP_C2RUST_RESOURCE_DIR can override "
@@ -212,7 +216,7 @@ def _diagnose_c2rust_compile_failure(result: CommandResult) -> str | None:
     if result.status == "passed":
         return None
     output = (result.stdout + "\n" + result.stderr).lower()
-    if "#![feature" in output or "may not be used on the stable release channel" in output:
+    if "may not be used on the stable release channel" in output:
         return (
             "Raw C2Rust output requires nightly Rust feature gates. This is counted "
             "as a baseline compile failure, not a SafeMAP failure."

@@ -15,12 +15,13 @@ ENV RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo PATH=/opt/cargo/bin:$PATH
 RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --component rustfmt --default-toolchain 1.94.0
 ENV LLVM_CONFIG_PATH=/usr/bin/llvm-config-14 LIBCLANG_PATH=/usr/lib/llvm-14/lib
 RUN cargo install --locked c2rust --version 0.22.1 && c2rust --version
-# Raw C2Rust output uses nightly-only feature gates (e.g. extern_types), so the
-# baseline crate is built with this pinned nightly. The libc crate is fetched
+# Raw C2Rust output uses nightly-only features (e.g. extern_types, VaListImpl),
+# so the baseline crate is built with the nightly that C2Rust 0.22.1 itself
+# names for its output (generated-rust-toolchain.toml). The libc crate is fetched
 # at image build time so baseline builds run offline.
-RUN rustup toolchain install nightly-2026-03-01 --profile minimal \
-    && cargo new --lib /opt/warm && cd /opt/warm \
-    && cargo add libc@0.2 && cargo +nightly-2026-03-01 build \
+RUN rustup toolchain install nightly-2023-04-15 --profile minimal \
+    && cargo new --lib --edition 2021 /opt/warm && cd /opt/warm \
+    && cargo +nightly-2023-04-15 add libc@0.2 && cargo +nightly-2023-04-15 build \
     && rm -rf /opt/warm
 
 WORKDIR /work

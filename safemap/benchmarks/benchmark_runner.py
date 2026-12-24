@@ -1239,7 +1239,10 @@ def _selected_modes(names: list[str] | None):
 
 def _row_status(mode: str, metrics: dict, store) -> tuple[str, str]:
     if mode == "c2rust_only":
-        return "completed", ""
+        log = _read_json_if_exists(store.path("logs/c2rust.json"))
+        if log.get("status") == "passed":
+            return "completed", ""
+        return "failed", log.get("reason") or f"C2Rust exit code {log.get('exit_code')}"
     if metrics.get("safemap") is None and metrics.get("safemap_compile") is None:
         deterministic_modes = {
             "safemap_deterministic",

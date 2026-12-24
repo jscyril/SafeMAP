@@ -51,6 +51,16 @@ def test_row_status_reports_missing_llm_final_output(tmp_path: Path) -> None:
     assert reason == "Missing API key"
 
 
+def test_row_status_reports_c2rust_failure(tmp_path: Path) -> None:
+    log = tmp_path / "logs" / "c2rust.json"
+    log.parent.mkdir()
+    log.write_text('{"status": "failed", "reason": "C2Rust crashed"}\n', encoding="utf-8")
+    assert _row_status("c2rust_only", {}, DummyStore(tmp_path)) == ("failed", "C2Rust crashed")
+
+    log.write_text('{"status": "passed"}\n', encoding="utf-8")
+    assert _row_status("c2rust_only", {}, DummyStore(tmp_path)) == ("completed", "")
+
+
 def test_deterministic_mode_has_no_external_generation_dependencies() -> None:
     mode = _selected_modes(["safemap_deterministic"])[0]
 
