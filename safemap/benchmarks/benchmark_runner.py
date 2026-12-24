@@ -16,6 +16,7 @@ from ..analysis.c_analyzer import analyze_c_project
 from ..config import SafeMapConfig
 from ..analysis.complexity_metrics import cyclomatic_complexity
 from ..analysis.eligibility import classify_analysis
+from ..ingestion.file_discovery import corpus_projects
 from ..llm.client import LLMClient, ProviderUnavailable
 from ..models import ProjectInfo
 from ..pipeline import run_pipeline
@@ -52,10 +53,7 @@ def run_benchmarks(
 ) -> list[dict]:
     selected = _selected_modes(modes)
     metadata = _artifact_metadata()
-    projects = sorted({
-        file.parent for file in benchmarks.rglob("*.c")
-        if ".safemap" not in file.parts
-    })
+    projects = corpus_projects(benchmarks)
     rows = []
     output_csv.parent.mkdir(parents=True, exist_ok=True)
     # Finished (project, mode) rows survive an outage abort, so a rerun after
@@ -320,10 +318,7 @@ def dry_run_benchmarks(
     modes: list[str] | None = None,
 ) -> dict[str, object]:
     selected = _selected_modes(modes)
-    projects = sorted({
-        file.parent for file in benchmarks.rglob("*.c")
-        if ".safemap" not in file.parts
-    })
+    projects = corpus_projects(benchmarks)
     checks = _preflight_checks(config, selected)
     return {
         **_artifact_metadata(),

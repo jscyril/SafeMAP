@@ -12,6 +12,17 @@ BUILD_NAMES = {
 }
 
 
+def corpus_projects(corpus: Path) -> list[Path]:
+    """The libraries of a corpus: its direct subdirectories with C files at any
+    depth, or the corpus directory itself if C files are directly in it."""
+    found = set()
+    for item in corpus.rglob("*.c"):
+        if item.is_file() and ".safemap" not in item.parts:  # a library may be named `list.c`
+            parts = item.relative_to(corpus).parts
+            found.add(corpus / parts[0] if len(parts) > 1 else corpus)
+    return sorted(found)
+
+
 def discover_files(root: Path) -> dict[str, list[Path]]:
     if root.is_file():
         files = [root.resolve()]

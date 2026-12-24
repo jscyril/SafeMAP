@@ -23,7 +23,8 @@ def ingest_project(input_path: str | Path, store: ArtifactStore) -> ProjectInfo:
         source, discovered["build_files"], discovered["c_files"]
     )
     database, generation = prepare_compile_database(
-        root, build_system, discovered["c_files"], store.path("compile_db")
+        root, build_system, discovered["c_files"], store.path("compile_db"),
+        sorted({str(item.parent) for item in discovered["header_files"]}),
     )
     if generation:
         store.write_json("logs/compile_db.json", generation)

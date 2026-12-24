@@ -19,6 +19,7 @@ def prepare_compile_database(
     build_system: str,
     c_files: list[Path],
     output_dir: Path,
+    include_dirs: list[str] = (),
 ) -> tuple[Path | None, CommandResult | None]:
     existing = find_compile_database(root)
     if existing:
@@ -29,7 +30,7 @@ def prepare_compile_database(
         clang, extra_args = _single_file_clang_arguments()
         database.write_text(json.dumps([{
             "directory": str(root),
-            "arguments": [clang, *extra_args, "-c", str(c_files[0])],
+            "arguments": [clang, *extra_args, *(f"-I{item}" for item in include_dirs), "-c", str(c_files[0])],
             "file": str(c_files[0]),
         }], indent=2) + "\n", encoding="utf-8")
         return database, None

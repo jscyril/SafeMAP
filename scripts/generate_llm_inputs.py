@@ -24,6 +24,7 @@ from safemap.analysis.dependency_graph import create_translation_units  # noqa: 
 from safemap.artifacts import ArtifactStore  # noqa: E402
 from safemap.config import load_config  # noqa: E402
 from safemap.cli import load_dotenv  # noqa: E402
+from safemap.ingestion.file_discovery import corpus_projects  # noqa: E402
 from safemap.ingestion.project_loader import ingest_project  # noqa: E402
 from safemap.llm.client import build_client  # noqa: E402
 from safemap.pipeline import _effective_analysis  # noqa: E402
@@ -43,7 +44,7 @@ def main() -> None:
     client = build_client(config.llm)
     seed, cases = config.validation.seed, config.validation.differential_test_inputs
     frozen = llm_inputs.load(output) if output.exists() else {}  # resume
-    projects = sorted({f.parent for f in corpus.rglob("*.c") if ".safemap" not in f.parts})
+    projects = corpus_projects(corpus)
     for source in projects:
         entries = {}
         with tempfile.TemporaryDirectory(prefix="safemap-llm-inputs-") as temp:
@@ -66,8 +67,8 @@ def main() -> None:
             specs = [s for s in specs if llm_inputs.input_key(c_file, s.function.name) not in frozen]
             if not specs:
                 continue
-            guide(specs, c_file, Path(temp) / "coverage", [], seed)
-            entries = llm_inputs.generate(specs, client, c_file, Path(temp) / "llm", [], seed,
+            guide(specs, c_file, Path(temp) / "coverage", project.include_dirs, seed)
+            entries = llm_inputs.generate(specs, client, c_file, Path(temp) / "llm", project.include_dirs, seed,
                                           threshold=WEAK_COVERAGE)
         for entry in entries.values():
             print(f"{source.name:16} {entry['function']:28} edges "

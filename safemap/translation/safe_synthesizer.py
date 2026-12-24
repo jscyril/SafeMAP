@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 from ..models import FunctionInfo, MigrationPlan, ProjectInfo, StructInfo
-from .signature_generator import rust_identifier, rust_type
+from .signature_generator import crate_name, rust_identifier, rust_type
 
 
 def synthesize_safe_crate(
@@ -55,7 +55,7 @@ def synthesize_safe_crate(
     )
     (output / "Cargo.toml").write_text(
         "[package]\n"
-        f'name = "{project.project_name.replace("-", "_")}"\n'
+        f'name = "{crate_name(project.project_name)}"\n'
         'version = "0.1.0"\n'
         'edition = "2021"\n\n'
         "[dependencies]\n",

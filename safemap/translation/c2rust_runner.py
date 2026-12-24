@@ -9,6 +9,7 @@ from pathlib import Path
 from ..artifacts import ArtifactStore
 from ..models import CommandResult, ProjectInfo
 from ..process import run_command
+from .signature_generator import crate_name
 
 
 def run_c2rust(project: ProjectInfo, store: ArtifactStore) -> CommandResult:
@@ -164,10 +165,9 @@ def ensure_cargo_project(output: Path, project_name: str) -> None:
         for file in output.rglob("*.rs")
     )
     dependencies = "libc = \"0.2\"\n" if "libc::" in rust_text else ""
-    normalized = project_name.replace("-", "_")
     (output / "Cargo.toml").write_text(
         "[package]\n"
-        f'name = "{normalized}"\n'
+        f'name = "{crate_name(project_name)}"\n'
         'version = "0.1.0"\n'
         'edition = "2021"\n\n'
         f"[dependencies]\n{dependencies}",

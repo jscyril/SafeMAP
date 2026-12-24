@@ -28,6 +28,7 @@ from ..process import run_command
 from ..repair.error_parser import parse_cargo_diagnostics
 from .safe_synthesizer import detect_synthesis_rule, _synthesize_function
 from .signature_generator import (
+    crate_name,
     projectable_struct_names,
     rust_identifier,
     struct_field_rust_type,
@@ -649,17 +650,12 @@ def _write_crate(output: Path, project_name: str, prelude: str, items: list[str]
     if not cargo.exists():
         cargo.write_text(
             "[package]\n"
-            f'name = "{_crate_name(project_name)}"\n'
+            f'name = "{crate_name(project_name)}"\n'
             'version = "0.1.0"\n'
             'edition = "2021"\n\n'
             "[dependencies]\n",
             encoding="utf-8",
         )
-
-
-def _crate_name(project_name: str) -> str:
-    name = re.sub(r"\W", "_", project_name).lower()
-    return name if name and not name[0].isdigit() else f"c_{name}"
 
 
 def render_struct_prelude(

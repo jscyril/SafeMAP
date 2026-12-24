@@ -89,6 +89,11 @@ class ProjectInfo(JsonModel):
     detected_entrypoints: list[str] = field(default_factory=list)
     created_at: str = ""
 
+    @property
+    def include_dirs(self) -> list[str]:
+        """Every directory with a header, for -I (`cargs/include/cargs.h`)."""
+        return sorted({str(Path(item).parent) for item in self.header_files})
+
 
 @dataclass
 class ParameterInfo(JsonModel):

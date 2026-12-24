@@ -233,6 +233,12 @@ def _scalar(c_type: str) -> str | None:
     return mapped if mapped in SCALAR_RUST_TYPES else None
 
 
+def crate_name(project_name: str) -> str:
+    """A valid Cargo package name (`list.c` -> `list_c`), the same for every configuration."""
+    name = re.sub(r"\W", "_", project_name).lower()
+    return name if name and not name[0].isdigit() else f"c_{name}"
+
+
 def rust_identifier(name: str) -> str:
     return f"r#{name}" if name in RUST_KEYWORDS else name
 

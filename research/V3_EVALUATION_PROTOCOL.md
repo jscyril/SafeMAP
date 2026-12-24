@@ -1,8 +1,9 @@
 # SafeMAP v3 Evaluation Protocol
 
-Status: **corpus selected 2026-12-01, not yet sealed.** The protocol is sealed
-together with the v3 implementation freeze (`research/implementation_freeze_v3.json`),
-before any SafeMAP execution on the v3 held-out corpus.
+Status: corpus selected 2026-12-01. The protocol is sealed by the v3
+implementation freeze, `research/implementation_freeze_v3.json`, which records
+the hash of this file; until that record exists nothing is sealed. SafeMAP is
+not executed on the v3 held-out corpus before then.
 
 ## Why a new experiment
 
@@ -58,7 +59,7 @@ and copied to `external_corpus/v3_heldout/projects/`.
 All function definitions in each production `.c` file are retained; there is
 no function-level filtering.
 
-## Runs (to be completed at the freeze)
+## Runs
 
 - Implementation, configuration and model are frozen before the first run;
   any later change is an amendment, disclosed and reported beside the sealed
@@ -107,7 +108,9 @@ Order: freeze; generate the LLM-written inputs once
 research/v3_heldout_llm_inputs.json`) and record their hash; C2Rust; then
 three rounds, each one run of SafeMAP followed by one of the agent baseline;
 then three runs of the direct LLM baseline. Every configuration is scored by the same per-unit
-acceptance check with the same frozen inputs. Raw outputs go to
+acceptance check with the same frozen inputs. The runs are started with
+`scripts/run_v3_heldout.sh`, which refuses to start if the code, configurations
+or corpus differ from the frozen commit. Raw outputs go to
 `SafeMAP_versions/v3/raw_runs/heldout_*`.
 
 ## Behavioral validation reported per accepted unit

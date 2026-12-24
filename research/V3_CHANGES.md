@@ -691,6 +691,28 @@ C2Rust does not finish, and the two wrong reasons are corrected. The image
 C2Rust 0.22.1 names for its own output. All ten development libraries
 transpile and nine compile; sds fails on references to packed fields (E0793).
 
+**v2 is not affected by the bool fault.** Of the 504 units accepted in the
+saved v2 runs (C2Rust excluded), 93 return `bool` and all satisfy the
+corrected rule; the eight functions planned wrongly were never accepted.
+
+**Corpus layout** (found by listing the held-out files; SafeMAP was not run on
+them). Three faults, all fixed before the freeze:
+
+- A directory named `list.c` was taken for a C file, which added the whole
+  corpus as a 21st library. A library is now a direct subdirectory of the
+  corpus; before, the folder holding the `.c` file gave the name (`src`).
+- Headers outside the `.c` file's directory were not found (cargs, hashmap,
+  libdefer) or shown to the model. Header directories are now passed to
+  analysis, C2Rust and the harness, as in the corpus screen.
+- `list.c` and `progress.h` are not valid Cargo package names. Only SafeMAP's
+  unit engine cleaned the name, so the direct LLM, the agent and C2Rust would
+  have scored 0 there. All configurations now share `crate_name`.
+
+Trial on two development libraries with that layout (semver as `semver.c/src`
+and `semver.c/include`, and microtar), one run each, Sonnet 5.5: SafeMAP, the
+direct LLM and the agent baseline each accept 28 of 33 on semver and 2 of 25
+on microtar; C2Rust compiles both.
+
 ## Evaluating v3
 
 The ten v2 held-out libraries are development data. The v3 held-out corpus

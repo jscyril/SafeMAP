@@ -1,6 +1,6 @@
 {
  "corpus_schema_version": "safemap.heldout_corpus.v3",
- "execution_status": "selected, not sealed",
+ "execution_status": "sealed by research/implementation_freeze_v3.json",
  "protocol": "research/V3_EVALUATION_PROTOCOL.md",
  "function_selection": "Retain every function definition in each listed production C source file; do not filter by SafeMAP outcome.",
  "selection": "clib package registry (https://github.com/clibs/clib/wiki/Packages, wiki revision 7e34fda1ead4d270e237699f97c829ac65a9e243), screened by scripts/screen_v3_corpus.py with the v2 rule; at most one library per owner; 20 owners drawn with random.Random(20261201).",

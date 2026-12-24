@@ -27,6 +27,7 @@ if str(REPO_ROOT) not in sys.path:
 from safemap.models import CAnalysis, MigrationPlan, ProjectInfo, from_dict  # noqa: E402
 from safemap.process import run_command  # noqa: E402
 from safemap.validation.llm_inputs import load as load_extra_inputs  # noqa: E402
+from safemap.validation.members import expand_members, member_ids, merge_all  # noqa: E402
 from safemap.validation.unit_harness import validate_units  # noqa: E402
 
 OPERATORS = (
@@ -96,11 +97,12 @@ def main() -> None:
                 if check.status != "passed":
                     entry["mutants"].append({"mutant": label, "result": "stillborn"})
                     continue
-                result = validate_units(
+                result = merge_all(plans, validate_units(
                     c_file, copy, Path(temp) / "work",
-                    analysis.functions, plans, analysis.structs, [unit_id],
+                    analysis.functions, expand_members(plans), analysis.structs, member_ids(plans, [unit_id]),
                     cases=args.cases, seed=1, guided=not args.random_only, extra_inputs=extra,
-                )[unit_id]
+                    include_dirs=project.include_dirs,
+                ))[unit_id]
                 # Only an observed output mismatch is a kill; a harness or
                 # oracle problem says nothing about the harness's strength.
                 verdict = {"passed": "survived", "failed": "killed"}.get(result.status, "invalid")

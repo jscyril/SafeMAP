@@ -28,6 +28,7 @@ from .models import (
 )
 from .process import run_command
 from .translation.c2rust_runner import run_c2rust
+from .translation.signature_generator import crate_name
 from .translation.migration_planner import create_migration_plans
 from .translation.rewriter import rewrite_function
 from .translation.safe_synthesizer import synthesize_safe_crate
@@ -561,6 +562,7 @@ def _feedback_check(project, analysis, store, config, final_root, plans):
             analysis.functions, expand_members(scope), analysis.structs, member_ids([plan], [plan.unit_id]),
             cases=config.validation.differential_test_inputs,
             seed=config.validation.seed + 7919,
+            include_dirs=project.include_dirs,
         )
         return merge_all([plan], results).get(plan.unit_id)
     return check
@@ -639,6 +641,7 @@ def _score_unit_crate(
             cases=config.validation.differential_test_inputs,
             seed=config.validation.seed,
             extra_inputs=load_extra_inputs(config.validation.extra_inputs),
+            include_dirs=project.include_dirs,
         ))
     store.write_json("validation/results.json", validation)
     store.write_json("validation/unit_behavior.json", {key: item.to_dict() for key, item in behaviors.items()})
@@ -773,6 +776,7 @@ def _direct_unit_acceptance(
             cases=config.validation.differential_test_inputs,
             seed=config.validation.seed,
             extra_inputs=load_extra_inputs(config.validation.extra_inputs),
+            include_dirs=project.include_dirs,
         ))
     store.write_json("validation/unit_behavior.json", {key: item.to_dict() for key, item in behaviors.items()})
     accepted = []
@@ -1286,7 +1290,7 @@ def _direct_llm_translation(
     (source_dir / ("main.rs" if has_main else "lib.rs")).write_text(rust + "\n", encoding="utf-8")
     (final_root / "Cargo.toml").write_text(
         "[package]\n"
-        f'name = "{project.project_name.replace("-", "_")}"\n'
+        f'name = "{crate_name(project.project_name)}"\n'
         'version = "0.1.0"\n'
         'edition = "2021"\n\n'
         "[dependencies]\n",
