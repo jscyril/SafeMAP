@@ -63,12 +63,16 @@ no function-level filtering.
 - Implementation, configuration and model are frozen before the first run;
   any later change is an amendment, disclosed and reported beside the sealed
   numbers.
-- SafeMAP (`safemap_guided`) and the agent baseline are run once each
-  (decided 2026-12-20, before the freeze: each run takes days under the
-  Claude Code usage limit, and the two compared methods get the same
-  number of runs). The direct LLM baseline is run three times and reported
-  as the range and the mean, not the best run; its spread is the only
-  run-to-run variation measured, and is reported as such.
+- SafeMAP (`safemap_guided`), the agent baseline and the direct LLM baseline
+  are run three times each. Each is reported as the mean and the range, with
+  every run's score, never as the best run. The number of runs is fixed here:
+  no run is added, dropped or repeated because of its score, and a run that
+  cannot be completed is disclosed.
+  (Changed 2026-12-24, before the freeze and before any held-out run; the
+  2026-12-20 rule was one run each of SafeMAP and the agent, because a run was
+  expected to take days. Sonnet 5.5 runs are much shorter, and on development
+  data the same prompt wording gave parson 57 and 47 accepted units, see
+  `research/V3_CHANGES.md`.)
 - Every run starts with its own empty response cache (`SAFEMAP_LLM_CACHE`),
   used only to resume that same run after a usage-limit stop; no answer is
   shared between runs or configurations, and a request repeated within a run
@@ -92,8 +96,9 @@ the Claude Code CLI, the version recorded per run:
 
 Order: freeze; generate the LLM-written inputs once
 (`scripts/generate_llm_inputs.py research/v3_heldout.yaml
-research/v3_heldout_llm_inputs.json`) and record their hash; then one run
-of SafeMAP, one of the agent baseline and three of the direct LLM baseline. Every configuration is scored by the same per-unit
+research/v3_heldout_llm_inputs.json`) and record their hash; C2Rust; then
+three rounds, each one run of SafeMAP followed by one of the agent baseline;
+then three runs of the direct LLM baseline. Every configuration is scored by the same per-unit
 acceptance check with the same frozen inputs. Raw outputs go to
 `SafeMAP_versions/v3/raw_runs/heldout_*`.
 

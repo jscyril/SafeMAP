@@ -544,7 +544,8 @@ Held-out protocol decisions (2026-12-20, before the freeze; see
 `research/V3_EVALUATION_PROTOCOL.md`): SafeMAP and the agent baseline run
 once each, the direct LLM baseline three times, and no response cache is
 used. (The cache rule changed on 2026-12-23: each run has its own empty cache,
-only to resume itself.)
+only to resume itself. On 2026-12-24 SafeMAP and the agent baseline were
+raised to three runs each.)
 
 **Best-of-3 was best-of-2 under the response cache** (found 2026-12-23). The
 second and third samples send the same request, so the cache answered the third
