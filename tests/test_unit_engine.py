@@ -274,6 +274,31 @@ def test_string_field_struct_is_planned_and_validated(tmp_path: Path) -> None:
     assert bad["name_score"].status == "failed"
 
 
+ARRAY_FIELD_SOURCE = """
+struct key { unsigned char bytes[24]; int offsets[3]; };
+
+int mix(struct key *k, int n) {
+    k->bytes[n & 7] ^= 1;
+    return k->bytes[23] - k->bytes[0] + (k->offsets[2] & 255);
+}
+"""
+
+MIX = """pub fn mix(k: &mut key, n: i32) -> i32 {
+    k.bytes[(n & 7) as usize] ^= 1;
+    k.bytes[23] as i32 - k.bytes[0] as i32 + (k.offsets[2] & 255)
+}"""
+
+
+def test_array_fields_are_one_table_per_case_and_validated(tmp_path: Path) -> None:
+    """One statement per element made tiny-AES-c's harness need over 8 GB to compile."""
+    _, good, _ = _run(tmp_path / "good", {"int mix": MIX}, ARRAY_FIELD_SOURCE)
+    assert good["mix"].status == "passed", good["mix"].reason
+    _, bad, _ = _run(tmp_path / "bad", {"int mix": MIX.replace("bytes[23]", "bytes[22]")}, ARRAY_FIELD_SOURCE)
+    assert bad["mix"].status == "failed"
+    harnesses = list((tmp_path / "good").rglob("c_harness.c"))
+    assert harnesses and all(".bytes[1] =" not in path.read_text() for path in harnesses)
+
+
 CURSOR_SOURCE = """
 int count_digits(const char *s) {
     int n = 0;

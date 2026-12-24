@@ -36,6 +36,40 @@ PATTERN_RUST = {
 }
 
 
+TRUTH_CONSTANTS = {"0", "1", "true", "false"}
+
+
+def _is_truth_value(expression: str) -> bool:
+    """Whether a C expression can only be zero or "true": a comparison, a
+    logical operator, a ctype predicate, 0 or 1, or a choice between those."""
+    text = re.sub(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"", "0", expression).strip()
+    # Only operators outside brackets decide the type of the whole expression.
+    depth, top = 0, ""
+    for char in text:
+        depth -= char in ")]"
+        top += char if depth == 0 else " "
+        depth += char in "(["
+    if text.startswith("(") and top.strip("() ") == "" and top.count("(") == 1:
+        return _is_truth_value(text[1:-1])
+    # ctype predicates return an unspecified nonzero value for true
+    # (glibc's isalpha gives 1024), so only zero/nonzero is defined.
+    if text in TRUTH_CONSTANTS or CTYPE_PREDICATE.fullmatch(text):
+        return True
+    if "?" in top:
+        start, nested = top.index("?"), 0
+        for index in range(start + 1, len(top)):
+            nested += {"?": 1, ":": -1}.get(top[index], 0)
+            if nested < 0:
+                return _is_truth_value(text[start + 1:index]) and _is_truth_value(text[index + 1:])
+        return False
+    if "&&" in top or "||" in top:
+        return True
+    operators = top.replace("->", " ")
+    if re.search(r"==|!=|<=|>=|(?<!<)<(?!<)|(?<!>)>(?!>)", operators):
+        return not re.search(r"[&|^]", operators)  # these bind looser than a comparison
+    return operators.startswith("!") and not re.search(r"[-+*/%&|^<>]", operators)
+
+
 def detect_idioms(function: FunctionInfo) -> list[DetectedIdiom]:
     idioms: list[DetectedIdiom] = []
     for fact in function.pointer_facts:
@@ -118,15 +152,10 @@ def detect_idioms(function: FunctionInfo) -> list[DetectedIdiom]:
             "C string API is called",
         ))
     returned_expressions = re.findall(r"\breturn\s+([^;]+);", body)
-    has_boolean_return = any(
-        re.search(
-            r"(?:==|!=|<=|>=|(?<!<)<(?!<)|(?<!-)(?<!>)>(?!>))",
-            expression,
-        )
-        # ctype predicates return an unspecified nonzero value for true
-        # (glibc's isalpha gives 1024), so only zero/nonzero is defined.
-        or CTYPE_PREDICATE.fullmatch(expression.strip())
-        for expression in returned_expressions
+    # Every return must be a truth value: a function that also returns -1 (or a
+    # three-way order) would lose that value as a bool, and the tests with it.
+    has_boolean_return = all(map(_is_truth_value, returned_expressions)) and any(
+        expression.strip() not in TRUTH_CONSTANTS for expression in returned_expressions
     )
     if (
         function.return_type.strip() in {"int", "unsigned int", "long", "short"}

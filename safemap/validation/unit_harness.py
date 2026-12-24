@@ -813,8 +813,13 @@ def _c_unit(index: int, spec: _UnitSpec) -> str:
                             body.append(f"{var}.{item['name']} = {var}_{item['name']};")
                     elif isinstance(field_value, list):
                         element = rust.split(";")[0].strip("[ ")
-                        for j, entry in enumerate(field_value):
-                            body.append(f"{var}.{item['name']}[{j}] = {_c_literal(entry, element)};")
+                        # One constant table, not a statement per element: with a thousand
+                        # cases, tiny-AES-c's 192-byte key took clang more than 8 GB.
+                        if field_value:
+                            field, table = f"{var}.{item['name']}", f"{var}_{item['name']}"
+                            entries = ", ".join(_c_literal(entry, element) for entry in field_value)
+                            body.append(f"static const __typeof__({field}[0]) {table}[] = {{{entries}}};")
+                            body.append(f"memcpy({field}, {table}, sizeof {table});")
                     else:
                         body.append(f"{var}.{item['name']} = {_c_literal(field_value, rust)};")
                 args.append(f"&{var}" if slot.by_ref else var)

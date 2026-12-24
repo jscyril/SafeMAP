@@ -620,6 +620,30 @@ string type stores the length again. The run accepts every unit bundle_run5
 prompted the change; Sonnet 4.6 was not rerun with the new prompt, so 58 against
 56 does not rank the models.
 
+## Checks before the freeze (development data, 2026-12-24)
+
+The other eight development libraries on the current code (s55_rest_run1,
+commit 804d5aa) stopped at tiny-AES-c, the seventh, and showed two faults:
+
+- **A wrong acceptance.** A function whose `return` contained any comparison
+  was planned as `bool`. parson's `json_value_get_boolean` returns -1, 0 or 1;
+  as a `bool`, -1 and 1 both compare as true, so a translation that loses the
+  -1 was accepted. **One accepted unit in each of bundle_run5 and
+  s55_types_run1 is wrong: their parson counts should read 55 and 57**; the
+  earlier runs that accepted this unit are one too high as well. A function is
+  now `bool` only if every returned value is a comparison, a logical operator,
+  a ctype predicate, 0 or 1. This changes eight functions in the ten libraries
+  (`sdscmp`, microtar's `file_*`, `compare_prerelease`, `json_value_equals`
+  become integers, `semver_is_valid` becomes `bool`). It is not behind a flag,
+  so v2 is reproduced from its own frozen commit.
+- **Harness memory.** Array fields of struct inputs were written as one C
+  statement per element; with 1,000 cases, tiny-AES-c's harness was 27.6 MB
+  and clang needed more than 8 GB. They are now one constant table per case
+  (1.8 GB). Re-scoring cc_run2's tiny-AES-c crate gives identical results.
+
+s55_dev_run2 (eight libraries) and s55_types_run2 (parson, tinyexpr) repeat the
+runs with both fixes, replaying saved answers where the prompt is unchanged.
+
 ## Evaluating v3
 
 The ten v2 held-out libraries are development data. The v3 held-out corpus
