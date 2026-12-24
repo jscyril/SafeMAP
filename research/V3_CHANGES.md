@@ -644,6 +644,37 @@ commit 804d5aa) stopped at tiny-AES-c, the seventh, and showed two faults:
 s55_dev_run2 (eight libraries) and s55_types_run2 (parson, tinyexpr) repeat the
 runs with both fixes, replaying saved answers where the prompt is unchanged.
 
+Results (commit b98461b, Sonnet 5.5; one run each; December is cc_run2, Sonnet
+4.6 on older code, so the columns do not isolate the model):
+
+| Library | cc_run2 | s55_dev_run2 |
+|---|---|---|
+| argparse | 2 | 2 |
+| json-parser | 1 | 1 |
+| microtar | 2 | 2 |
+| printf | 3 | 3 |
+| sds | 4 | 4 |
+| semver | 24 | 27 |
+| tiny-AES-c | 9 | 10 |
+| tiny-regex-c | 9 | 8 |
+| Total | 54 | 57 |
+
+**s55_types_run2 scored 47 on parson** (57 corrected in s55_types_run1) and 23
+on tinyexpr (replayed). The bool fix changed two signatures in the type prompt, so
+parson's types were designed afresh, and the new design again keeps strings
+without the C length although the prompt asks for it. Against s55_types_run1's
+58, 11 units are lost to the length error (one of them is the wrongly accepted
+`json_value_get_boolean`, now `i32` and correct in itself), 2 to
+`json_object_get_boolean` returning 0 instead of -1 for a missing name (a real
+translation error), and 2 are gained (`json_value_get_array`,
+`json_array_get_wrapping_value`).
+
+So the prompt change is not a reliable fix: the old prompt gave 47, 48 and 48,
+the new one 57 and 47. The type design is a single model answer, checked only
+by compiling, and every handle unit depends on it; parson's score therefore
+moves by about 10 units with that one answer. The score to report for the
+current code is the pair, not 57.
+
 ## Evaluating v3
 
 The ten v2 held-out libraries are development data. The v3 held-out corpus
