@@ -40,6 +40,11 @@ class TranslationConfig:
     # Temperature for samples after the first (the first uses llm.temperature).
     sample_temperature: float = 0.7
     direct_llm_max_c_loc: int = 500
+    # Whole-library translation: how many answers may be asked for, and whether
+    # those after the first repair it with test feedback (else independent
+    # drafts, the best one kept). 1 is the one-shot direct LLM baseline.
+    direct_calls: int = 1
+    direct_repair: bool = False
     automatic_confidence_threshold: float = 0.75
     # "unit": per-unit synthesis, compile gating, and per-unit acceptance.
     # "legacy": project-level paths kept for the C2Rust+LLM and direct-LLM

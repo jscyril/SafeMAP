@@ -12,6 +12,8 @@ class BaselineMode:
     disabled_components: tuple[str, ...] = ()
     engine: str = "legacy"
     prompt_guidance: bool = True
+    direct_calls: int = 1
+    direct_repair: bool = False
 
 
 COMPONENTS = (
@@ -25,6 +27,10 @@ COMPONENTS = (
 BASELINES = (
     BaselineMode("c2rust_only", True, False, False),
     BaselineMode("llm_only", False, True, False),
+    # The llm_only draft, then up to three repairs with SafeMAP's test feedback.
+    BaselineMode("draft_repair", False, True, False, direct_calls=4, direct_repair=True),
+    # Control: as many calls, no repair; the feedback tests only pick the best.
+    BaselineMode("best_of_drafts", False, True, False, direct_calls=4),
     BaselineMode("c2rust_llm_unguided", True, True, False),
     BaselineMode("safemap_no_static_guidance", False, False, False),
     # Deterministic rules only, with per-unit acceptance.

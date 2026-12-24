@@ -747,6 +747,22 @@ against the baselines:
 
 These counts are therefore void and step 0 is repeated from empty caches.
 
+Repeated with the faults fixed (commit 93072f3, base2_*, one run each, empty
+caches), ten development libraries, accepted / repairable units:
+
+| | parson | tinyexpr | semver | other seven | Total |
+|---|---|---|---|---|---|
+| Direct LLM | 47 / 28 | 24 / 2 | 27 / 2 | 34 / 2 | 132 / 34 (26%) |
+| Agent | 66 / 8 | 22 / 4 | 28 / 1 | 34 / 2 | 150 / 15 (10%) |
+
+The unit engine's two totals are 137 and 127 (one run of eight libraries plus
+57 or 47 on parson and 23 on tinyexpr). The direct LLM's 47 on parson loses the
+C string length, as the unit engine did, so its 67 was a lucky draw as much as
+its 47 an unlucky one. Step 0 passes its rule (at least 10% for the direct LLM).
+
+**Draft, then repair** (modes `draft_repair` and the control `best_of_drafts`)
+is implemented as designed; the unit engine is unchanged.
+
 ## Evaluating v3
 
 The ten v2 held-out libraries are development data. The v3 held-out corpus

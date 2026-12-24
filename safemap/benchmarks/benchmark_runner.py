@@ -76,6 +76,8 @@ def run_benchmarks(
             mode_config.translation.use_llm = mode.use_llm
             mode_config.translation.use_static_guidance = mode.guided
             mode_config.translation.engine = mode.engine
+            mode_config.translation.direct_calls = mode.direct_calls
+            mode_config.translation.direct_repair = mode.direct_repair
             mode_config.translation.prompt_guidance = mode.prompt_guidance
             for component in mode.disabled_components:
                 setattr(mode_config.translation, f"use_{component}", False)

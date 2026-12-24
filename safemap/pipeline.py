@@ -28,15 +28,17 @@ from .models import (
 )
 from .process import run_command
 from .translation.c2rust_runner import run_c2rust
+from .translation.draft_repair import DraftScore, draft_and_repair
 from .translation.signature_generator import call_interface, crate_name, rust_identifier
 from .translation.migration_planner import create_migration_plans
 from .translation.rewriter import rewrite_function
 from .translation.safe_synthesizer import synthesize_safe_crate
-from .translation.unit_synthesis import render_struct_prelude, synthesize_units
+from .translation.unit_synthesis import feedback_for, render_struct_prelude, synthesize_units
 from .validation.llm_inputs import load as load_extra_inputs
 from .validation.members import expand_members, member_ids, merge_all
 from .validation.unit_harness import validate_units
 from .repair.compiler_repair import repair_function
+from .repair.error_parser import parse_cargo_diagnostics
 from .validation.validator import validate_project
 from .validation.clippy_runner import clippy_error_lines, function_spans
 from .validation.differential_tester import (
@@ -134,6 +136,12 @@ def run_pipeline(
             and _project_loc(project) <= config.translation.direct_llm_max_c_loc
         ):
             llm = client or build_client(config.llm)
+            contract = _direct_contract(analysis, units, config)
+            several = {} if config.translation.direct_calls == 1 else {
+                "calls": config.translation.direct_calls,
+                "repair": config.translation.direct_repair,
+                "score": _draft_scorer(project, analysis, units, contract, store, config),
+            }
             try:
                 direct_llm_usage = _direct_llm_translation(
                     project,
@@ -141,8 +149,9 @@ def run_pipeline(
                     llm,
                     store,
                     config.llm,
-                    _direct_contract(analysis, units, config),
+                    contract,
                     analysis.structs,
+                    **several,
                 )
                 used_direct_translation = True
             except ProviderUnavailable:
@@ -176,7 +185,7 @@ def run_pipeline(
         _apply_synthesis_metrics(metrics, plans, synthesized_units)
         _record_synthesized_idioms(metrics, plans, synthesized_units)
         if direct_llm_usage:
-            metrics.llm_calls += 1
+            metrics.llm_calls += int(direct_llm_usage.get("calls", 1))
             metrics.llm_input_tokens += int(direct_llm_usage.get("input_tokens", 0))
             metrics.llm_output_tokens += int(direct_llm_usage.get("output_tokens", 0))
         if (
@@ -701,26 +710,14 @@ def _score_unit_crate(
     return metrics
 
 
-def _direct_unit_acceptance(
-    project: ProjectInfo,
-    analysis: CAnalysis,
-    units: list[TranslationUnit],
-    store: ArtifactStore,
-    config: SafeMapConfig,
-    metrics: RunMetrics,
-    validation,
-    final_root: Path,
-) -> None:
-    """Score a one-shot whole-file translation with the per-unit policy.
-
-    The baseline never sees SafeMAP's plans. Its functions are evaluated
-    against the planned interfaces, which define what the differential
-    harness can call; a function with a different signature is recorded as
-    `interface_mismatch` rather than silently dropped.
-    """
+def _score_direct_crate(
+    project, analysis, units, contract, config, validation, rust_metrics, final_root: Path, work: Path,
+    *, seed: int, extra_inputs: dict,
+) -> tuple[bool, dict[str, str], list[str], dict]:
+    """(crate passes, status of each unit refused before testing, tested units,
+    their behaviour) of a whole-library translation."""
     src = final_root / "src"
     written = next((src / name for name in ("lib.rs", "main.rs") if (src / name).is_file()), None)
-    contract = _direct_contract(analysis, units, config)
     # A one-shot translation of a C program is a binary (main.rs) whose
     # functions are private. Score it as a library: the same code, with
     # top-level functions made public so the harness can call them.
@@ -736,10 +733,10 @@ def _direct_unit_acceptance(
     crate_ok = (
         validation.compile.status == "passed"
         and clippy_ok
-        and metrics.safemap is not None
-        and metrics.safemap.unsafe_blocks == 0
-        and metrics.safemap.unsafe_functions == 0
-        and metrics.safemap.extern_c_blocks == 0
+        and rust_metrics is not None
+        and rust_metrics.unsafe_blocks == 0
+        and rust_metrics.unsafe_functions == 0
+        and rust_metrics.extern_c_blocks == 0
     )
     final: dict[str, str] = {}
     matching = []
@@ -763,21 +760,46 @@ def _direct_unit_acceptance(
             matching.append(plan.unit_id)
     behaviors = {}
     if matching and len(project.c_files) == 1 and config.validation.run_differential_tests:
-        scoring = store.path("validation/direct_lib")
+        scoring = work / "direct_lib"
         shutil.copytree(final_root, scoring, ignore=shutil.ignore_patterns("target"), dirs_exist_ok=True)
         (scoring / "src" / "main.rs").unlink(missing_ok=True)
         (scoring / "src" / "lib.rs").write_text(source, encoding="utf-8")
         scored = [plan for plan in contract if plan.unit_id in matching]
         behaviors = merge_all(scored, validate_units(
-            Path(project.c_files[0]), scoring, store.path("validation/units"),
+            Path(project.c_files[0]), scoring, work / "units",
             # Only signature-matching plans: a handle group is built from these.
             analysis.functions, expand_members(scored),
             analysis.structs, member_ids(scored, matching),
             cases=config.validation.differential_test_inputs,
-            seed=config.validation.seed,
-            extra_inputs=load_extra_inputs(config.validation.extra_inputs),
+            seed=seed,
+            extra_inputs=extra_inputs,
             include_dirs=project.include_dirs,
         ))
+    return crate_ok, final, matching, behaviors
+
+
+def _direct_unit_acceptance(
+    project: ProjectInfo,
+    analysis: CAnalysis,
+    units: list[TranslationUnit],
+    store: ArtifactStore,
+    config: SafeMapConfig,
+    metrics: RunMetrics,
+    validation,
+    final_root: Path,
+) -> None:
+    """Score a one-shot whole-file translation with the per-unit policy.
+
+    The baseline never sees SafeMAP's plans. Its functions are evaluated
+    against the planned interfaces, which define what the differential
+    harness can call; a function with a different signature is recorded as
+    `interface_mismatch` rather than silently dropped.
+    """
+    crate_ok, final, matching, behaviors = _score_direct_crate(
+        project, analysis, units, _direct_contract(analysis, units, config), config, validation,
+        metrics.safemap, final_root, store.path("validation"), seed=config.validation.seed,
+        extra_inputs=load_extra_inputs(config.validation.extra_inputs),
+    )
     store.write_json("validation/unit_behavior.json", {key: item.to_dict() for key, item in behaviors.items()})
     accepted = []
     for unit_id in matching:
@@ -808,6 +830,39 @@ def _direct_unit_acceptance(
     metrics.failure_categories.pop("behavioral_validation_missing_or_failed", None)
     _count_unit_failures(metrics, final)
     metrics.unit_outcomes.update(final)
+
+
+def _draft_scorer(project, analysis, units, contract, store: ArtifactStore, config: SafeMapConfig):
+    """Scores a draft like the final acceptance, on another seed and without the
+    frozen LLM-written inputs, and words what a repair could fix."""
+    def score(rust: str, label: str) -> DraftScore:
+        root = store.path(f"drafts/{label}/rust")
+        _write_direct_crate(root, project, rust)
+        validation = validate_project(root, config.validation)
+        crate_ok, refused, matching, behaviors = _score_direct_crate(
+            project, analysis, units, contract, config, validation, analyze_rust_path(root), root,
+            store.path(f"drafts/{label}/validation"), seed=config.validation.seed + 7919, extra_inputs={},
+        )
+        store.write_json(f"drafts/{label}/unit_behavior.json", {k: v.to_dict() for k, v in behaviors.items()})
+        problems = []
+        check = validation.compile if validation.compile.status != "passed" else validation.clippy
+        if not crate_ok or "clippy_failed" in refused.values():
+            errors = [
+                item.rendered or item.message
+                for item in parse_cargo_diagnostics(check.command.stdout if check.command else "")
+                if item.level == "error"
+            ]
+            errors = list(dict.fromkeys(errors)) or [check.reason or (check.command.stderr if check.command else "")]
+            problems.append("cargo check or cargo clippy reports errors:\n" + "\n".join(errors))
+        for plan in contract:
+            signatures = [m.target_signature for m in plan.members if m.status == "planned"] or [plan.target_signature]
+            behavior = behaviors.get(plan.unit_id)
+            if plan.function != "main" and refused.get(plan.unit_id) in {"missing", "interface_mismatch"}:
+                problems.append("Missing, or not public with exactly this signature:\n" + "\n".join(signatures))
+            elif behavior is not None and behavior.status == "failed" and behavior.first_mismatch:
+                problems.append(f"`{plan.function}`: {feedback_for(plan, behavior)}")
+        return DraftScore(sum(item.status == "passed" for item in behaviors.values()), problems)
+    return score
 
 
 def _direct_contract(analysis, units, config) -> list:
@@ -1179,6 +1234,10 @@ def _direct_llm_translation(
     llm_config: LLMConfig,
     contract: list | None = None,
     structs: list | None = None,
+    *,
+    calls: int = 1,
+    repair: bool = False,
+    score=None,
 ) -> dict[str, int | str]:
     # The baseline gets the same interfaces SafeMAP is tested through, and
     # nothing else of SafeMAP's analysis, plans, rules, or repair loop.
@@ -1224,7 +1283,36 @@ def _direct_llm_translation(
             "Translate this small C program into fully safe, idiomatic Rust while "
             "preserving its observable behavior. " + rules + "\n\n" + sources
         )
-    store.write_text("prompts/direct_translation.txt", prompt)
+    usage = {"input_tokens": 0, "output_tokens": 0, "calls": 0, "model": None}
+
+    def ask(text: str, label: str) -> str:
+        response = _direct_request(client, text, label, store, llm_config)
+        usage["calls"] += 1
+        usage["input_tokens"] += response.input_tokens
+        usage["output_tokens"] += response.output_tokens
+        usage["model"] = response.model
+        return response.text
+
+    def ask_or_none(text: str, label: str) -> str | None:
+        try:
+            return ask(text, label)
+        except ProviderUnavailable:
+            raise
+        except Exception:  # a timeout costs this call, not the drafts before it
+            usage["calls"] += 1
+            return None
+
+    if calls == 1:
+        rust = _parse_direct_response(ask(prompt, "direct_translation"))
+    else:
+        rust = draft_and_repair(prompt, ask_or_none, _parse_direct_response, score, store, calls=calls, repair=repair)
+    _write_direct_crate(final_root, project, rust)
+    return usage
+
+
+def _direct_request(client: LLMClient, prompt: str, label: str, store: ArtifactStore, llm_config: LLMConfig):
+    log = "logs/direct_llm_call.json" if label == "direct_translation" else f"logs/{label}_call.json"
+    store.write_text(f"prompts/{label}.txt", prompt)
     call_record = {
         "schema_version": "safemap.llm_call.v1",
         "baseline": "direct_llm_c_to_safe_rust",
@@ -1238,7 +1326,7 @@ def _direct_llm_translation(
         "retry_index": 0,
         "total_attempts": 1,
         "system_prompt": None,
-        "prompt_path": "prompts/direct_translation.txt",
+        "prompt_path": f"prompts/{label}.txt",
         "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
         "response_path": None,
         "status": "requested",
@@ -1247,7 +1335,7 @@ def _direct_llm_translation(
         "output_tokens": None,
         "failure": None,
     }
-    store.write_json("logs/direct_llm_call.json", call_record)
+    store.write_json(log, call_record)
     try:
         response = client.generate(
             prompt,
@@ -1260,18 +1348,22 @@ def _direct_llm_translation(
             "type": type(error).__name__,
             "message": str(error),
         }
-        store.write_json("logs/direct_llm_call.json", call_record)
+        store.write_json(log, call_record)
         raise
-    store.write_text("responses/direct_translation.txt", response.text)
+    store.write_text(f"responses/{label}.txt", response.text)
     call_record.update({
         "status": "completed",
-        "response_path": "responses/direct_translation.txt",
+        "response_path": f"responses/{label}.txt",
         "response_model": response.model,
         "input_tokens": response.input_tokens,
         "output_tokens": response.output_tokens,
     })
-    store.write_json("logs/direct_llm_call.json", call_record)
-    rust = response.text.strip()
+    store.write_json(log, call_record)
+    return response
+
+
+def _parse_direct_response(text: str) -> str:
+    rust = text.strip()
     if rust.startswith("```"):
         lines = rust.splitlines()
         rust = "\n".join(lines[1:-1])
@@ -1280,6 +1372,10 @@ def _direct_llm_translation(
         raise ValueError("Direct LLM translation did not return Rust source")
     if "#![forbid(unsafe_code)]" not in rust:
         rust = "#![forbid(unsafe_code)]\n\n" + rust
+    return rust
+
+
+def _write_direct_crate(final_root: Path, project: ProjectInfo, rust: str) -> None:
     source_dir = final_root / "src"
     source_dir.mkdir(parents=True, exist_ok=True)
     has_main = "fn main" in rust
@@ -1292,11 +1388,6 @@ def _direct_llm_translation(
         "[dependencies]\n",
         encoding="utf-8",
     )
-    return {
-        "input_tokens": response.input_tokens,
-        "output_tokens": response.output_tokens,
-        "model": response.model,
-    }
 
 
 def _unguided_plans(units: list[TranslationUnit]) -> list[MigrationPlan]:
