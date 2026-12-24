@@ -239,7 +239,20 @@ def crate_name(project_name: str) -> str:
     return name if name and not name[0].isdigit() else f"c_{name}"
 
 
+def call_interface(signature: str) -> str:
+    """What a caller depends on: the function's name, parameter types and return
+    type. Lifetimes, parameter names and `mut` on a parameter do not matter, and
+    a translation is not refused for them, whichever configuration wrote it."""
+    text = re.sub(r"'[A-Za-z_]\w*\s*,?", "", signature)
+    text = re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s*([(),:<>&\[\];])\s*", r"\1", text).replace("<>", "")
+    text = re.sub(r"([(,])(?:mut )?(?:r#)?\w+:(?!:)", r"\1", text)
+    return text.replace(",)", ")").replace("->()", "").replace("fn r#", "fn ")
+
+
 def rust_identifier(name: str) -> str:
+    if name in {"self", "Self", "super", "crate"}:
+        return f"{name}_"  # these cannot be raw identifiers
     return f"r#{name}" if name in RUST_KEYWORDS else name
 
 

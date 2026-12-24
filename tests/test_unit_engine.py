@@ -791,10 +791,10 @@ def test_const_char_cursors_become_mut_str_refs(tmp_path: Path) -> None:
 def test_signature_check_ignores_lifetime_annotations():
     """parson's json_object_getn_value (bundle_run2): the planned signature needs a
     lifetime to compile, and the model's `<'a>` version was refused 12 times."""
-    from safemap.translation.unit_synthesis import _normalize
+    from safemap.translation.signature_generator import call_interface
 
     planned = "pub fn get(object: Option<&json_object_t>, name: Option<&str>) -> Option<&json_value_t>"
     written = "pub fn get<'a>(object: Option<&'a json_object_t>, name: Option<&str>) -> Option<&'a json_value_t>"
-    assert _normalize(written) == _normalize(planned)
-    assert _normalize("pub fn f<'a, T>(x: &'a T)") == _normalize("pub fn f<T>(x: &T)")
-    assert _normalize("pub fn f(x: &mut i32)") != _normalize("pub fn f(x: &i32)")
+    assert call_interface(written) == call_interface(planned)
+    assert call_interface("pub fn f<'a, T>(x: &'a T)") == call_interface("pub fn f<T>(x: &T)")
+    assert call_interface("pub fn f(x: &mut i32)") != call_interface("pub fn f(x: &i32)")

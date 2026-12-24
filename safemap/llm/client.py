@@ -272,8 +272,8 @@ def _single_client(config: LLMConfig) -> LLMClient:
 
 AGENT_INSTRUCTIONS = """
 
-You are working in a Cargo library crate in the current directory. Write the
-complete translation to src/lib.rs; it must compile with #![forbid(unsafe_code)].
+You are working in a Cargo library crate in the current directory. Do not return
+the translation in your reply: write the complete file to src/lib.rs. It must compile with #![forbid(unsafe_code)].
 You may run cargo build, cargo test and cargo clippy to check your work. Work
 only inside this directory and do not access the network. When src/lib.rs is
 final, reply DONE."""
@@ -353,7 +353,10 @@ class ClaudeCodeClient(LLMClient):
                     raise ProviderUnavailable(f"Claude Code limit: {text[:300]}")
                 raise RuntimeError(f"Claude Code error: {text[:800]}")
             if self.agent:
+                reply = text
                 text = (work / "src" / "lib.rs").read_text(encoding="utf-8", errors="replace")
+                if not text.strip() and "fn " in reply and "{" in reply:
+                    text = reply  # the file was returned instead of written
                 if not text.strip():
                     raise RuntimeError("The agent left src/lib.rs empty")
         usage = result.get("usage") or {}

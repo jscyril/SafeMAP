@@ -28,6 +28,7 @@ from ..process import run_command
 from ..repair.error_parser import parse_cargo_diagnostics
 from .safe_synthesizer import detect_synthesis_rule, _synthesize_function
 from .signature_generator import (
+    call_interface,
     crate_name,
     projectable_struct_names,
     rust_identifier,
@@ -512,11 +513,11 @@ def _admit(
         declared_items = _item_signatures(code)
         for name, target in _bundle_parts(plan)[0]:
             declared = declared_items.get(_rust_name(name), "(missing)")
-            if _normalize(declared) != _normalize(target):
+            if call_interface(declared) != call_interface(target):
                 return f"Signature mismatch for {name}. Required exactly:\n{target}\nGot:\n{declared}"
     else:
         declared = _signature_of(code)
-        if _normalize(declared) != _normalize(plan.target_signature):
+        if call_interface(declared) != call_interface(plan.target_signature):
             return (
                 "Signature mismatch. Required exactly:\n"
                 f"{plan.target_signature}\nGot:\n{declared}"
@@ -625,14 +626,6 @@ def _bundle_prompt(plan, context, prelude, provided, functions, *, guided: bool)
 def _signature_of(code: str) -> str:
     head = code.split("{", 1)[0]
     return " ".join(head.split())
-
-
-def _normalize(signature: str) -> str:
-    # Lifetimes don't change how a function is called; elided ones sometimes can't compile.
-    text = re.sub(r"'[A-Za-z_]\w*\s*,?", "", signature)
-    text = re.sub(r"\s+", " ", text).strip()
-    text = re.sub(r"\s*([(),:<>&\[\];])\s*", r"\1", text).replace("<>", "")
-    return text.replace("->()", "")
 
 
 def _rust_name(name: str) -> str:

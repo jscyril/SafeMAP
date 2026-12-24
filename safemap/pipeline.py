@@ -28,7 +28,7 @@ from .models import (
 )
 from .process import run_command
 from .translation.c2rust_runner import run_c2rust
-from .translation.signature_generator import crate_name
+from .translation.signature_generator import call_interface, crate_name, rust_identifier
 from .translation.migration_planner import create_migration_plans
 from .translation.rewriter import rewrite_function
 from .translation.safe_synthesizer import synthesize_safe_crate
@@ -747,11 +747,11 @@ def _direct_unit_acceptance(
         # A recursive group needs every planned member, each with its signature.
         wanted = [(m.function, m.target_signature) for m in plan.members if m.status == "planned"] or [
             (plan.function, plan.target_signature)]
-        found = [re.search(rf"pub\s+fn\s+(?:r#)?{re.escape(name)}\s*\(", source) for name, _ in wanted]
+        found = [re.search(rf"pub\s+fn\s+(?:r#)?{re.escape(rust_identifier(name).removeprefix('r#'))}\s*[(<]", source) for name, _ in wanted]
         if any(item is None for item in found):
             final[plan.unit_id] = "missing"
         elif any(
-            _normalize_signature(source[item.start():].split("{", 1)[0]) != _normalize_signature(signature)
+            call_interface(source[item.start():].split("{", 1)[0]) != call_interface(signature)
             for item, (_, signature) in zip(found, wanted)
         ):
             final[plan.unit_id] = "interface_mismatch"
@@ -820,12 +820,6 @@ def _direct_contract(analysis, units, config) -> list:
         )
         if plan.status == "planned"
     ]
-
-
-def _normalize_signature(signature: str) -> str:
-    text = re.sub(r"\s+", " ", signature).strip()
-    text = re.sub(r"\s*([(),:<>&\[\];])\s*", r"\1", text)
-    return text.replace("->()", "")
 
 
 def _count_unit_failures(metrics: RunMetrics, final: dict[str, str]) -> None:
@@ -1189,8 +1183,10 @@ def _direct_llm_translation(
     # The baseline gets the same interfaces SafeMAP is tested through, and
     # nothing else of SafeMAP's analysis, plans, rules, or repair loop.
     # main keeps Rust's entry-point signature in a binary, so it is not listed.
+    # Every planned member of a recursive group is listed: all are required.
     interfaces = "".join(
-        f"{plan.target_signature}\n" for plan in contract or [] if plan.function != "main"
+        f"{signature}\n" for plan in contract or [] if plan.function != "main"
+        for signature in [m.target_signature for m in plan.members if m.status == "planned"] or [plan.target_signature]
     )
     # Types those signatures mention, exactly as the harness constructs them.
     # Library-built structs (handles) are the model's to define, as for SafeMAP.

@@ -727,6 +727,26 @@ tinyexpr the three are close. Both baselines receive SafeMAP's planned
 signatures and types in their prompt, so this compares ways of generating the
 bodies, not the use of SafeMAP's analysis against none. The freeze is on hold.
 
+**Baseline scoring faults** (found in step 0 of the draft-then-repair design,
+`docs/superpowers/specs/2026-12-24-draft-then-repair-design.md`). The first
+step 0 runs (s55_*_dev, layout_*, step0_*, d0b28d4 and before) gave 146
+accepted and 32 repairable units for the direct LLM and 150 and 23 for the
+agent, but most "repairable" units were refused by our own faults, all of them
+against the baselines:
+
+- A signature was compared as text: `mut a`, `_c`, `<'a>` or a trailing comma
+  counted as a different interface. Every configuration now uses
+  `call_interface` (name, parameter types, return type).
+- The prompt listed only the first function of a recursive group, but scoring
+  required all of them. All planned members are now listed.
+- A parameter named `self` was planned as `r#self`, which is not valid Rust, so
+  argparse could not compile for the direct LLM. It is now `self_`.
+- The agent was told both to return the file and to write it to `src/lib.rs`;
+  on json-parser it returned it and was scored as empty. The prompt is now
+  unambiguous, and a file returned in the reply is used.
+
+These counts are therefore void and step 0 is repeated from empty caches.
+
 ## Evaluating v3
 
 The ten v2 held-out libraries are development data. The v3 held-out corpus
