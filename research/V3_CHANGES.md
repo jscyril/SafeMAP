@@ -602,6 +602,15 @@ the same accepted units as s55_run2 (180 calls, 84,097 output tokens, $0.014
 per call). The string type again does not store the C length. By the rule, high
 effort is not used.
 
+**Type design prompt.** The type unit prompt said "Fields need not mirror the C
+fields", which invites dropping the length. It now adds that no information may
+be lost: a stored value the functions can return or depend on, such as an
+explicit length, is kept unless the type always gives the same value. The
+effort is pinned to medium in the Sonnet 5.5 configs (the CLI default could
+change during a run). Rule set before the run (s55_types_run1, empty caches):
+keep the new prompt if parson scores above 48 and tinyexpr at least 23;
+otherwise restore the old one. The run is reported either way.
+
 ## Evaluating v3
 
 The ten v2 held-out libraries are development data. The v3 held-out corpus

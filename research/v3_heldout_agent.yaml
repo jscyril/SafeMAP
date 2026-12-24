@@ -45,6 +45,7 @@ llm:
   # the unchanged per-unit acceptance check. Transcripts are kept for audit.
   provider: claude_code_agent
   model: claude-sonnet-5-5
+  effort: medium  # pinned: the CLI default could change during a run
   timeout_seconds: 3600
   direct_timeout_seconds: 3600
   api_key_env: UNUSED

@@ -255,7 +255,10 @@ values itself (constructors, initializers) and the functions below will be
 translated one by one against your types, so choose a representation that
 makes all of them natural: an enum for a tagged union, Vec/Box for owned
 children, Option for nullable links, indices or Rc/Weak for back-references.
-Fields need not mirror the C fields and need not be public.
+Fields need not mirror the C fields and need not be public, but no information
+may be lost: if C stores a value that the functions can return or depend on,
+such as an explicit length, keep it unless your type always gives exactly the
+same value.
 
 Rules: no `unsafe`, no raw pointers, no `extern`, std only. Return only Rust
 items (structs, enums, derives, impls of std traits), no functions named like

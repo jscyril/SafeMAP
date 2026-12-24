@@ -79,7 +79,8 @@ no function-level filtering.
 
 Configurations (decided 2026-12-04, before any SafeMAP execution on the
 held-out corpus), all with Claude Sonnet 5.5 (`claude-sonnet-5-5`; changed from Sonnet 4.6
-on 2026-12-24, before the freeze, see `research/V3_CHANGES.md`) through
+on 2026-12-24, before the freeze, see `research/V3_CHANGES.md`) at medium
+reasoning effort through
 the Claude Code CLI, the version recorded per run:
 
 | Configuration | Config file | Mode |

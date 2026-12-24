@@ -1,4 +1,4 @@
-# v3 development, Claude Code with Sonnet 5.5: v3_development_claude_code.yaml with only the model changed (model choice before the freeze).
+# v3 development, Claude Code with Sonnet 5.5: v3_development_claude_code.yaml with the model changed and the effort pinned (s55_run1 and s55_run2 ran without the effort line).
 # v3 development config: the v2 evaluation settings with amendment 3
 # (per-unit Clippy) on by default. Development data only: the v2 held-out
 # libraries are v3 development data; v3 needs a new sealed held-out corpus.
@@ -43,6 +43,7 @@ llm:
   # max_tokens cannot be set through the CLI. No fallbacks: one pinned model.
   provider: claude_code
   model: claude-sonnet-5-5
+  effort: medium  # pinned: the CLI default could change during a run
   timeout_seconds: 1200
   # The direct lane answers with a whole library in one reply.
   direct_timeout_seconds: 3600
