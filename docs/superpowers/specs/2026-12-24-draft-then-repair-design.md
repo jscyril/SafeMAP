@@ -1,6 +1,6 @@
 # Draft first, then repair with SafeMAP's tests
 
-Status: draft for review, 2026-12-24. No code written.
+Status: approved 2026-12-24, pass mark included. Step 0 comes before any code.
 
 ## Why
 
