@@ -676,6 +676,16 @@ by compiling, and every handle unit depends on it; parson's score therefore
 moves by about 10 units with that one answer. The score to report for the
 current code is the pair, not 57.
 
+**C2Rust check** (commit a56e58a). On the host, C2Rust 0.22.1 crashes on the
+glibc headers, and the `c2rust_only` row still says `completed`. The pinned
+image (`docker/c2rust`) was no longer on the machine and was rebuilt; its ID
+differs from the one in the v2 freeze. With it, all eight libraries of
+s55_dev_run2 transpile and six compile. printf and sds do not: C2Rust emits
+`core::ffi::VaListImpl`, which the image's nightly-2026-03-01 no longer has,
+and sds also takes references to packed fields. The recorded reason ("requires
+nightly feature gates") is wrong for both. Open before the freeze: the row
+status, and whether to pin an older nightly.
+
 ## Evaluating v3
 
 The ten v2 held-out libraries are development data. The v3 held-out corpus
