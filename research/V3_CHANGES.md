@@ -611,6 +611,15 @@ change during a run). Rule set before the run (s55_types_run1, empty caches):
 keep the new prompt if parson scores above 48 and tinyexpr at least 23;
 otherwise restore the old one. The run is reported either way.
 
+s55_types_run1 (commit 4b3a14a) scored **58** on parson and 23 on tinyexpr (153
+calls, 56,107 output tokens, $0.014 per call): the new prompt is kept. The
+string type stores the length again. The run accepts every unit bundle_run5
+(Sonnet 4.6) did, plus `json_parse_string` and
+`json_parse_string_with_comments`; against s55_run2 it gains 11 units and loses
+`get_quoted_string` (1 of 1,048 inputs differs). One run, on the library that
+prompted the change; Sonnet 4.6 was not rerun with the new prompt, so 58 against
+56 does not rank the models.
+
 ## Evaluating v3
 
 The ten v2 held-out libraries are development data. The v3 held-out corpus
