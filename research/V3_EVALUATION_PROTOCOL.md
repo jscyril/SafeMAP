@@ -64,8 +64,8 @@ no function-level filtering.
 - Implementation, configuration and model are frozen before the first run;
   any later change is an amendment, disclosed and reported beside the sealed
   numbers.
-- SafeMAP (`safemap_guided`), the agent baseline and the direct LLM baseline
-  are run three times each. Each is reported as the mean and the range, with
+- SafeMAP (`draft_repair`), the best-of-four control, the agent baseline and
+  the direct LLM baseline are run three times each. Each is reported as the mean and the range, with
   every run's score, never as the best run. The number of runs is fixed here:
   no run is added, dropped or repeated because of its score, and a run that
   cannot be completed is disclosed.
@@ -74,10 +74,22 @@ no function-level filtering.
   expected to take days. Sonnet 5.5 runs are much shorter, and on development
   data the same prompt wording gave parson 57 and 47 accepted units, see
   `research/V3_CHANGES.md`.)
+- SafeMAP's configuration is draft-then-repair: one whole-library draft with
+  the direct LLM's prompt, then at most three whole-file repairs from the
+  results of SafeMAP's behaviour tests on inputs that differ from the
+  acceptance inputs; at most four model calls per library
+  (`docs/superpowers/specs/2026-12-24-draft-then-repair-design.md`). The control
+  makes four independent drafts and keeps the one that passes most of the same
+  tests, so it separates the value of repair from that of more calls and of
+  choosing with the tests. (Changed 2026-12-24, before the freeze and before
+  any held-out run: SafeMAP was the unit engine, `safemap_guided`, which the
+  direct LLM and the agent beat on development data. The replacement met a
+  pass mark fixed before its first run, `research/V3_CHANGES.md`. The unit
+  engine is not run on the held-out corpus.)
 - Every run starts with its own empty response cache (`SAFEMAP_LLM_CACHE`),
   used only to resume that same run after a usage-limit stop; no answer is
   shared between runs or configurations, and a request repeated within a run
-  (best-of-3 samples) is asked again. The agent baseline is never cached.
+  (the control's four drafts) is asked again. The agent baseline is never cached.
   (Changed 2026-12-23, before the freeze; the 2026-12-20 rule was no cache,
   under which every stop restarts the current library from zero.)
 - C2Rust runs in the pinned image (`docker/c2rust`, image ID recorded per
@@ -90,7 +102,7 @@ no function-level filtering.
   number. (Decided 2026-12-24, before the freeze.)
 - The v2 held-out libraries are reported only as development data.
 
-Configurations (decided 2026-12-04, before any SafeMAP execution on the
+Configurations (decided 2026-12-04 and, for SafeMAP and the control, 2026-12-24, before any SafeMAP execution on the
 held-out corpus), all with Claude Sonnet 5.5 (`claude-sonnet-5-5`; changed from Sonnet 4.6
 on 2026-12-24, before the freeze, see `research/V3_CHANGES.md`) at medium
 reasoning effort through
@@ -98,7 +110,8 @@ the Claude Code CLI, the version recorded per run:
 
 | Configuration | Config file | Mode |
 |---|---|---|
-| SafeMAP | `research/v3_heldout.yaml` | `safemap_guided` |
+| SafeMAP | `research/v3_heldout.yaml` | `draft_repair` |
+| Best of four drafts (control) | `research/v3_heldout.yaml` | `best_of_drafts` |
 | Direct LLM (no tools) | `research/v3_heldout.yaml` | `llm_only` |
 | Agent baseline (file and shell tools) | `research/v3_heldout_agent.yaml` | `llm_only` |
 | C2Rust | `research/v3_heldout.yaml` | `c2rust_only` (deterministic, run once) |
@@ -106,12 +119,26 @@ the Claude Code CLI, the version recorded per run:
 Order: freeze; generate the LLM-written inputs once
 (`scripts/generate_llm_inputs.py research/v3_heldout.yaml
 research/v3_heldout_llm_inputs.json`) and record their hash; C2Rust; then
-three rounds, each one run of SafeMAP followed by one of the agent baseline;
-then three runs of the direct LLM baseline. Every configuration is scored by the same per-unit
+three rounds, each one run of every LLM configuration, two at a time (SafeMAP
+then the direct LLM beside the control then the agent). Every configuration is scored by the same per-unit
 acceptance check with the same frozen inputs. The runs are started with
 `scripts/run_v3_heldout.sh`, which refuses to start if the code, configurations
 or corpus differ from the frozen commit. Raw outputs go to
 `SafeMAP_versions/v3/raw_runs/heldout_*`.
+
+## What is compared
+
+The outcome is the number of accepted units over the 20 libraries in one run.
+SafeMAP is said to outperform a baseline only if its mean over the three runs
+is higher and its lowest run is above that baseline's highest run; if only the
+mean is higher, it is reported as a higher mean with overlapping runs, and
+otherwise as no improvement. The same rule applies to the control. Results are
+also given per library, with the number of libraries on which SafeMAP's mean is
+higher, equal and lower, since one large library can dominate the total. Model calls and
+tokens are reported for every configuration.
+
+All LLM configurations get the interfaces SafeMAP plans, so the comparison
+measures the drafting and repair, not the planning of interfaces.
 
 ## Behavioral validation reported per accepted unit
 
@@ -124,5 +151,6 @@ or corpus differ from the frozen commit. Raw outputs go to
   are counted as accepted and reported separately;
 - a mutation analysis of every unit accepted in the first SafeMAP run
   (`scripts/harness_mutation_check.py`), with every surviving mutant classified
-  by hand as equivalent or an input gap. (Limited to run 1 on 2026-12-24,
+  by hand as equivalent or an input gap. Mutants are made in the bodies of the
+  units' public functions, not in private helpers they call. (Limited to run 1 on 2026-12-24,
   before any held-out run, because of the manual work.)

@@ -1,5 +1,5 @@
 # v3 held-out evaluation (research/V3_EVALUATION_PROTOCOL.md), sealed by
-# research/implementation_freeze_v3.json. Modes: safemap_guided, llm_only (direct LLM, no tools), c2rust_only. safemap_guided three times, llm_only three times, c2rust_only once.
+# research/implementation_freeze_v3.json. Modes: draft_repair (SafeMAP), best_of_drafts (control), llm_only (direct LLM, no tools), three times each; c2rust_only once.
 # Same settings as the development run (research/v3_development_sonnet55.yaml) except the corpus and the
 # frozen LLM-written inputs, generated once before any translation.
 project:

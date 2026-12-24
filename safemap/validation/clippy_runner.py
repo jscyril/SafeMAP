@@ -68,6 +68,7 @@ def function_spans(source: str) -> list[tuple[str, int, int]]:
     """(name, first line, last line) of each top-level `fn` in Rust source."""
     spans = []
     depth, line, i, n = 0, 1, 0, len(source)
+    brackets = 0  # the `;` of `[u8; 16]` in a signature does not end it
     pending: tuple[str, int] | None = None
     opened: tuple[str, int] | None = None
     while i < n:
@@ -105,7 +106,11 @@ def function_spans(source: str) -> list[tuple[str, int, int]]:
             if depth == 0 and opened:
                 spans.append((opened[0], opened[1], line))
                 opened = None
-        elif ch == ";" and depth == 0:
+        elif ch in "([" and depth == 0:
+            brackets += 1
+        elif ch in ")]" and depth == 0:
+            brackets -= 1
+        elif ch == ";" and depth == 0 and brackets == 0:
             pending = None  # a declaration without a body
         elif depth == 0 and source.startswith("fn", i) and (i == 0 or not _ident(source[i - 1])):
             match = re.match(r"fn\s+(?:r#)?([A-Za-z_]\w*)", source[i:])

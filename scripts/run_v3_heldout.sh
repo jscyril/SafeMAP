@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # v3 held-out evaluation, after research/implementation_freeze_v3.json is committed.
 # Order per research/V3_EVALUATION_PROTOCOL.md: LLM-written inputs once, C2Rust
-# once, three rounds of SafeMAP then the agent baseline, the direct LLM baseline three times.
+# once, then three rounds of the four LLM configurations, two at a time.
+# Safe to stop and start again: finished libraries are kept.
 set -e
 cd /mnt/data/college/research/SafeMAP
 test -f research/implementation_freeze_v3.json
@@ -17,7 +18,7 @@ R=../SafeMAP_versions/v3/raw_runs; U=scripts/run_until_done.sh; C=external_corpu
 B="python -m safemap.cli benchmark --benchmarks $C"
 run() {  # name, then benchmark arguments: every run has its own caches, only to resume itself
   SAFEMAP_LLM_CACHE=$R/$1_llm_cache SAFEMAP_VALIDATION_CACHE=$R/$1_validation_cache \
-  $U $R/heldout.log -- $B "${@:2}" --output $R/$1/results.csv
+  $U $R/$1.log -- $B "${@:2}" --output $R/$1/results.csv
 }
 if [ ! -f research/v3_heldout_llm_inputs.json ]; then
   SAFEMAP_LLM_CACHE=$R/heldout_inputs_llm_cache $U $R/heldout_inputs.log -- python scripts/generate_llm_inputs.py research/v3_heldout.yaml research/v3_heldout_llm_inputs.json $C
@@ -25,9 +26,9 @@ if [ ! -f research/v3_heldout_llm_inputs.json ]; then
 fi
 run heldout_c2rust --config research/v3_heldout.yaml --mode c2rust_only
 for k in 1 2 3; do
-  run heldout_safemap_run$k --config research/v3_heldout.yaml --mode safemap_guided
-  run heldout_agent_run$k --config research/v3_heldout_agent.yaml --mode llm_only
-done
-for k in 1 2 3; do
-  run heldout_direct_run$k --config research/v3_heldout.yaml --mode llm_only
+  { run heldout_safemap_run$k --config research/v3_heldout.yaml --mode draft_repair
+    run heldout_direct_run$k --config research/v3_heldout.yaml --mode llm_only; } & a=$!
+  { run heldout_best4_run$k --config research/v3_heldout.yaml --mode best_of_drafts
+    run heldout_agent_run$k --config research/v3_heldout_agent.yaml --mode llm_only; } & b=$!
+  wait $a; wait $b
 done

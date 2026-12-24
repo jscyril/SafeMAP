@@ -768,6 +768,36 @@ The harness now runs the test programs of different functions four at a time,
 each in its own directory. All 60 stored verdicts of semver and tinyexpr came
 out identical.
 
+**Step 2** (step2_*, commit f01b43b, 2026-12-24; Sonnet 5.5, medium effort, empty
+caches, three runs of each, two configurations at a time). Accepted units:
+
+| | parson | tinyexpr | semver | tiny-regex-c | other six | Totals | Mean | Calls per run |
+|---|---|---|---|---|---|---|---|---|
+| Draft, then repair | 73, 73, 73 | 26, 26, 26 | 29, 29, 29 | 9, 9, 9 | 26 each | 163, 163, 163 | 163.0 | 16 |
+| Best of four drafts | 71, 67, 67 | 24, 26, 26 | 28, 28, 28 | 8, 8, 8 | 26 each | 157, 155, 155 | 155.7 | 40 |
+| Agent | 65, 68, 67 | 23, 21, 24 | 28, 29, 28 | 8, 8, 8 | 26 each | 150, 152, 153 | 151.7 | 10 sessions |
+| Direct LLM | 47, 65, 68 | 24, 23, 24 | 28, 28, 26 | 8, 8, 8 | 26 each | 133, 150, 152 | 145.0 | 10 |
+
+All three conditions of the pass mark hold: highest mean, lowest run (163) above
+the highest run of the direct LLM (152) and the agent (153), and behind the
+direct LLM on no library. Draft-then-repair is the held-out SafeMAP configuration.
+
+Limits of this result: six of the ten libraries give every method the same
+score, and parson supplies most of the difference. Draft-then-repair leaves only
+one testable unit failing (tiny-regex-c, in all three runs), so these libraries
+cannot separate it from anything better. SafeMAP's tests and planned interfaces
+were developed on them, and all four methods get those interfaces. One
+usage-limit stop, 19:53 to 21:24, during the agent's second run; no run was
+dropped or repeated.
+
+Found while preparing the freeze: `function_spans` missed functions with an array
+type in the signature (`&[u8; 16]`), so a Clippy error inside one would have
+failed the whole crate. Fixed. All 288 crates of step 2 (final and drafts) were
+checked again with Clippy: every one of the 82 error lines belongs to the same
+function as before, so no verdict changes and the runs were not repeated.
+The mutation script now handles whole-library runs (`--config`) and leaves
+comments alone.
+
 ## Evaluating v3
 
 The ten v2 held-out libraries are development data. The v3 held-out corpus
