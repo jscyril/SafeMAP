@@ -23,3 +23,7 @@ Changes 1 and 3 apply to every configuration and helped only the baselines on th
 v3 held-out scores; change 2 affects SafeMAP alone.
 
 `scripts/rescore_whole_library.py` scores a stored crate again, without a model.
+
+4. **Memory** (`unit_harness.py` `_rust_unit`). Each test input is its own Rust
+   function instead of an arm of one large function: compiling the test program of
+   `sgp4` peaks at 1.8 GB instead of 7.7 GB. The inputs are the same.

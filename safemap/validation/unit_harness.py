@@ -1025,12 +1025,8 @@ def _rust_struct_literal(slot: _Slot, value: dict) -> str:
 
 def _rust_unit(index: int, spec: _UnitSpec, crate: str) -> str:
     fn = f"{crate}::{rust_identifier(spec.function.name)}"
-    lines = [
-        f"pub fn sm_unit_{index}(k: usize) -> String {{",
-        "    let mut o = String::new();",
-        "    match k {",
-    ]
-    for k, values in enumerate(spec.values):
+    lines = []
+    for k, values in enumerate(spec.values):  # one function per case: rustc's memory grows with function size
         body, args, after = [], [], []
         for slot in spec.rust_params:
             value = values.get(slot.name)
@@ -1098,8 +1094,10 @@ def _rust_unit(index: int, spec: _UnitSpec, crate: str) -> str:
             call = "sm_res"
         body.extend(_rust_return(spec, call))
         body.extend(after)
-        lines.append(f"        {k} => {{ " + " ".join(body) + " }")
-    lines += ["        _ => {}", "    }", "    o", "}"]
+        lines.append(f"fn sm_c{k}() -> String {{ let mut o = String::new(); " + " ".join(body) + " o }")
+    lines += [f"pub fn sm_unit_{index}(k: usize) -> String {{", "    match k {"]
+    lines += [f"        {k} => sm_c{k}()," for k in range(len(spec.values))]
+    lines += ["        _ => String::new(),", "    }", "}"]
     return "\n".join(lines)
 
 
