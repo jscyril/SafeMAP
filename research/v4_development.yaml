@@ -1,7 +1,5 @@
-# v3 held-out evaluation (research/V3_EVALUATION_PROTOCOL.md), sealed by
-# research/implementation_freeze_v3.json. Modes: draft_repair (SafeMAP), best_of_drafts (control), llm_only (direct LLM, no tools), three times each; c2rust_only once.
-# Same settings as the development run (research/v3_development_sonnet55.yaml) except the corpus and the
-# frozen LLM-written inputs, generated once before any translation.
+# v4 gate on development data (research/V4_EVALUATION_PROTOCOL.md): the 20 former v3
+# held-out libraries. Modes: draft_repair (SafeMAP), best_of_drafts (control), llm_only (direct LLM), three times each.
 project:
   name: v4-development
   input: external_corpus/v3_heldout/projects

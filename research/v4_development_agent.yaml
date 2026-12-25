@@ -1,7 +1,5 @@
-# v3 held-out evaluation (research/V3_EVALUATION_PROTOCOL.md), sealed by
-# research/implementation_freeze_v3.json. Modes: llm_only (Claude Code agent baseline). Run three times (V3_EVALUATION_PROTOCOL.md).
-# Same settings as the development run (research/v3_agent_baseline.yaml) except the corpus and the
-# frozen LLM-written inputs, generated once before any translation.
+# v4 gate on development data (research/V4_EVALUATION_PROTOCOL.md): the 20 former v3
+# held-out libraries. Modes: llm_only (Claude Code agent), three times each.
 project:
   name: v4-development
   input: external_corpus/v3_heldout/projects
@@ -49,7 +47,7 @@ llm:
   timeout_seconds: 3600
   direct_timeout_seconds: 3600
   api_key_env: UNUSED
-  transcript_dir: ../SafeMAP_versions/v3/raw_runs/heldout_agent_transcripts
+  transcript_dir: ../SafeMAP_versions/v4/raw_runs/gate_agent_transcripts
 validation:
   run_cargo_check: true
   run_tests: true
