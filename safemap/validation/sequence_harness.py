@@ -36,7 +36,7 @@ from .unit_harness import (
     _c_string,
     _jsonable,
     _mined_constants,
-    _parse_lines,
+    _run_rust,
     _parse_signature,
     _run_c_oracle,
     _rust_literal,
@@ -730,8 +730,7 @@ def _run_batch(c_source, rust_root, work, group, sequences, include_dirs, seed):
     if not kept:
         return {}, [], {}, (next(iter(scratch.values())).reason if scratch else "Rust sequence harness failed to build")
     c_lines, undefined, _ = _run_c_oracle(c_binary, 0, len(sequences), work, stop_early=False)
-    rust = run_command([str(rust_binary), "0"], work, timeout=600)
-    rust_lines = {key: value.strip() for key, value in _parse_lines(rust.stdout).items()}
+    rust_lines = _run_rust(rust_binary, 0, len(sequences), work, timeout=600)
     return c_lines, undefined, rust_lines, None
 
 

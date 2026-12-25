@@ -14,6 +14,7 @@ import json
 import os
 import random
 import re
+import signal
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -1166,7 +1167,8 @@ def _build_rust(rust_root, work, specs, results, seed):
             f"    let counts: [usize; {len(specs)}] = [{counts}];\n"
             "    let run: fn(usize) -> String = match u {\n"
             f"{dispatch}\n        _ => std::process::exit(3),\n    }};\n"
-            "    for k in 0..counts[u] {\n"
+            "    let start: usize = args.get(2).map_or(0, |s| s.parse().unwrap());\n"
+            "    for k in start..counts[u] {\n"
             "        let line = std::panic::catch_unwind(|| run(k)).unwrap_or_else(|_| \" PANIC\".to_string());\n"
             "        println!(\"{} |{}\", line, k);\n"
             "    }\n"
@@ -1264,6 +1266,26 @@ def _run_c_oracle(c_binary, index, total, work, *, stop_early=True):
     return c_lines, undefined, state
 
 
+def _run_rust(rust_binary, index, total, work, *, timeout) -> dict[int, str]:
+    """Output of each case, restarting after a deliberate abort or exit: the
+    same termination as the C oracle's PANIC. A crash (stack overflow, failed
+    allocation, other signals) or a timeout ends the run."""
+    lines: dict[int, str] = {}
+    start = 0
+    while start < total:
+        run = run_command([str(rust_binary), str(index), str(start)], work, timeout=timeout)
+        got = _parse_lines(run.stdout)
+        lines.update(got)
+        crashed = "has overflowed its stack" in run.stderr or "memory allocation of" in run.stderr
+        code = run.exit_code
+        if run.status == "passed" or code is None or crashed or not (code > 0 or code == -signal.SIGABRT):
+            break
+        last = max([k for k in got if k >= start], default=start - 1)
+        lines[last + 1] = "PANIC"
+        start = last + 2
+    return lines
+
+
 def _compare(index, spec, c_binary, rust_binary, work, seed) -> UnitBehavior:
     total = len(spec.values)
     result = UnitBehavior(spec.plan.unit_id, spec.function.name, "failed", cases=total, seed=seed)
@@ -1292,8 +1314,7 @@ def _compare(index, spec, c_binary, rust_binary, work, seed) -> UnitBehavior:
             f"{len(undefined)}/{total} inputs"
         )
         return result
-    rust = run_command([str(rust_binary), str(index)], work, timeout=120)
-    rust_lines = {key: value.strip() for key, value in _parse_lines(rust.stdout).items()}
+    rust_lines = _run_rust(rust_binary, index, total, work, timeout=120)
     for k in defined:
         if rust_lines.get(k) == c_lines[k]:
             result.matched += 1

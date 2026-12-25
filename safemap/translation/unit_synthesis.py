@@ -485,7 +485,7 @@ def behavior_feedback(behavior) -> str:
         f"C output:    {mismatch['c']}\n"
         f"Rust output: {mismatch['rust']}\n"
         "Outputs list the return value, then every value written through a "
-        "mutable argument; PANIC means the C program aborted."
+        "mutable argument; PANIC means the program aborted or panicked."
     )
 
 

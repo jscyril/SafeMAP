@@ -1,0 +1,76 @@
+# v3 held-out evaluation (research/V3_EVALUATION_PROTOCOL.md), sealed by
+# research/implementation_freeze_v3.json. Modes: draft_repair (SafeMAP), best_of_drafts (control), llm_only (direct LLM, no tools), three times each; c2rust_only once.
+# Same settings as the development run (research/v3_development_sonnet55.yaml) except the corpus and the
+# frozen LLM-written inputs, generated once before any translation.
+project:
+  name: v4-development
+  input: external_corpus/v3_heldout/projects
+
+translation:
+  mode: safemap_guided
+  engine: unit
+  handle_sequences: true
+  unit_bundles: true
+  prompt_guidance: true
+  use_c2rust: false
+  use_llm: true
+  use_static_guidance: true
+  use_pointer_roles: true
+  use_safe_signatures: true
+  use_dependency_grouping: true
+  use_idiom_plans: true
+  use_validation_feedback: true
+  forbid_unsafe: true
+  allow_c2rust_fallback_as_success: false
+  max_units: null
+  max_repair_attempts: 3
+  max_behavior_retries: 2
+  behavior_samples: 3
+  sample_temperature: 0.7
+  direct_llm_max_c_loc: 5000
+  automatic_confidence_threshold: 0.75
+
+eligibility:
+  reject_unknown_pointers: true
+  reject_unresolved_aliasing: true
+  reject_unions: true
+  reject_function_pointers: true
+  reject_inline_asm: true
+
+llm:
+  # Claude Code CLI in a bubblewrap sandbox, no tools (safemap/llm/client.py,
+  # ClaudeCodeClient): the model sees only SafeMAP's prompts. Temperature and
+  # max_tokens cannot be set through the CLI. No fallbacks: one pinned model.
+  provider: claude_code
+  model: claude-sonnet-5-5
+  effort: medium  # pinned: the CLI default could change during a run
+  timeout_seconds: 1200
+  # The direct lane answers with a whole library in one reply.
+  direct_timeout_seconds: 3600
+  api_key_env: UNUSED
+validation:
+  run_cargo_check: true
+  run_tests: true
+  run_clippy: false  # v4: acceptance is safe Rust that compiles and behaves like the C; lint is reported apart
+  run_miri: false
+  run_differential_tests: true
+  extra_inputs: research/v3_heldout_llm_inputs.json
+  run_c_sanitizers: true
+  differential_test_inputs: 1000
+  seed: 20260728
+  timeout_seconds: 180
+
+repair:
+  enabled: true
+  max_iterations: 3
+  forbid_unsafe: true
+
+metrics:
+  count_unsafe: true
+  count_raw_pointers: true
+  count_clippy_warnings: true
+
+reporting:
+  write_markdown: true
+  write_json: true
+  write_csv: true

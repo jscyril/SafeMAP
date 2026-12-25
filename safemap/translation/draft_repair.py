@@ -12,6 +12,7 @@ class DraftScore:
     """What the feedback tests (never the acceptance inputs) say about a file."""
     passed: int
     problems: list[str] = field(default_factory=list)  # what a repair could fix
+    compiles: bool = True
 
 
 REPAIR_PROMPT = """{task}
@@ -38,7 +39,8 @@ def draft_and_repair(task: str, ask, parse, score, store: ArtifactStore, *, call
     `parse(text)` a Rust file or ValueError, `score(rust, label)` a DraftScore.
     With `repair`, every call after the first usable draft sends the best file
     back with its problems; otherwise each call is an independent draft. A file
-    replaces the best one only if more units pass."""
+    replaces the best one only if more units pass; while nothing passes, a repair
+    replaces it unless it stops compiling, so the next call sees the new problems."""
     best = best_score = None
     history = []
     for number in range(calls):
@@ -59,7 +61,9 @@ def draft_and_repair(task: str, ask, parse, score, store: ArtifactStore, *, call
         if rust is not None:
             result = score(rust, label)
             entry.update(passed=result.passed, problems=len(result.problems))
-            if best is None or result.passed > best_score.passed:
+            if best is None or result.passed > best_score.passed or (
+                repairing and best_score.passed == result.passed == 0 and result.compiles >= best_score.compiles
+            ):
                 best, best_score, entry["kept"] = rust, result, True
         store.write_json("synthesis/drafts.json", history)
     if best is None:

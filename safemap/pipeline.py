@@ -861,7 +861,10 @@ def _draft_scorer(project, analysis, units, contract, store: ArtifactStore, conf
                 problems.append("Missing, or not public with exactly this signature:\n" + "\n".join(signatures))
             elif behavior is not None and behavior.status == "failed" and behavior.first_mismatch:
                 problems.append(f"`{plan.function}`: {feedback_for(plan, behavior)}")
-        return DraftScore(sum(item.status == "passed" for item in behaviors.values()), problems)
+        return DraftScore(
+            sum(item.status == "passed" for item in behaviors.values()), problems,
+            compiles=validation.compile.status == "passed",
+        )
     return score
 
 
