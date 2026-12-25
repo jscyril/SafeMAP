@@ -1,0 +1,206 @@
+{
+  "run": "/mnt/data/college/research/SafeMAP_versions/v3/raw_runs/heldout_safemap_run1/draft_repair/.safemap/runs/20261224T211709Z-v3-heldout-a81fd1eb",
+  "cases": 300,
+  "guided": true,
+  "extra_inputs": "research/v3_heldout_llm_inputs.json",
+  "units": [
+    {
+      "unit_id": "unit_0",
+      "function": "geohash_decode",
+      "mutants": [
+        {
+          "mutant": "literal:55->56@1000",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:54->55@899",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:0->1@551",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "arithmetic:+->-@944",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:54->55@970",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:1->2@530",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "arithmetic:+->-@194",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "arithmetic:-->+@888",
+          "result": "killed",
+          "status": "failed"
+        }
+      ],
+      "killed": 8,
+      "compiled_mutants": 8
+    },
+    {
+      "unit_id": "unit_1",
+      "function": "geohash_latitude_bits",
+      "mutants": [
+        {
+          "mutant": "literal:5->6@24",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:2->3@20",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "arithmetic:+->-@26",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:2->3@47",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:2->3@43",
+          "result": "killed",
+          "status": "failed"
+        }
+      ],
+      "killed": 5,
+      "compiled_mutants": 5
+    },
+    {
+      "unit_id": "unit_2",
+      "function": "geohash_longitude_bits",
+      "mutants": [
+        {
+          "mutant": "literal:5->6@24",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:2->3@20",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "arithmetic:+->-@26",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:3->4@47",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:2->3@43",
+          "result": "killed",
+          "status": "failed"
+        }
+      ],
+      "killed": 5,
+      "compiled_mutants": 5
+    },
+    {
+      "unit_id": "unit_4",
+      "function": "geohash_spread_bits",
+      "mutants": [
+        {
+          "mutant": "literal:4->5@130",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:8->9@85",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:2->3@175",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:1->2@220",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:16->17@39",
+          "result": "survived",
+          "status": "passed"
+        }
+      ],
+      "killed": 4,
+      "compiled_mutants": 5
+    },
+    {
+      "unit_id": "unit_3",
+      "function": "geohash_bounds",
+      "mutants": [
+        {
+          "mutant": "arithmetic:+->-@681",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "boolean:false->true@242",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "arithmetic:-->+@642",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:21->22@55",
+          "result": "survived",
+          "status": "passed"
+        },
+        {
+          "mutant": "boolean:false->true@361",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "arithmetic:-->+@719",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "arithmetic:+->-@757",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "boolean:true->false@781",
+          "result": "killed",
+          "status": "failed"
+        }
+      ],
+      "killed": 7,
+      "compiled_mutants": 8
+    }
+  ],
+  "killed": 29,
+  "compiled_mutants": 31,
+  "mutation_score": 0.9354838709677419
+}

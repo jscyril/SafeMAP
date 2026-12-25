@@ -1,0 +1,198 @@
+{
+ "6523ed3dc52fcb58:serialOpen": {
+  "edges": 7,
+  "edges_after": 7,
+  "edges_before": 2,
+  "errors": [],
+  "function": "serialOpen",
+  "inputs": [
+   {
+    "baud": 9600,
+    "port": "/dev/null"
+   },
+   {
+    "baud": 19200,
+    "port": "/dev/null"
+   },
+   {
+    "baud": 38400,
+    "port": "/dev/null"
+   },
+   {
+    "baud": 115200,
+    "port": "/dev/null"
+   },
+   {
+    "baud": 0,
+    "port": "/dev/null"
+   }
+  ],
+  "models": [
+   "claude-sonnet-5-5"
+  ],
+  "signature": "pub fn serialOpen(port: &str, baud: u32) -> i32"
+ },
+ "c460e06fce1e39c2:replace_str": {
+  "edges": 11,
+  "edges_after": 3,
+  "edges_before": 3,
+  "errors": [],
+  "function": "replace_str",
+  "inputs": [],
+  "models": [
+   "claude-sonnet-5-5"
+  ],
+  "signature": "pub fn replace_str(strbuf: &mut i8, strold: Option<&mut i8>, strnew: Option<&str>) -> Option<String>"
+ },
+ "c460e06fce1e39c2:strdup": {
+  "edges": 3,
+  "edges_after": 2,
+  "edges_before": 2,
+  "errors": [],
+  "function": "strdup",
+  "inputs": [],
+  "models": [
+   "claude-sonnet-5-5"
+  ],
+  "signature": "pub fn strdup(str: &str) -> Option<String>"
+ },
+ "eab8d005e6787f3e:okj_count_array_elements": {
+  "edges": 24,
+  "edges_after": 22,
+  "edges_before": 19,
+  "errors": [],
+  "function": "okj_count_array_elements",
+  "inputs": [
+   {
+    "end": "",
+    "start": "[\"a,b\",\"c\"]"
+   },
+   {
+    "end": "",
+    "start": "[{\"a\":1,\"b\":2},{\"c\":3}]"
+   },
+   {
+    "end": "",
+    "start": "[1,[2,[3,[4,5]]],6]"
+   }
+  ],
+  "models": [
+   "claude-sonnet-5-5"
+  ],
+  "signature": "pub fn okj_count_array_elements(start: &str, end: &str) -> u16"
+ },
+ "eab8d005e6787f3e:okj_count_object_members": {
+  "edges": 14,
+  "edges_after": 12,
+  "edges_before": 2,
+  "errors": [],
+  "function": "okj_count_object_members",
+  "inputs": [
+   {
+    "end": "x",
+    "start": "{\"a\":1}"
+   },
+   {
+    "end": "}",
+    "start": "{\"a\":{\"b\":1,\"c\":2},\"d\":3}"
+   },
+   {
+    "end": "]",
+    "start": "{\"a\":[1,2,{\"x\":1}],\"b\":2}"
+   }
+  ],
+  "models": [
+   "claude-sonnet-5-5"
+  ],
+  "signature": "pub fn okj_count_object_members(start: &str, end: &str) -> u16"
+ },
+ "eab8d005e6787f3e:okj_measure_container": {
+  "edges": 23,
+  "edges_after": 17,
+  "edges_before": 13,
+  "errors": [],
+  "function": "okj_measure_container",
+  "inputs": [
+   {
+    "end": "{}",
+    "start": "{\"a\":\"b\"}"
+   },
+   {
+    "end": "\"",
+    "start": "[\"a\\\"b\"]"
+   }
+  ],
+  "models": [
+   "claude-sonnet-5-5"
+  ],
+  "signature": "pub fn okj_measure_container(start: &str, end: &str) -> u16"
+ },
+ "eab8d005e6787f3e:okj_skip_string": {
+  "edges": 10,
+  "edges_after": 6,
+  "edges_before": 6,
+  "errors": [],
+  "function": "okj_skip_string",
+  "inputs": [],
+  "models": [
+   "claude-sonnet-5-5"
+  ],
+  "signature": "pub fn okj_skip_string(p: &str, end: &str) -> Option<String>"
+ },
+ "f70a8bc87130406a:sgp4__format_tle_exp": {
+  "edges": 4,
+  "edges_after": 3,
+  "edges_before": 3,
+  "errors": [],
+  "function": "sgp4__format_tle_exp",
+  "inputs": [],
+  "models": [
+   "claude-sonnet-5-5"
+  ],
+  "signature": "pub fn sgp4__format_tle_exp(value: f64, buf: &mut String) -> ()"
+ },
+ "f70a8bc87130406a:sgp4_gmst": {
+  "edges": 3,
+  "edges_after": 3,
+  "edges_before": 2,
+  "errors": [],
+  "function": "sgp4_gmst",
+  "inputs": [
+   {
+    "jd": 2451545.0
+   }
+  ],
+  "models": [
+   "claude-sonnet-5-5"
+  ],
+  "signature": "pub fn sgp4_gmst(jd: f64) -> f64"
+ },
+ "f70a8bc87130406a:sgp4_gstime": {
+  "edges": 3,
+  "edges_after": 3,
+  "edges_before": 2,
+  "errors": [],
+  "function": "sgp4_gstime",
+  "inputs": [
+   {
+    "jdut1": 2451545.0
+   }
+  ],
+  "models": [
+   "claude-sonnet-5-5"
+  ],
+  "signature": "pub fn sgp4_gstime(jdut1: f64) -> f64"
+ },
+ "f70a8bc87130406a:sgp4_vec3_normalize": {
+  "edges": 3,
+  "edges_after": 2,
+  "edges_before": 2,
+  "errors": [],
+  "function": "sgp4_vec3_normalize",
+  "inputs": [],
+  "models": [
+   "claude-sonnet-5-5"
+  ],
+  "signature": "pub fn sgp4_vec3_normalize(v: &sgp4_vec3, result: &mut sgp4_vec3) -> ()"
+ }
+}

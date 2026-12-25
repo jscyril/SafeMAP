@@ -1,0 +1,34 @@
+{
+  "run": "/mnt/data/college/research/SafeMAP_versions/v3/raw_runs/heldout_safemap_run1/draft_repair/.safemap/runs/20261224T211356Z-v3-heldout-2776b4fd",
+  "cases": 300,
+  "guided": true,
+  "extra_inputs": "research/v3_heldout_llm_inputs.json",
+  "units": [
+    {
+      "unit_id": "unit_0",
+      "function": "set_color",
+      "mutants": [
+        {
+          "mutant": "logical:&&->||@160",
+          "result": "survived",
+          "status": "passed"
+        },
+        {
+          "mutant": "relational:==->!=@176",
+          "result": "survived",
+          "status": "passed"
+        },
+        {
+          "mutant": "relational:==->!=@153",
+          "result": "survived",
+          "status": "passed"
+        }
+      ],
+      "killed": 0,
+      "compiled_mutants": 3
+    }
+  ],
+  "killed": 0,
+  "compiled_mutants": 3,
+  "mutation_score": 0.0
+}

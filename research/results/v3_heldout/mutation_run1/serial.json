@@ -1,0 +1,59 @@
+{
+  "run": "/mnt/data/college/research/SafeMAP_versions/v3/raw_runs/heldout_safemap_run1/draft_repair/.safemap/runs/20261224T213635Z-v3-heldout-776430dc",
+  "cases": 300,
+  "guided": true,
+  "extra_inputs": "research/v3_heldout_llm_inputs.json",
+  "units": [
+    {
+      "unit_id": "unit_3",
+      "function": "serialOpen",
+      "mutants": [
+        {
+          "mutant": "literal:1->2@497",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:115200->115201@345",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "boolean:true->false@55",
+          "result": "survived",
+          "status": "passed"
+        },
+        {
+          "mutant": "literal:9600->9601@322",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:19200->19201@329",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:1->2@276",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:38400->38401@337",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "boolean:true->false@76",
+          "result": "survived",
+          "status": "passed"
+        }
+      ],
+      "killed": 6,
+      "compiled_mutants": 8
+    }
+  ],
+  "killed": 6,
+  "compiled_mutants": 8,
+  "mutation_score": 0.75
+}

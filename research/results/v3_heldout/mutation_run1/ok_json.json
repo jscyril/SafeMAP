@@ -1,0 +1,424 @@
+{
+  "run": "/mnt/data/college/research/SafeMAP_versions/v3/raw_runs/heldout_safemap_run1/draft_repair/.safemap/runs/20261224T212149Z-v3-heldout-b4b5302b",
+  "cases": 300,
+  "guided": true,
+  "extra_inputs": "research/v3_heldout_llm_inputs.json",
+  "units": [
+    {
+      "unit_id": "unit_10",
+      "function": "okj_measure_container",
+      "mutants": [
+        {
+          "mutant": "literal:1->2@478",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "relational:==->!=@331",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:0->1@173",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "relational:==->!=@425",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:0->1@115",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:1->2@513",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "relational:==->!=@412",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "relational:==->!=@537",
+          "result": "killed",
+          "status": "failed"
+        }
+      ],
+      "killed": 8,
+      "compiled_mutants": 8
+    },
+    {
+      "unit_id": "unit_8",
+      "function": "okj_match",
+      "mutants": [
+        {
+          "mutant": "relational:==->!=@331",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:0->1@265",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:1->2@394",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:0->1@371",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "relational:==->!=@239",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:0->1@242",
+          "result": "survived",
+          "status": "passed"
+        }
+      ],
+      "killed": 5,
+      "compiled_mutants": 6
+    },
+    {
+      "unit_id": "unit_1",
+      "function": "okj_is_whitespace",
+      "mutants": [
+        {
+          "mutant": "logical:||->&&@22",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "logical:||->&&@42",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "logical:||->&&@62",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "relational:==->!=@67",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "relational:==->!=@8",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "relational:==->!=@27",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "relational:==->!=@47",
+          "result": "killed",
+          "status": "failed"
+        }
+      ],
+      "killed": 7,
+      "compiled_mutants": 7
+    },
+    {
+      "unit_id": "unit_20",
+      "function": "okj_is_digit",
+      "mutants": [
+        {
+          "mutant": "literal:9->10@32",
+          "result": "stillborn"
+        },
+        {
+          "mutant": "relational:>=->>@8",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:0->1@13",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "logical:&&->||@22",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "relational:<=-><@27",
+          "result": "killed",
+          "status": "failed"
+        }
+      ],
+      "killed": 4,
+      "compiled_mutants": 4
+    },
+    {
+      "unit_id": "unit_21",
+      "function": "okj_is_hex_digit",
+      "mutants": [
+        {
+          "mutant": "relational:>=->>@9",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "logical:&&->||@23",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "logical:||->&&@99",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "logical:||->&&@51",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "relational:>=->>@57",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "logical:&&->||@71",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:9->10@33",
+          "result": "stillborn"
+        },
+        {
+          "mutant": "relational:>=->>@105",
+          "result": "killed",
+          "status": "failed"
+        }
+      ],
+      "killed": 7,
+      "compiled_mutants": 7
+    },
+    {
+      "unit_id": "unit_22",
+      "function": "okj_is_utf8_continuation",
+      "mutants": [
+        {
+          "mutant": "relational:==->!=@20",
+          "result": "killed",
+          "status": "failed"
+        }
+      ],
+      "killed": 1,
+      "compiled_mutants": 1
+    },
+    {
+      "unit_id": "unit_25",
+      "function": "okj_validate_utf8_sequence",
+      "mutants": [
+        {
+          "mutant": "literal:0->1@435",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "relational:!=->==@346",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:0->1@258",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:3->4@461",
+          "result": "survived",
+          "status": "passed"
+        },
+        {
+          "mutant": "literal:2->3@419",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:0->1@911",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "arithmetic:+->-@515",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:0->1@1051",
+          "result": "killed",
+          "status": "failed"
+        }
+      ],
+      "killed": 7,
+      "compiled_mutants": 8
+    },
+    {
+      "unit_id": "unit_3",
+      "function": "okj_count_array_elements",
+      "mutants": [
+        {
+          "mutant": "logical:&&->||@772",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:1->2@152",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "boolean:false->true@178",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "relational:==->!=@675",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "relational:==->!=@781",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "relational:==->!=@469",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "logical:&&->||@352",
+          "result": "survived",
+          "status": "passed"
+        },
+        {
+          "mutant": "relational:<-><=@201",
+          "result": "survived",
+          "status": "passed"
+        }
+      ],
+      "killed": 6,
+      "compiled_mutants": 8
+    },
+    {
+      "unit_id": "unit_6",
+      "function": "okj_count_object_members",
+      "mutants": [
+        {
+          "mutant": "literal:1->2@152",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "literal:1->2@652",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "relational:==->!=@538",
+          "result": "survived",
+          "status": "passed"
+        },
+        {
+          "mutant": "logical:&&->||@181",
+          "result": "survived",
+          "status": "passed"
+        },
+        {
+          "mutant": "relational:==->!=@334",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "relational:==->!=@78",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "logical:||->&&@444",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "relational:==->!=@436",
+          "result": "killed",
+          "status": "failed"
+        }
+      ],
+      "killed": 6,
+      "compiled_mutants": 8
+    },
+    {
+      "unit_id": "unit_23",
+      "function": "okj_is_value_terminator",
+      "mutants": [
+        {
+          "mutant": "literal:0->1@97",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "relational:!=->==@94",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "relational:==->!=@37",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "logical:||->&&@70",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "logical:||->&&@51",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "logical:||->&&@13",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "relational:==->!=@56",
+          "result": "killed",
+          "status": "failed"
+        },
+        {
+          "mutant": "logical:||->&&@32",
+          "result": "killed",
+          "status": "failed"
+        }
+      ],
+      "killed": 8,
+      "compiled_mutants": 8
+    }
+  ],
+  "killed": 59,
+  "compiled_mutants": 65,
+  "mutation_score": 0.9076923076923077
+}

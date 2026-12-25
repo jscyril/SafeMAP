@@ -1,0 +1,25 @@
+{
+  "run": "/mnt/data/college/research/SafeMAP_versions/v3/raw_runs/heldout_safemap_run1/draft_repair/.safemap/runs/20261224T213018Z-v3-heldout-c34fa9f2",
+  "cases": 300,
+  "guided": true,
+  "extra_inputs": "research/v3_heldout_llm_inputs.json",
+  "units": [
+    {
+      "unit_id": "unit_16",
+      "function": "strdup",
+      "mutants": [],
+      "killed": 0,
+      "compiled_mutants": 0
+    },
+    {
+      "unit_id": "unit_10",
+      "function": "progress_free",
+      "mutants": [],
+      "killed": 0,
+      "compiled_mutants": 0
+    }
+  ],
+  "killed": 0,
+  "compiled_mutants": 0,
+  "mutation_score": null
+}

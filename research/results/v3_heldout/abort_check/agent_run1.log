@@ -1,0 +1,1 @@
+agent_run1 abort->panic (2 calls) ['e4c_acquire', 'e4c_dispose', 'e4c_finally', 'e4c_is_uncaught', 'e4c_next', 'e4c_try', 'panic', 'print_debug_info']

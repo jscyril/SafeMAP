@@ -1,0 +1,18 @@
+{
+  "run": "/mnt/data/college/research/SafeMAP_versions/v3/raw_runs/heldout_safemap_run1/draft_repair/.safemap/runs/20261224T212052Z-v3-heldout-c8d6f506",
+  "cases": 300,
+  "guided": true,
+  "extra_inputs": "research/v3_heldout_llm_inputs.json",
+  "units": [
+    {
+      "unit_id": "unit_44",
+      "function": "Usage",
+      "mutants": [],
+      "killed": 0,
+      "compiled_mutants": 0
+    }
+  ],
+  "killed": 0,
+  "compiled_mutants": 0,
+  "mutation_score": null
+}
