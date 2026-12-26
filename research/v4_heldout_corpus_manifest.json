@@ -1,0 +1,933 @@
+{
+ "corpus_schema_version": "safemap.heldout_corpus.v4",
+ "execution_status": "selected, not sealed",
+ "protocol": "research/V4_EVALUATION_PROTOCOL.md",
+ "function_selection": "Retain every function definition in each listed production C source file; do not filter by SafeMAP outcome.",
+ "selection": "GitHub search, shuffled with random.Random(20261225) and screened in order by scripts/screen_v4_corpus.py until 30 owners qualified.",
+ "projects": [
+  {
+   "files": [
+    {
+     "lines": 186,
+     "path": "cayenne_lpp.c",
+     "role": "production_source",
+     "sha256": "b53eb19405e788e29f788a077dd14f1cdc8a642ea0128fccf450ca51f03a3b49"
+    },
+    {
+     "lines": 219,
+     "path": "cayenne_lpp.h",
+     "role": "production_header",
+     "sha256": "f04869d219b85206534af3b36dceb84571994c10c3a3cb8f8efdc161c4725ed3"
+    },
+    {
+     "lines": 511,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "e5ee13286c857fbfbce4b621ef60e9493af6cfd9ad29cf877df3312226b1a375"
+    }
+   ],
+   "license": "LGPL",
+   "name": "cayenne-lpp",
+   "repository": "https://github.com/aabadie/cayenne-lpp.git",
+   "revision": "0692307accf3f5b7e4ab455ae1f66a09198c7343"
+  },
+  {
+   "files": [
+    {
+     "lines": 1347,
+     "path": "minfft.c",
+     "role": "production_source",
+     "sha256": "b5013498e22b5a4b23069a0e850fce5267b1b8832ea67dcfa81a15517f75b582"
+    },
+    {
+     "lines": 69,
+     "path": "minfft.h",
+     "role": "production_header",
+     "sha256": "7a1a7c071d6791bf8ead36871ccb13f0efd286ad25ba8b1753709b2da5192f07"
+    },
+    {
+     "lines": 21,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "058b7156b83b3eeb5bacb66d0a98e646957457c0da49529ece0080f08d30a26d"
+    }
+   ],
+   "license": "MIT",
+   "name": "minfft",
+   "repository": "https://github.com/aimukhin/minfft.git",
+   "revision": "da1e3115e9d0c93ec8a2d30ce0276afebd057fec"
+  },
+  {
+   "files": [
+    {
+     "lines": 638,
+     "path": "src/libnms.c",
+     "role": "production_source",
+     "sha256": "96eed94baf0229ef384ebc7a0473c0e7f08bf21319855ef27f82c7aa1935e380"
+    },
+    {
+     "lines": 20,
+     "path": "src/nms.h",
+     "role": "production_header",
+     "sha256": "c6a1a7c26273a1f2bae53d154ff83a445ab2bd9048088e54e6314912c729e82a"
+    },
+    {
+     "lines": 21,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "443f702b1e9cc415208aac70262b0bfd7586b9d0d4a83df283c8a6e06fd5f95e"
+    }
+   ],
+   "license": "MIT",
+   "name": "libnms",
+   "repository": "https://github.com/bartobri/libnms.git",
+   "revision": "d32dbf7df9115a702b46b92d5269c2250b45d496"
+  },
+  {
+   "files": [
+    {
+     "lines": 2333,
+     "path": "src/picojpeg.c",
+     "role": "production_source",
+     "sha256": "6c6ebffbf0f39a82efb9e4ff91171631e13eb5794b1e2fbff7225f24840541f2"
+    },
+    {
+     "lines": 159,
+     "path": "src/JPEGDecoder.h",
+     "role": "production_header",
+     "sha256": "4e754c515208af56084825cea926e2ad3ab40ded73f727604277737e7392782d"
+    },
+    {
+     "lines": 42,
+     "path": "src/User_Config.h",
+     "role": "production_header",
+     "sha256": "d4e50e3a17279924e6195bab46b611d5a0645e987d714e76d98892d0b315cd87"
+    },
+    {
+     "lines": 129,
+     "path": "src/picojpeg.h",
+     "role": "production_header",
+     "sha256": "58e2a0f28f64d292d6e01f06ab582139933a95aed39df731c3d5804752d3ef11"
+    },
+    {
+     "lines": 36,
+     "path": "license.txt",
+     "role": "license",
+     "sha256": "cb87a3f073ae12e6cfad42f32aa580a64709804659b8c348319e3f2eed14b638"
+    }
+   ],
+   "license": "MIT",
+   "name": "JPEGDecoder",
+   "repository": "https://github.com/Bodmer/JPEGDecoder.git",
+   "revision": "bba81c89769671fcea60cbe4585ee5478062239c"
+  },
+  {
+   "files": [
+    {
+     "lines": 1848,
+     "path": "src/bme68x/bme68x.c",
+     "role": "production_source",
+     "sha256": "2e01ad36cf3d8c53150adb1a5665705d87d5b7f84ad83118c5cde8e6ac67c5cd"
+    },
+    {
+     "lines": 323,
+     "path": "src/bme68x/bme68x.h",
+     "role": "production_header",
+     "sha256": "bbe885b947fe6cc9056a80511f147a019d5e074d3f723f51a47a793451e30971"
+    },
+    {
+     "lines": 972,
+     "path": "src/bme68x/bme68x_defs.h",
+     "role": "production_header",
+     "sha256": "d0a6a768dd10b02a3c1d0afcb33e2894a0296e53dbc62a915a40c33302b528ce"
+    },
+    {
+     "lines": 253,
+     "path": "src/bsec.h",
+     "role": "production_header",
+     "sha256": "737a71f8053b4b3e5a1aafe95559fdfc3798a3d204eb719237e63e5d28d4cb26"
+    },
+    {
+     "lines": 36,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "62c7ae8b9c5edb61c25d1079a097fbed3e4ac24d87a7f6aac36ea1ffda8ec1d6"
+    }
+   ],
+   "license": "BSD-3-Clause (bme68x)",
+   "name": "BSEC-Arduino-library",
+   "repository": "https://github.com/boschsensortec/BSEC-Arduino-library.git",
+   "revision": "21213272be0fcb8f6d886089b38068b1ae25c3de"
+  },
+  {
+   "files": [
+    {
+     "lines": 2379,
+     "path": "toml.c",
+     "role": "production_source",
+     "sha256": "c5f644f48ce9ed40996778215e874292a80da616e81f608b1759ae1fc092c723"
+    },
+    {
+     "lines": 171,
+     "path": "toml.h",
+     "role": "production_header",
+     "sha256": "f879f064c4d94ddbe1225360c0671a516ded8d4069e3a7ec67866d26b939f2dc"
+    },
+    {
+     "lines": 21,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "8f47d23277440123e9ebf403f6887e09c1f7cfe39381b87d541a976997fb566b"
+    }
+   ],
+   "license": "MIT",
+   "name": "tomlcpp",
+   "repository": "https://github.com/cktan/tomlcpp.git",
+   "revision": "4212f1fccf530e276a2e1b63d3f99fbfb84e86a4"
+  },
+  {
+   "files": [
+    {
+     "lines": 192,
+     "path": "coroutine.c",
+     "role": "production_source",
+     "sha256": "431b2ab8630e7dec03d3cbb62bbc90ff28e9e05cad4ace8b82555987102d151e"
+    },
+    {
+     "lines": 22,
+     "path": "coroutine.h",
+     "role": "production_header",
+     "sha256": "a504263c54c194af6b5b4f30547be86203de322c684fa30cffc7489ad0adbfb5"
+    },
+    {
+     "lines": 20,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "52196321475d32a351b36552e961b23ef1331a8514f5313da1c8ad829a707194"
+    }
+   ],
+   "license": "MIT",
+   "name": "coroutine",
+   "repository": "https://github.com/cloudwu/coroutine.git",
+   "revision": "a6263031e6ee3d3e10e613f0c0c3af886465170e"
+  },
+  {
+   "files": [
+    {
+     "lines": 498,
+     "path": "src/vldmail.c",
+     "role": "production_source",
+     "sha256": "741ead27e2e3a08c16c56eab4fb05aa20e4072db5e1e3a5b26813ebaa271931e"
+    },
+    {
+     "lines": 41,
+     "path": "src/vldmail.h",
+     "role": "production_header",
+     "sha256": "03d260e7f6cfd7ab002112dacdcf2c8be0d294d0c17526cfa7334705b1756f24"
+    },
+    {
+     "lines": 16,
+     "path": "COPYING",
+     "role": "license",
+     "sha256": "a179b1d752cb8cabc326da785663ecec5946e77800b6842d4a2a636f645fe779"
+    }
+   ],
+   "license": "MIT",
+   "name": "libvldmail",
+   "repository": "https://github.com/dertuxmalwieder/libvldmail.git",
+   "revision": "887c71a745813917329c9c0d53391a8936a61c64"
+  },
+  {
+   "files": [
+    {
+     "lines": 1312,
+     "path": "yuv_rgb.c",
+     "role": "production_source",
+     "sha256": "47bb861241e627ab81fd079807c4325a435a3edf634bc52dc9b62e9dbc06c3da"
+    },
+    {
+     "lines": 155,
+     "path": "yuv_rgb.h",
+     "role": "production_header",
+     "sha256": "9dd3ac11654d77374286e8cfa4492a1c48dfe0b009f35d498c7a9e8eae494342"
+    },
+    {
+     "lines": 27,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "f7d74004cc75778cae46c5f0139f244d67c07ef64cf51937e8272352197dcb18"
+    }
+   ],
+   "license": "BSD",
+   "name": "yuv2rgb",
+   "repository": "https://github.com/descampsa/yuv2rgb.git",
+   "revision": "ee78934c8d542e8402bcb6eef7259217a6f859bc"
+  },
+  {
+   "files": [
+    {
+     "lines": 163,
+     "path": "signal_recovery.c",
+     "role": "production_source",
+     "sha256": "efaa1495f91cef402b4d5809e53869be887ede5ed349fa9791587fcd2aab414a"
+    },
+    {
+     "lines": 99,
+     "path": "signal_recovery.h",
+     "role": "production_header",
+     "sha256": "624d642e5c085ad60415ed1b215af4ba92e5e6d5e92fa835802f6979ca8e01a7"
+    },
+    {
+     "lines": 201,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "283ea6cc2997a1a70da0049e09adf9317bb60ca1b51279b65196b83a69e1996b"
+    }
+   ],
+   "license": "Apache-2.0",
+   "name": "SignalRecovery",
+   "repository": "https://github.com/dhatbj/SignalRecovery.git",
+   "revision": "5a6c50177672645395b3e058cf902ba418de190d"
+  },
+  {
+   "files": [
+    {
+     "lines": 312,
+     "path": "waive.c",
+     "role": "production_source",
+     "sha256": "fcd09587442fa77ce319fad001a87eae155ea2948c4233db079f918c812ceb1b"
+    },
+    {
+     "lines": 43,
+     "path": "waive.h",
+     "role": "production_header",
+     "sha256": "938e5c0b6294f11ca0d99d439128ebdbeaf23cf1b781655b3a8fc97b3e822b20"
+    },
+    {
+     "lines": 19,
+     "path": "COPYING",
+     "role": "license",
+     "sha256": "12c5a0b95d225a2f989ebf20653e943b58407e1c57a1ba87f263e931d80d1436"
+    }
+   ],
+   "license": "MIT",
+   "name": "libwaive",
+   "repository": "https://github.com/dimkr/libwaive.git",
+   "revision": "cdf7c1688dd13e86edd3536b9885b790b0f552e4"
+  },
+  {
+   "files": [
+    {
+     "lines": 733,
+     "path": "hash_drbg.c",
+     "role": "production_source",
+     "sha256": "dc0d82e84a56f9b82797672a1c5048649490c7ac3387da732fd876dfa52df2e5"
+    },
+    {
+     "lines": 185,
+     "path": "hash_drbg.h",
+     "role": "production_header",
+     "sha256": "423dbd9edd36bb4f2f2e11fc4ce72aef346aa8418b26bc4a6578551e4b6e7580"
+    },
+    {
+     "lines": 20,
+     "path": "hash_drbg_error_codes.h",
+     "role": "production_header",
+     "sha256": "d43d3720b65bd5a3e87567bf8e295ac1c91fdf444bbc9734b92606eb023d12ee"
+    },
+    {
+     "lines": 68,
+     "path": "test_hash_drbg.h",
+     "role": "production_header",
+     "sha256": "508eff224a4768aea1b7232ec98a6df17443e993bca87280e7d66b7d67551a8e"
+    },
+    {
+     "lines": 21,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "51b0f525bc09834e807758b9c43b721f05b5fb3c4183c37fe4c75cd6b4f756d2"
+    }
+   ],
+   "license": "MIT",
+   "name": "Hash-DRBG",
+   "repository": "https://github.com/greendow/Hash-DRBG.git",
+   "revision": "2411fa9d0de81c69dce2a48555c30298253db15d"
+  },
+  {
+   "files": [
+    {
+     "lines": 1770,
+     "path": "demos/glad/src/glad.c",
+     "role": "production_source",
+     "sha256": "771cef7e4c7a88c4744ea2b7cf6a3196965355e2ccd3a34b04ca883a97f5ee33"
+    },
+    {
+     "lines": 282,
+     "path": "demos/glad/include/KHR/khrplatform.h",
+     "role": "production_header",
+     "sha256": "7631de0f2ce64747bfd893486eaa41aa08b9e8c5e5c6501b81c045c6ebf04b2a"
+    },
+    {
+     "lines": 3623,
+     "path": "demos/glad/include/glad/glad.h",
+     "role": "production_header",
+     "sha256": "abda8207e08c137307f946694df5ab36ec7c9037f16fd04ef434b6c4f5017655"
+    },
+    {
+     "lines": 125,
+     "path": "st_generate_cube.h",
+     "role": "production_header",
+     "sha256": "936efeba0050bc1b9a7281625325353ff8a296a9e89f2cf892c13914de540921"
+    },
+    {
+     "lines": 73,
+     "path": "st_generate_quad.h",
+     "role": "production_header",
+     "sha256": "8741a895149d1d87fe2333c30ec5ce2ac36937c843c7f5f73ce39a914dd9f410"
+    },
+    {
+     "lines": 398,
+     "path": "st_generate_sphere.h",
+     "role": "production_header",
+     "sha256": "09cf3c4f1bbb0228fc907bd805a94633e718075c588019fd7c37569823f19344"
+    },
+    {
+     "lines": 62,
+     "path": "st_generate_sprites.h",
+     "role": "production_header",
+     "sha256": "958da73faf1e2e02a9297896f76fcc61fb0f18f7ae08469fd9b7433f46596828"
+    },
+    {
+     "lines": 198,
+     "path": "st_generate_torusknot.h",
+     "role": "production_header",
+     "sha256": "7f8f4ccbf64ee5f376dad24ef561c3de4925a915b683d07f0c65a80950ea5f28"
+    },
+    {
+     "lines": 180,
+     "path": "st_renderbuf.h",
+     "role": "production_header",
+     "sha256": "0435fe3e5956da4851fba88d093a905509535b3f1232930f36248c4aed46a46a"
+    },
+    {
+     "lines": 277,
+     "path": "st_shader.h",
+     "role": "production_header",
+     "sha256": "8f4dc004ec3210a3f77eee299cdaeb8090abbe8670453d9a33ef045083545e59"
+    },
+    {
+     "lines": 215,
+     "path": "st_shadowmap.h",
+     "role": "production_header",
+     "sha256": "c8570dcec5a5d5e33af7529cf761dec33e33be7098263e07367423ba92a0a833"
+    },
+    {
+     "lines": 62,
+     "path": "st_texture.h",
+     "role": "production_header",
+     "sha256": "86d26df77f7e5fdbd43b5b1d1c3e89c08af56b0948608270f6260e47066d09f3"
+    },
+    {
+     "lines": 302,
+     "path": "st_vertexbuffer.h",
+     "role": "production_header",
+     "sha256": "33ea4eaa3ef82b5f6cc28f42f17c089eddb75030e60d60bb479dc1542be4470e"
+    },
+    {
+     "lines": 7462,
+     "path": "stb/stb_image.h",
+     "role": "production_header",
+     "sha256": "95d76fd0878d6a022af7d6f053ec2d0a4dc094285e1d056370d63d8b7b957ee9"
+    },
+    {
+     "lines": 24,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "88d9b4eb60579c191ec391ca04c16130572d7eedc4a86daa58bf28c6e14c9bcd"
+    }
+   ],
+   "license": "Unlicense",
+   "name": "shadertoolkit",
+   "repository": "https://github.com/jarikomppa/shadertoolkit.git",
+   "revision": "1fca1c6139ad0ea520848ee60210658f95852a1a"
+  },
+  {
+   "files": [
+    {
+     "lines": 355,
+     "path": "src/charm.c",
+     "role": "production_source",
+     "sha256": "127c309c7246d32b280b0183b03d2875249516369ea0427dd4d2e3425d452acb"
+    },
+    {
+     "lines": 20,
+     "path": "src/charm.h",
+     "role": "production_header",
+     "sha256": "96248fd4318200900d47339b974022269a8431d602fb9662a2742141223bdf66"
+    },
+    {
+     "lines": 21,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "4783d41feeacc1fc9198a3d002e1823fd16bc76b43a88c432cffe1c8a8e34d2f"
+    }
+   ],
+   "license": "MIT",
+   "name": "charm",
+   "repository": "https://github.com/jedisct1/charm.git",
+   "revision": "7e70e4c54b204f76843ba558dde54a1528736d7a"
+  },
+  {
+   "files": [
+    {
+     "lines": 843,
+     "path": "kdtree.c",
+     "role": "production_source",
+     "sha256": "94a4b30033b0818ca6e04254d08b4229609f9383bf4910e7f7cdaefadb7eaff2"
+    },
+    {
+     "lines": 129,
+     "path": "kdtree.h",
+     "role": "production_header",
+     "sha256": "b429c843bd4de81197f5e6d0c8586eafa9687ee5c993561613b4ed46cb69ead6"
+    },
+    {
+     "lines": 23,
+     "path": "COPYING",
+     "role": "license",
+     "sha256": "49ac57feb9a1e45d6e76bbdb8b6b13f2746e154dff40f76f87d7ba7643eec673"
+    }
+   ],
+   "license": "BSD",
+   "name": "kdtree",
+   "repository": "https://github.com/jtsiomb/kdtree.git",
+   "revision": "384f9eba646018f99fe37c1f5d0c9e21a63d5057"
+  },
+  {
+   "files": [
+    {
+     "lines": 232,
+     "path": "src/vl6180_pi.c",
+     "role": "production_source",
+     "sha256": "26e9e24db3de504937d93bc5ee31e7f9a727efc3cd3fd1794637c7fe51d929bc"
+    },
+    {
+     "lines": 67,
+     "path": "include/vl6180_pi.h",
+     "role": "production_header",
+     "sha256": "0f7dbff0a5ff738ab104b39137d9571c57fc43c5c1da8bb61cf3bcf70f402643"
+    },
+    {
+     "lines": 21,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "21366ef752c0c7fbf91c46ff163212d3991c6f31cf5edd216467966c50783e7e"
+    }
+   ],
+   "license": "MIT",
+   "name": "vl6180_pi",
+   "repository": "https://github.com/leachj/vl6180_pi.git",
+   "revision": "ce26075c816f51e2dfc7057ca6b1ae3d40badca1"
+  },
+  {
+   "files": [
+    {
+     "lines": 273,
+     "path": "Quaternion.c",
+     "role": "production_source",
+     "sha256": "83104b5923612c290c8fc795d7b8995e5bdb01ffd0dc47641e46850b228b86d9"
+    },
+    {
+     "lines": 153,
+     "path": "Quaternion.h",
+     "role": "production_header",
+     "sha256": "5a728509c42a1cc44e1ab90f4d49f803e62a689ca00bf0bf9eee5fa65ee7f98d"
+    },
+    {
+     "lines": 13,
+     "path": "LICENSE-ISC.txt",
+     "role": "license",
+     "sha256": "9089498452fad96b6c806b88477e0e4a29fb2228c4cd6e7a2cf715860388ac7a"
+    }
+   ],
+   "license": "ISC",
+   "name": "Quaternion",
+   "repository": "https://github.com/MartinWeigel/Quaternion.git",
+   "revision": "73fd3ee23a54abae387c6c0da21886ca755be606"
+  },
+  {
+   "files": [
+    {
+     "lines": 430,
+     "path": "midi.c",
+     "role": "production_source",
+     "sha256": "e64ce98bc6bd677762dabfc9350823634d4fc4098915bdf0198216a28f0887c7"
+    },
+    {
+     "lines": 163,
+     "path": "midi.h",
+     "role": "production_header",
+     "sha256": "33f26b795c520844813917f7cda1deaf6fe81a47e91143eebae72e05a96bbe8f"
+    },
+    {
+     "lines": 29,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "57472ce65e90ce996f198c4ccf69b7d68ec3ced55b385f7a74c0a4526e91f828"
+    }
+   ],
+   "license": "BSD",
+   "name": "libmidi",
+   "repository": "https://github.com/mikromodular/libmidi.git",
+   "revision": "84c28748fa0899652cdccd134bff5c729c9ebb03"
+  },
+  {
+   "files": [
+    {
+     "lines": 1256,
+     "path": "src/empty-pkcs11.c",
+     "role": "production_source",
+     "sha256": "1cc179214aaa23ec1c32ee0e21ad5aea3e0cf8e07e68595d3193d30bfdd1a1aa"
+    },
+    {
+     "lines": 246,
+     "path": "src/cryptoki/pkcs11.h",
+     "role": "production_header",
+     "sha256": "4fd1add6a779f562a713710ac0dd3e62329af1c62f4f2fda3ab09d15e70289d9"
+    },
+    {
+     "lines": 1195,
+     "path": "src/cryptoki/pkcs11f.h",
+     "role": "production_header",
+     "sha256": "7adea350351dcde39be4d4bc58f48762e1ca50713efb62d7a7465f4ce93abb07"
+    },
+    {
+     "lines": 2523,
+     "path": "src/cryptoki/pkcs11t.h",
+     "role": "production_header",
+     "sha256": "5adadad13b4c3a7986e9ae829b33ed9b70a8d126da4f5448730f715524493949"
+    },
+    {
+     "lines": 79,
+     "path": "src/empty-pkcs11.h",
+     "role": "production_header",
+     "sha256": "8d7d0213f7428f0d68ea3185c3c8d541c881356232c1b4fdd6314ec692749be7"
+    },
+    {
+     "lines": 91,
+     "path": "LICENSE.md",
+     "role": "license",
+     "sha256": "da9e30e93946d1f0c0c0fc2df0ee60269bac4caaf1279357a26e9e3557a9f403"
+    }
+   ],
+   "license": "Apache-2.0",
+   "name": "empty-pkcs11",
+   "repository": "https://github.com/Pkcs11Interop/empty-pkcs11.git",
+   "revision": "8f273f70ae0ef96746a38c0339607473590325f5"
+  },
+  {
+   "files": [
+    {
+     "lines": 165,
+     "path": "base64.c",
+     "role": "production_source",
+     "sha256": "ecd565bc650421786a873e226719df2fd6f53e7ce9dbade6d6b9db900a94fc58"
+    },
+    {
+     "lines": 66,
+     "path": "base64.h",
+     "role": "production_header",
+     "sha256": "dadbb4d6a905f314ef7627b60cf544e4a4d7abfc6275e1123a5cac474ac99cb9"
+    },
+    {
+     "lines": 21,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "6d92c9980e26f448482bfe544055da2c199fb30ba8168a0663a3402bb725cedc"
+    }
+   ],
+   "license": "MIT",
+   "name": "base64",
+   "repository": "https://github.com/rafagafe/base64.git",
+   "revision": "a949021faceb7fb9fbf468b2c81946620e4e36eb"
+  },
+  {
+   "files": [
+    {
+     "lines": 966,
+     "path": "jsonic.c",
+     "role": "production_source",
+     "sha256": "fc59d34004ee6cce728d0870e3ef1261b21c5df52e5a01d95e9d1ad90c2855ef"
+    },
+    {
+     "lines": 98,
+     "path": "jsonic.h",
+     "role": "production_header",
+     "sha256": "ffafcda58dbb392375198c252a59183ed09f749e87434a9fcff0bd12f64b3934"
+    },
+    {
+     "lines": 21,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "6ade55c8a473ff739ada5e8601bf9956759475626c6fa57d68284d659aa2c6c5"
+    }
+   ],
+   "license": "MIT",
+   "name": "jsonic",
+   "repository": "https://github.com/rohanrhu/jsonic.git",
+   "revision": "dfb7ca3682d2d2b1b8028ee6a089489a9dcff66e"
+  },
+  {
+   "files": [
+    {
+     "lines": 345,
+     "path": "src/cQueue.c",
+     "role": "production_source",
+     "sha256": "724fd21af8dc78dd04249f2b633e1b3eece8e789e4eb9a92754711c9597e80a8"
+    },
+    {
+     "lines": 220,
+     "path": "src/cQueue.h",
+     "role": "production_header",
+     "sha256": "692a85a15f8880b89c247d34dd2ce8062ddf26f367a7b6513a136d88be159921"
+    },
+    {
+     "lines": 29,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "2dcf02ca329a312df650beebf5f22590355f5e16e1d2388722ad6da6ab7f2482"
+    }
+   ],
+   "license": "BSD",
+   "name": "cQueue",
+   "repository": "https://github.com/SMFSW/cQueue.git",
+   "revision": "1cf810917f9acd6aeba30546bff7b39028d7fd08"
+  },
+  {
+   "files": [
+    {
+     "lines": 321,
+     "path": "TinyVGM.c",
+     "role": "production_source",
+     "sha256": "f7032545b2c18d551e16ca3b5534ba759b2b0c781ba099be47e72d1b5498fd00"
+    },
+    {
+     "lines": 245,
+     "path": "TinyVGM.h",
+     "role": "production_header",
+     "sha256": "93bc4e884bd83b472c80ee03e8153155abbb40baf1262b217b701877df67c1b2"
+    },
+    {
+     "lines": 661,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef"
+    }
+   ],
+   "license": "GPL",
+   "name": "TinyVGM",
+   "repository": "https://github.com/SudoMaker/TinyVGM.git",
+   "revision": "a122a90f3ebacea7af25b92b183664dc5a3621e4"
+  },
+  {
+   "files": [
+    {
+     "lines": 1865,
+     "path": "QR_Encode.c",
+     "role": "production_source",
+     "sha256": "5896f163510ad320a4c09d0de2e93227b7f8de0fc223937331c7ae34eaf1763e"
+    },
+    {
+     "lines": 73,
+     "path": "QR_Encode.h",
+     "role": "production_header",
+     "sha256": "ad2a2e7516e2cc75435180ca9d83838c29f58feebf50afac3499b1cb7a81bdd1"
+    },
+    {
+     "lines": 29,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "2e264d3ddfc4a18849fb28399f17586e54f8882a06e68ef9f795e0834d3a9e4f"
+    }
+   ],
+   "license": "BSD",
+   "name": "QR-Image-embedded",
+   "repository": "https://github.com/swex/QR-Image-embedded.git",
+   "revision": "ddbd18242a32d925e07c77fede94166094d3fae2"
+  },
+  {
+   "files": [
+    {
+     "lines": 1082,
+     "path": "libMR/weibull.c",
+     "role": "production_source",
+     "sha256": "09ace4ffecb109abd2d6debf4ddf5727790ee507dcb14b81aef7dbbb9e5e54c3"
+    },
+    {
+     "lines": 173,
+     "path": "libMR/MetaRecognition.h",
+     "role": "production_header",
+     "sha256": "c3057856c8cb0921272f9dd6ddafaf34c4aa8e645b4458afc7ec4b115a0e6c09"
+    },
+    {
+     "lines": 109,
+     "path": "libMR/weibull.h",
+     "role": "production_header",
+     "sha256": "e465a0eb6e12118028c6257af44f967a00bbe151832baf97ecda2797ebbc92b5"
+    },
+    {
+     "lines": 2,
+     "path": "COPYING",
+     "role": "license",
+     "sha256": "51c62d814ce7fc450a6142e4ca5f912079c76e4642d99f80ea8cfacc9b91120a"
+    },
+    {
+     "lines": 159,
+     "path": "LICENSE.TXT",
+     "role": "license",
+     "sha256": "0eb37212dce95a80d863bdee8bc703409afb31021d25cbc54e51d470b505dfa9"
+    }
+   ],
+   "license": "BSD",
+   "name": "libMR",
+   "repository": "https://github.com/Vastlab/libMR.git",
+   "revision": "cebbc64dc822e426e9f1690963bc5fe06b842355"
+  },
+  {
+   "files": [
+    {
+     "lines": 1002,
+     "path": "src/ssw/ssw.c",
+     "role": "production_source",
+     "sha256": "df46d09f8a8ac6694cb53a8caf92b9dad662856cada1b072834aecbe9bb4600c"
+    },
+    {
+     "lines": 190,
+     "path": "src/ssw/ssw.h",
+     "role": "production_header",
+     "sha256": "6b41fe232143bb44973b1d91dc386ea51f005920349d140c6f583a32506fadb6"
+    },
+    {
+     "lines": 44,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "8dd12ec4ec7aa8035ad447bd640969513420979c20d85e92a603d2c92d83ed00"
+    }
+   ],
+   "license": "MIT, BSD",
+   "name": "ssw",
+   "repository": "https://github.com/vishnubob/ssw.git",
+   "revision": "5005f6aedf218e307216c185eaacf0211a3c7645"
+  },
+  {
+   "files": [
+    {
+     "lines": 1630,
+     "path": "src/vrEmuLcd.c",
+     "role": "production_source",
+     "sha256": "9cff4f679bafb7127acdb19487eb4bd8b4c05ac06fb8ecb493f4be9e87eaf2d9"
+    },
+    {
+     "lines": 220,
+     "path": "src/vrEmuLcd.h",
+     "role": "production_header",
+     "sha256": "36f416315cb8ecb27e1955469b8389fbea7cdf9b36138a535cf0a1b585007981"
+    },
+    {
+     "lines": 21,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "2aeca4b10f961c59f08f6c44b46a23ee1a766c16eb8475fa03c8ce1a4df8c118"
+    }
+   ],
+   "license": "MIT",
+   "name": "vrEmuLcd",
+   "repository": "https://github.com/visrealm/vrEmuLcd.git",
+   "revision": "eb30019da63b8e28a9a75af58ed3736d4921b50e"
+  },
+  {
+   "files": [
+    {
+     "lines": 1389,
+     "path": "zf_log/zf_log.c",
+     "role": "production_source",
+     "sha256": "a65fa415b755c45e8f169578f84d44ceb6659c636b4c9b5d635a1ababffcb619"
+    },
+    {
+     "lines": 941,
+     "path": "zf_log/zf_log.h",
+     "role": "production_header",
+     "sha256": "485b67072d0deca6c247d104ebe11a3f5340e3960cf1be650a7a9d10696cd712"
+    },
+    {
+     "lines": 21,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "2ac8a0282c5c3ea66b4b541facab1ceeced00c6a338c2ba0b519817874aab2df"
+    }
+   ],
+   "license": "MIT",
+   "name": "zf_log",
+   "repository": "https://github.com/wonder-mice/zf_log.git",
+   "revision": "5a3f2b46c3f62b97e2b33fbdb9d391abb64644f7"
+  },
+  {
+   "files": [
+    {
+     "lines": 260,
+     "path": "xxtea/xxtea.c",
+     "role": "production_source",
+     "sha256": "3755977dfba830b82f204bcef7373e632ad72251f79c1ea08bc77f454367b25c"
+    },
+    {
+     "lines": 54,
+     "path": "xxtea/xxtea.h",
+     "role": "production_header",
+     "sha256": "e7a3591273f95e5519d840a47aa835b386cc08baa7cfd71c883d53fab7c6b670"
+    },
+    {
+     "lines": 20,
+     "path": "LICENSE.md",
+     "role": "license",
+     "sha256": "da3ee42a784b25a036870bd39775fede985fb16061f59976f3e9da00c74bea3a"
+    }
+   ],
+   "license": "MIT",
+   "name": "xxtea-python",
+   "repository": "https://github.com/xxtea/xxtea-python.git",
+   "revision": "c206697f57d34d5161a1197f12882d81607e1899"
+  },
+  {
+   "files": [
+    {
+     "lines": 279,
+     "path": "zlog.c",
+     "role": "production_source",
+     "sha256": "2a9cf719b2ce055412ef780570d53bdcf366b17d5fb05df5c1cab0ee80f39b4e"
+    },
+    {
+     "lines": 18,
+     "path": "zlog-config.h",
+     "role": "production_header",
+     "sha256": "e79d7f514f413c3fb628659d80cd87fe3716e57cdd5ca7a396517a300c4de195"
+    },
+    {
+     "lines": 62,
+     "path": "zlog.h",
+     "role": "production_header",
+     "sha256": "c559611939def505e8efcf0927d78b65ac86d6717503d0f003a2e429ca958a70"
+    },
+    {
+     "lines": 24,
+     "path": "LICENSE",
+     "role": "license",
+     "sha256": "7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c"
+    }
+   ],
+   "license": "Unlicense",
+   "name": "zlog",
+   "repository": "https://github.com/zma/zlog.git",
+   "revision": "16f266ec60fc49762ac736aa89fb3adb358e3b64"
+  }
+ ]
+}

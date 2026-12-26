@@ -1,0 +1,53 @@
+{
+  "freeze_schema_version": "safemap.implementation_freeze.v1",
+  "frozen_at_utc": "2026-12-26T06:09:13Z",
+  "frozen_inputs": [
+    {
+      "path": "research/v4_heldout.yaml",
+      "sha256": "2398710a2f5e647b8af07e45ebb8b618f7af92c290969c0386220f9c67c410ff"
+    },
+    {
+      "path": "research/v4_heldout_agent.yaml",
+      "sha256": "993a4501910c7d0618ae157ffea6c3e943d5642d64e9dca8ff1497023338c6ed"
+    },
+    {
+      "path": "research/V4_EVALUATION_PROTOCOL.md",
+      "sha256": "1307a3217921bbe429e65f382854649f3e3d63470559e48374f70fa2595e6524"
+    },
+    {
+      "path": "research/v4_heldout_corpus_manifest.json",
+      "sha256": "9881a9dca370dabc7d2b12a5dce2d380291eba7a7cebf199712a80d8a59a7e96"
+    },
+    {
+      "path": "research/v4_corpus_screen.json",
+      "sha256": "a34474676facd72550b0d0fa5f6871074fa17098afef7be925e6f666478876f2"
+    },
+    {
+      "path": "research/V4_CHANGES.md",
+      "sha256": "7dc9a4f57517857c1fc6f7e785a7857eb8780fd44f66b763f4ce6f2169805c0b"
+    }
+  ],
+  "git_commit": "ce19fbcb4b4d7cddb0a36db919ac4126dde1c265",
+  "git_worktree": "clean",
+  "python": "3.14.10",
+  "runtime_config_overrides": "none",
+  "status": "frozen",
+  "test_command": [
+    "python",
+    "-m",
+    "pytest",
+    "-q"
+  ],
+  "test_output": "........................................................................ [ 19%]\n........................................................................ [ 38%]\n........................................................................ [ 57%]\n........................................................................ [ 76%]\n........................................................................ [ 96%]\n...............                                                          [100%]",
+  "test_status": "passed",
+  "tools": {
+    "c2rust": "C2Rust 0.22.1",
+    "c2rust_docker_image": "sha256:868ccaed344d6c277a2fc6b580f6d8de145770c961b5860525b96c87bebf4574",
+    "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "clang": "clang version 23.1.7",
+    "claude_code": "2.1.358 (Claude Code)",
+    "clippy": "clippy 0.1.99 (58cf8f9c35 2026-10-13)",
+    "miri": "error: the 'miri' component which provides the command 'cargo-miri' is not available for the 'stable-x86_64-unknown-linux-gnu' toolchain",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
+  }
+}

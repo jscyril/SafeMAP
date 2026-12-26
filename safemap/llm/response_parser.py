@@ -83,7 +83,14 @@ def parse_unit_response(response: str, public: list[str], private: list[str]) ->
     return text
 
 
+_LITERAL_OR_COMMENT = re.compile(
+    r"""//[^\n]*|/\*.*?\*/|'(?:"|\\")'|\br(\#*)".*?"\1|"(?:\\.|[^"\\])*\"""", re.DOTALL,
+)
+
+
 def reject_forbidden_constructs(source: str) -> None:
+    # A comment or message may mention `unsafe`; `extern "C"` keeps its string.
+    source = _LITERAL_OR_COMMENT.sub(lambda m: '"C"' if m[0] == '"C"' else " ", source)
     checks = {
         "unsafe Rust": r"\bunsafe\b",
         "extern C": r"\bextern\s+\"C\"",

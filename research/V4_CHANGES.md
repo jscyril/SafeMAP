@@ -27,3 +27,25 @@ v3 held-out scores; change 2 affects SafeMAP alone.
 4. **Memory** (`unit_harness.py` `_rust_unit`). Each test input is its own Rust
    function instead of an arm of one large function: compiling the test program of
    `sgp4` peaks at 1.8 GB instead of 7.7 GB. The inputs are the same.
+
+## The v3 held-out translations scored under the v4 rules
+
+All 240 stored crates, no model calls (`scripts/rescore_whole_library.py`). No
+unit accepted by v3 is lost. The only gains are 6 units of `exceptions4c` in each
+of the nine baseline runs (change 1) and 20 of `sgp4` in direct LLM runs 2 and 3
+(change 3).
+
+| | v3 rules | v4 rules | Mean, v4 rules |
+|---|---|---|---|
+| SafeMAP | 74, 75, 54 | 74, 75, 54 | 67.7 |
+| Best of four drafts | 66, 63, 66 | 72, 69, 72 | 71.0 |
+| Direct LLM | 66, 44, 45 | 72, 70, 71 | 71.0 |
+| Agent | 63, 63, 63 | 69, 69, 69 | 69.0 |
+
+These are SafeMAP's v3 translations: change 2 needs new runs, which the gate makes.
+
+## After the gate: comments may mention `unsafe`
+
+`reject_forbidden_constructs` searched the whole answer, so a translation with the
+comment "no unsafe/libc available" was thrown away (`serial`, direct LLM, gate run
+1). It now skips comments and string literals, for every configuration.

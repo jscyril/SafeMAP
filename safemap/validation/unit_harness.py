@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import random
 import re
@@ -35,6 +36,7 @@ from ..translation.signature_generator import (
 )
 
 GENERATOR = "safemap-unit-harness-v2"
+MAX_ARRAY_ELEMENTS = 4096  # per argument: a thousand inputs of a 1 MB buffer fill the memory
 # Below this edge coverage a passing unit is flagged as weakly validated.
 WEAK_COVERAGE = 0.8
 MIN_DEFINED_FRACTION = 0.5
@@ -297,7 +299,22 @@ def _spec(plan, function, struct_by_name, mappable) -> tuple[_UnitSpec | None, s
         structs={name: struct_by_name[name] for name in mappable if name in struct_by_name},
     )
     reason = _return_issue(spec, struct_by_name, mappable_struct_names(list(struct_by_name.values())))
+    if reason is None and (count := max(map(_element_count, c_args), default=0)) > MAX_ARRAY_ELEMENTS:
+        reason = f"An input holds a fixed array of {count} elements (limit {MAX_ARRAY_ELEMENTS})"
     return (None, reason) if reason else (spec, None)
+
+
+def _element_count(slot: _Slot) -> int:
+    """Array elements that every input of this slot spells out."""
+    if slot.kind == "array":
+        return slot.length or 0
+    if slot.kind == "grid":
+        return math.prod(slot.dims)
+    if slot.kind == "struct":
+        arrays = (re.fullmatch(r"\[\w+; (\d+)\]", struct_field_rust_type(item["type"]) or "")
+                  for item in _scalar_fields(slot.struct))
+        return sum(int(match[1]) for match in arrays if match)
+    return 0
 
 
 def _parse_signature(signature: str):

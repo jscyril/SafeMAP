@@ -1,0 +1,5182 @@
+{
+ "seed": 20261225,
+ "sample_size": 30,
+ "query": "library in:description language:C stars:{} size:<=20000 fork:false archived:false created:<2026-12-01",
+ "stars": [
+  "20..29",
+  "30..49",
+  "50..99",
+  "100..199",
+  "200..499",
+  "500..5000"
+ ],
+ "candidates": 3975,
+ "screened": [
+  {
+   "name": "Warwolt/rktest",
+   "repository": "https://github.com/Warwolt/rktest.git",
+   "revision": "d422975c49f3a70b02edac358f4b545a89f5cbd8",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "c-ares/c-ares",
+   "repository": "https://github.com/c-ares/c-ares.git",
+   "revision": "c5aac864ac871231149824498186967026dd8e96",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "96 production .c files"
+  },
+  {
+   "name": "mbuesch/razer",
+   "repository": "https://github.com/mbuesch/razer.git",
+   "revision": "f63d9ea3c9d6c44aee4e13d9154cc24b5ca35817",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "21 production .c files"
+  },
+  {
+   "name": "ChaiSoft/ChaiOS",
+   "repository": "https://github.com/ChaiSoft/ChaiOS.git",
+   "revision": "71a11dfebf39a51130f7ff92f057989e531680f0",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "217 production .c files"
+  },
+  {
+   "name": "arturo182/tinyuf2",
+   "repository": "https://github.com/arturo182/tinyuf2.git",
+   "revision": "61d0eddcec7d462c2b1501b2e5ac4bfd409f0a89",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "7 production .c files"
+  },
+  {
+   "name": "google/nsync",
+   "repository": "https://github.com/google/nsync.git",
+   "revision": "5b420ef6b16532a4fad4be1fde8e483b6b7bd8f4",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "53 production .c files"
+  },
+  {
+   "name": "mrvladus/xml.h",
+   "repository": "https://github.com/mrvladus/xml.h.git",
+   "revision": "fa9b67345a3423c4897d18d9cd841a16b619e3ed",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "Juniper/libxo",
+   "repository": "https://github.com/Juniper/libxo.git",
+   "revision": "cdace49736f6f6c518156b91e159e0894a937cd4",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "18 production .c files"
+  },
+  {
+   "name": "STMicroelectronics/stm32-mw-lwip",
+   "repository": "https://github.com/STMicroelectronics/stm32-mw-lwip.git",
+   "revision": "a2e5da492b892682577f1fa95557f324375982eb",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "122 production .c files"
+  },
+  {
+   "name": "hornang/modbus",
+   "repository": "https://github.com/hornang/modbus.git",
+   "revision": "cc92b0da3a94593b69f1cde4ab603e8d765ffae7",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "alibaba/xquic",
+   "repository": "https://github.com/alibaba/xquic.git",
+   "revision": "bce821021d154a7ddab721cde3f2ae5e27f5b1ac",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "142 production .c files"
+  },
+  {
+   "name": "bytewreck/hook-buster",
+   "repository": "https://github.com/bytewreck/hook-buster.git",
+   "revision": "906b94c4b1012a239bfd34a6750a970a7a7911cf",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "lipoyang/SOEM4Arduino",
+   "repository": "https://github.com/lipoyang/SOEM4Arduino.git",
+   "revision": "e5db59dca6ca447091b19074f64e5a6e111c30c7",
+   "license": "ISC",
+   "qualifies": false,
+   "reason": "12 production .c files"
+  },
+  {
+   "name": "ericomeehan/libeom",
+   "repository": "https://github.com/ericomeehan/libeom.git",
+   "revision": "08558e0bd2af157df765bfda8bf86e84815e4f52",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "whyisitworking/C-Simple-JSON-Parser",
+   "repository": "https://github.com/whyisitworking/C-Simple-JSON-Parser.git",
+   "revision": "f1669a0ee56603982d48582321c3905209b6b4fc",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "fichtner/libpeak",
+   "repository": "https://github.com/fichtner/libpeak.git",
+   "revision": "ae6b6389245e2345807e67286c80533becc1cf29",
+   "license": "ISC",
+   "qualifies": false,
+   "reason": "22 production .c files"
+  },
+  {
+   "name": "TragicWarrior/libvtty",
+   "repository": "https://github.com/TragicWarrior/libvtty.git",
+   "revision": "c48e6e5a418e601da20194ef06d9294355133225",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "62 production .c files"
+  },
+  {
+   "name": "geekfactory/Shell",
+   "repository": "https://github.com/geekfactory/Shell.git",
+   "revision": "7546b9ea657a0e950c0d280f06ebe0867c34ac42",
+   "license": "MIT",
+   "production_file": "Shell.c",
+   "lines": 688,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "libwifi/libwifi",
+   "repository": "https://github.com/libwifi/libwifi.git",
+   "revision": "c38dbc8d7d7836759300a9512d80a3d2d3e41a4b",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "38 production .c files"
+  },
+  {
+   "name": "pbatard/libwdi",
+   "repository": "https://github.com/pbatard/libwdi.git",
+   "revision": "30df0c0e051b0132c4b9ebed8c054bc8eb3aaaec",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "8 production .c files"
+  },
+  {
+   "name": "nimaltd/master-modbus",
+   "repository": "https://github.com/nimaltd/master-modbus.git",
+   "revision": "fa25bcd05030e1be1aea744c0cbd0fb71d0d1566",
+   "license": "MIT",
+   "production_file": "mmodbus.c",
+   "lines": 673,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "ZenToad/zen",
+   "repository": "https://github.com/ZenToad/zen.git",
+   "revision": "781b658a4609e47ee02fb60278c6bf70dec1fe52",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "octo/liboping",
+   "repository": "https://github.com/octo/liboping.git",
+   "revision": "c103e67891cbb82c745861ac5b2d7801ad24872c",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "DoubleSpout/ccap",
+   "repository": "https://github.com/DoubleSpout/ccap.git",
+   "revision": "8311e5bb234d4efa595b587275103e21691dd3d9",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "linux-mobile-broadband/libmbim",
+   "repository": "https://github.com/linux-mobile-broadband/libmbim.git",
+   "revision": "cd2e125c326a54f8f32dfbf10d0d64b85fb9d62c",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "kupferlauncher/keybinder",
+   "repository": "https://github.com/kupferlauncher/keybinder.git",
+   "revision": "04ae06724d914c7d4fec6a2723edf9c6320ec502",
+   "license": "MIT",
+   "production_file": "libkeybinder/bind.c",
+   "lines": 699,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "emrdr23/Nextion_STM32_Library",
+   "repository": "https://github.com/emrdr23/Nextion_STM32_Library.git",
+   "revision": "f592a057b296e6746f9b6ba6ddb195c02878ea62",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "XUJINKAI/cmdparser",
+   "repository": "https://github.com/XUJINKAI/cmdparser.git",
+   "revision": "9bb8821bbc5bce4683ec3836d7dd6100e49594b1",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "mlyszczek/librb",
+   "repository": "https://github.com/mlyszczek/librb.git",
+   "revision": "a7de812e28f3e7fd00f866cef0ceab7909fe4131",
+   "license": "MIT",
+   "production_file": "rb.c",
+   "lines": 2293,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "gnustep/libs-corebase",
+   "repository": "https://github.com/gnustep/libs-corebase.git",
+   "revision": "67a6f90601e7b143f173d1403f9a381a6d968fc2",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "37 production .c files"
+  },
+  {
+   "name": "anilshanbhag/crystal",
+   "repository": "https://github.com/anilshanbhag/crystal.git",
+   "revision": "f2179e607eb923f2053a706c1e30aa2b6161b9db",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "extremscorner/libogc2",
+   "repository": "https://github.com/extremscorner/libogc2.git",
+   "revision": "dfcb7e49de75c9dd3dd25a3d59a50e86ef437f9c",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "dpull/lua-webclient",
+   "repository": "https://github.com/dpull/lua-webclient.git",
+   "revision": "8f70dd3acd6c5e1d0eafb8286d30217c74d970bd",
+   "license": "MIT",
+   "production_file": "webclient.c",
+   "lines": 582,
+   "qualifies": false,
+   "reason": "no project header"
+  },
+  {
+   "name": "project-spiel/libspiel",
+   "repository": "https://github.com/project-spiel/libspiel.git",
+   "revision": "7c88081b03ebb2903817cf101e4b9906052155c9",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "9 production .c files"
+  },
+  {
+   "name": "vincenthz/libjson",
+   "repository": "https://github.com/vincenthz/libjson.git",
+   "revision": "da08310c7a7b7919205425dfa9469d89accb7aee",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "albertaleksieiev/ZopaDrumMachine",
+   "repository": "https://github.com/albertaleksieiev/ZopaDrumMachine.git",
+   "revision": "2a153b0f6406cd925a27acf8e79a8f386e076142",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "dhatbj/SignalRecovery",
+   "repository": "https://github.com/dhatbj/SignalRecovery.git",
+   "revision": "5a6c50177672645395b3e058cf902ba418de190d",
+   "license": "MIT",
+   "production_file": "signal_recovery.c",
+   "lines": 163,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "tidwall/neco",
+   "repository": "https://github.com/tidwall/neco.git",
+   "revision": "84ed4c4f8bc7d5ea471327e63a0e37272cc9b7cb",
+   "license": "MIT",
+   "production_file": "neco.c",
+   "lines": 8761,
+   "qualifies": false,
+   "reason": "8761 lines"
+  },
+  {
+   "name": "KhawajaAbaid/machine-learning-in-c",
+   "repository": "https://github.com/KhawajaAbaid/machine-learning-in-c.git",
+   "revision": "5000557038433c152941e316cc186650a6bf5d08",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "8 production .c files"
+  },
+  {
+   "name": "wolkykim/qdecoder",
+   "repository": "https://github.com/wolkykim/qdecoder.git",
+   "revision": "2083ed4a8ea4d0250899ad0f254f71534fd4318b",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "6 production .c files"
+  },
+  {
+   "name": "ibireme/yyjson_benchmark",
+   "repository": "https://github.com/ibireme/yyjson_benchmark.git",
+   "revision": "aeefe6a44f37fccf1f9d730766abab9ffea43c6b",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "5 production .c files"
+  },
+  {
+   "name": "Clownacy/clownresampler",
+   "repository": "https://github.com/Clownacy/clownresampler.git",
+   "revision": "12adf86819b4347df7b3b1dad54ff2265516da1c",
+   "license": "ISC",
+   "production_file": "clownresampler.c",
+   "lines": 2,
+   "qualifies": false,
+   "reason": "2 lines"
+  },
+  {
+   "name": "libdriver/tcs34725",
+   "repository": "https://github.com/libdriver/tcs34725.git",
+   "revision": "6c7df4d8738721734846b68b8866e6707abb3bd7",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "112 production .c files"
+  },
+  {
+   "name": "wertyzp/WiringNP",
+   "repository": "https://github.com/wertyzp/WiringNP.git",
+   "revision": "2e261e24d4d7e452a320af4194dead7cb7cb7e22",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "39 production .c files"
+  },
+  {
+   "name": "ludocode/pottery",
+   "repository": "https://github.com/ludocode/pottery.git",
+   "revision": "741bf5fa1ef348c43a86e79322545dc7d6320007",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "KevinKelley/nanovg-rs",
+   "repository": "https://github.com/KevinKelley/nanovg-rs.git",
+   "revision": "722dce9994a3612c9f771d7cf35dfc55abd53623",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "arnaudsj/libsvm",
+   "repository": "https://github.com/arnaudsj/libsvm.git",
+   "revision": "eaaefac5ebd32d0e07902e1ae740e038eaaf0826",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "umlaeute/ambix",
+   "repository": "https://github.com/umlaeute/ambix.git",
+   "revision": "86897a61f5707082863cd8fca7a25683eef4c8d8",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "26 production .c files"
+  },
+  {
+   "name": "eepj/stm32-ds1307",
+   "repository": "https://github.com/eepj/stm32-ds1307.git",
+   "revision": "9ff9b0ff68175c1e171e48f11ad6b80489bca5b4",
+   "license": "MIT",
+   "production_file": "ds1307_for_stm32_hal.c",
+   "lines": 243,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "fancycode/MemoryModule",
+   "repository": "https://github.com/fancycode/MemoryModule.git",
+   "revision": "5f83e41c3a3e7c6e8284a5c1afa5a38790809461",
+   "license": "MIT",
+   "production_file": "MemoryModule.c",
+   "lines": 1202,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "maciejczyzewski/retter",
+   "repository": "https://github.com/maciejczyzewski/retter.git",
+   "revision": "c2cf4ba0fcbc6dbca2aa106907f7a79f5c1cdec5",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "bullno1/libs",
+   "repository": "https://github.com/bullno1/libs.git",
+   "revision": "bb33af885f2c3f15f39896c4903548bd0059034f",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "8 production .c files"
+  },
+  {
+   "name": "elixir-vision/picam",
+   "repository": "https://github.com/elixir-vision/picam.git",
+   "revision": "6945f70a54f8b90f036804e266c92b191f311e60",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "aerospike/aerospike-common",
+   "repository": "https://github.com/aerospike/aerospike-common.git",
+   "revision": "ebbcdee9841d5a6d6a881996e3a15465a09938d3",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "Seeed-Studio/Seeed_Arduino_RoundDisplay",
+   "repository": "https://github.com/Seeed-Studio/Seeed_Arduino_RoundDisplay.git",
+   "revision": "e811877f5b150981a481c39abd9c7ee0a029cd1c",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "viabtc/asnw",
+   "repository": "https://github.com/viabtc/asnw.git",
+   "revision": "e3513347d4e8f49bd2b00e04b086597ffc3dfd94",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "143 production .c files"
+  },
+  {
+   "name": "Justme0/CLIB",
+   "repository": "https://github.com/Justme0/CLIB.git",
+   "revision": "2f4ba0cac5b45c2092f1dc6e42c837a5c236c9e6",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "google/libhoth",
+   "repository": "https://github.com/google/libhoth.git",
+   "revision": "9751a7c95ea580f6b3de0517de9902808bad7225",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "74 production .c files"
+  },
+  {
+   "name": "c4dm/qm-dsp",
+   "repository": "https://github.com/c4dm/qm-dsp.git",
+   "revision": "e34a3cc188332ed7c33cd9257ef164de5b587191",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "39 production .c files"
+  },
+  {
+   "name": "libopencm3/libopencm3",
+   "repository": "https://github.com/libopencm3/libopencm3.git",
+   "revision": "a3977e14519e4cff8d1feb96445655465797908b",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "256 production .c files"
+  },
+  {
+   "name": "attractivechaos/kann",
+   "repository": "https://github.com/attractivechaos/kann.git",
+   "revision": "e260712e414e1fae5f57a2da6178b7a8af6bf0af",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "ErichStyger/McuOnEclipseLibrary",
+   "repository": "https://github.com/ErichStyger/McuOnEclipseLibrary.git",
+   "revision": "ca43ac2ce38a92b2209ecc8ef4bda04c3f5ab0e6",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "desowin/gdigi",
+   "repository": "https://github.com/desowin/gdigi.git",
+   "revision": "1c2c89fe913bc807e148b8f62bc0dd4751b72124",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "6 production .c files"
+  },
+  {
+   "name": "gkonovalov/android-vad",
+   "repository": "https://github.com/gkonovalov/android-vad.git",
+   "revision": "1b006d0aaf8fa269986a8c95a196055550c9b877",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "42 production .c files"
+  },
+  {
+   "name": "raysan5/rpng",
+   "repository": "https://github.com/raysan5/rpng.git",
+   "revision": "b8c05ae4e9d7535f8bceac9ea365211ae7401cee",
+   "license": "zlib",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "MakisChristou/vanitybech",
+   "repository": "https://github.com/MakisChristou/vanitybech.git",
+   "revision": "55387bb76bdd012e576e41fa9598730f006baef8",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "11 production .c files"
+  },
+  {
+   "name": "Microver-Electronics/mcp2515-esp32-idf",
+   "repository": "https://github.com/Microver-Electronics/mcp2515-esp32-idf.git",
+   "revision": "0d3f6a58c326f186c2f729f0576c1e1e6aac8599",
+   "license": "MIT",
+   "production_file": "mcp2515.c",
+   "lines": 904,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "martijnberger/clew",
+   "repository": "https://github.com/martijnberger/clew.git",
+   "revision": "50751dd62c05a03b2b9c001b9eb6e29e392ee9db",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "stm32duino/STM32LowPower",
+   "repository": "https://github.com/stm32duino/STM32LowPower.git",
+   "revision": "f47641c0c56e3c2c9fc54fa380d585b6757788d3",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "cisco/OpenOSC",
+   "repository": "https://github.com/cisco/OpenOSC.git",
+   "revision": "804ae1b49c97c16b1010be86e30ae2a30e7d5796",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "5 production .c files"
+  },
+  {
+   "name": "saxbophone/pid",
+   "repository": "https://github.com/saxbophone/pid.git",
+   "revision": "96f672307fcf3974dd3467c2f9878f65b45ef52e",
+   "license": "MIT",
+   "production_file": "src/pid.c",
+   "lines": 29,
+   "qualifies": false,
+   "reason": "29 lines"
+  },
+  {
+   "name": "kosma/minmea",
+   "repository": "https://github.com/kosma/minmea.git",
+   "revision": "c43c9e7c5ed788122a9d8a5445679e1594f8a030",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "luke-jr/libbase58",
+   "repository": "https://github.com/luke-jr/libbase58.git",
+   "revision": "b1dd03fa8d1be4be076bb6152325c6b5cf64f678",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "mickjc750/str",
+   "repository": "https://github.com/mickjc750/str.git",
+   "revision": "e6b7b61e3216e654909012aef086e82b7528d51d",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "13 production .c files"
+  },
+  {
+   "name": "mikromodular/libmidi",
+   "repository": "https://github.com/mikromodular/libmidi.git",
+   "revision": "84c28748fa0899652cdccd134bff5c729c9ebb03",
+   "license": "MIT",
+   "production_file": "midi.c",
+   "lines": 430,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "paolostivanin/libcotp",
+   "repository": "https://github.com/paolostivanin/libcotp.git",
+   "revision": "6d2682e6697c2ef9f3b14d9a6f5051090fbd1d67",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "16 production .c files"
+  },
+  {
+   "name": "cloudwu/lua-bson",
+   "repository": "https://github.com/cloudwu/lua-bson.git",
+   "revision": "54284894ca6a7834b059acbb68b2061bf463d1fa",
+   "license": "MIT",
+   "production_file": "bson.c",
+   "lines": 1332,
+   "qualifies": false,
+   "reason": "no project header"
+  },
+  {
+   "name": "gerardbos/h2clientserver",
+   "repository": "https://github.com/gerardbos/h2clientserver.git",
+   "revision": "375a812dba9484d28d966e5cdc54ac47ddf9d66e",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "P-p-H-d/mlib",
+   "repository": "https://github.com/P-p-H-d/mlib.git",
+   "revision": "93cddfb56c32976d8aeefd45ef9094167f64b285",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "cleishm/libcypher-parser",
+   "repository": "https://github.com/cleishm/libcypher-parser.git",
+   "revision": "8ef7b22e7d3673a4ecad7f037ed410bf1d241ccc",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "126 production .c files"
+  },
+  {
+   "name": "libguestfs/hivex",
+   "repository": "https://github.com/libguestfs/hivex.git",
+   "revision": "d971aebb0f6ffb29d21e4d789df2d0d878f6ecca",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "22 production .c files"
+  },
+  {
+   "name": "wbrent/timbreIDLib",
+   "repository": "https://github.com/wbrent/timbreIDLib.git",
+   "revision": "6a4f1b5d6256b82b55adf8e6ff58521c4261d186",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "111 production .c files"
+  },
+  {
+   "name": "jamesderlin/dropt",
+   "repository": "https://github.com/jamesderlin/dropt.git",
+   "revision": "7458f23c61c6f2a3d401f24d8d4167c289f24942",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "CFSworks/nvml_fix",
+   "repository": "https://github.com/CFSworks/nvml_fix.git",
+   "revision": "9be4552b389067fc6650aca0a02d0849ddc770e2",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "mad4j/curses.js",
+   "repository": "https://github.com/mad4j/curses.js.git",
+   "revision": "afb04df4eddbea102144e9768b168730edbf9195",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "JakobRangel/XboxTLS",
+   "repository": "https://github.com/JakobRangel/XboxTLS.git",
+   "revision": "dc0cc21cbf6ae9e75f1974833742f80b45519326",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "292 production .c files"
+  },
+  {
+   "name": "IanHarvey/minicrypt",
+   "repository": "https://github.com/IanHarvey/minicrypt.git",
+   "revision": "1fc3fd7205de8ff57fb6d7d997af361fcaa1f86e",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "12 production .c files"
+  },
+  {
+   "name": "shoumikhin/Mach-O-Hook",
+   "repository": "https://github.com/shoumikhin/Mach-O-Hook.git",
+   "revision": "dc3351b7ce1de2265519c2ec7595ed34ad69281b",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "martin-helmich/libcintelhex",
+   "repository": "https://github.com/martin-helmich/libcintelhex.git",
+   "revision": "137212a7eb0d3bfed0df8a9c744613e4bba3c26a",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "vishnubob/ssw",
+   "repository": "https://github.com/vishnubob/ssw.git",
+   "revision": "5005f6aedf218e307216c185eaacf0211a3c7645",
+   "license": "MIT",
+   "production_file": "src/ssw/ssw.c",
+   "lines": 1002,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "brandon-rhodes/python-novas",
+   "repository": "https://github.com/brandon-rhodes/python-novas.git",
+   "revision": "ccce001f8c3b6550f13ab07d98da76ebae3e9e4a",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "jarikomppa/shadertoolkit",
+   "repository": "https://github.com/jarikomppa/shadertoolkit.git",
+   "revision": "1fca1c6139ad0ea520848ee60210658f95852a1a",
+   "license": "MIT",
+   "production_file": "demos/glad/src/glad.c",
+   "lines": 1770,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "IOsetting/FwLib_STC8",
+   "repository": "https://github.com/IOsetting/FwLib_STC8.git",
+   "revision": "992a4e060a48d860c203ce4ce61dfe90b51acbd6",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "10 production .c files"
+  },
+  {
+   "name": "h2zero/NimBLE-Arduino",
+   "repository": "https://github.com/h2zero/NimBLE-Arduino.git",
+   "revision": "34780eba02c4541c94c57ea6bf7100a0a218b752",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "121 production .c files"
+  },
+  {
+   "name": "ghtyrant/libsooshi",
+   "repository": "https://github.com/ghtyrant/libsooshi.git",
+   "revision": "c6fb60b23736a56aec356ca881d498fb873f3c93",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "kgabis/parson",
+   "qualifies": false,
+   "reason": "owner already used or drawn"
+  },
+  {
+   "name": "leachj/vl6180_pi",
+   "repository": "https://github.com/leachj/vl6180_pi.git",
+   "revision": "ce26075c816f51e2dfc7057ca6b1ae3d40badca1",
+   "license": "MIT",
+   "production_file": "src/vl6180_pi.c",
+   "lines": 232,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "nimaltd/FingerPrint",
+   "repository": "https://github.com/nimaltd/FingerPrint.git",
+   "revision": "a8b97f73d88585628894272e6430755c3993b7dd",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "Richardson-3/libi",
+   "repository": "https://github.com/Richardson-3/libi.git",
+   "revision": "54da28fb5805a8a45b7581820a3b15c53c94297a",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "40 production .c files"
+  },
+  {
+   "name": "maxmind/libmaxminddb",
+   "repository": "https://github.com/maxmind/libmaxminddb.git",
+   "revision": "9ffbd363f5276e0fe010d2c61ec0b65c5c678b5a",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "38 production .c files"
+  },
+  {
+   "name": "Qudor-Engineer/DMD32",
+   "repository": "https://github.com/Qudor-Engineer/DMD32.git",
+   "revision": "292e1652879966b117aa9e7f21d0d4047d0b829a",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "zhaojh329/evmongoose",
+   "repository": "https://github.com/zhaojh329/evmongoose.git",
+   "revision": "bb90ee89b5f199ee873338f7e49de6eb04849c5c",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "salextpuru/sdcc-noinit",
+   "repository": "https://github.com/salextpuru/sdcc-noinit.git",
+   "revision": "f41946a835d23c9c9eb7ef4d07c7b30b6ce828e3",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "solusipse/ureq",
+   "repository": "https://github.com/solusipse/ureq.git",
+   "revision": "a413e8c3c2b935f6fbfd3ee76623e4342e335cfa",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "UCyborg/BerserkerQuake2",
+   "repository": "https://github.com/UCyborg/BerserkerQuake2.git",
+   "revision": "d55c531130970486cbca54e5382df9669d475414",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "datenwolf/linmath.h",
+   "repository": "https://github.com/datenwolf/linmath.h.git",
+   "revision": "3eef82841046507e16a0f6194a61cee2eadd34b3",
+   "license": "MIT",
+   "production_file": "linmath_test.c",
+   "lines": 9,
+   "qualifies": false,
+   "reason": "9 lines"
+  },
+  {
+   "name": "antoineleclair/avr-nrf24l01",
+   "repository": "https://github.com/antoineleclair/avr-nrf24l01.git",
+   "revision": "ac6c166ac65a636321dbb3b0f6326543b3e19fa3",
+   "license": "MIT",
+   "production_file": "src/nrf24l01.c",
+   "lines": 243,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "lipoyang/SOEM4Mbed",
+   "repository": "https://github.com/lipoyang/SOEM4Mbed.git",
+   "revision": "04301f81913a4868d17676df5030f43d2acbded5",
+   "license": "ISC",
+   "qualifies": false,
+   "reason": "60 production .c files"
+  },
+  {
+   "name": "nlguillemot/glFast",
+   "repository": "https://github.com/nlguillemot/glFast.git",
+   "revision": "5956e67b8199e7a57349a8eaa029b14be7c13f5c",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "g-berthiaume/strsepf",
+   "repository": "https://github.com/g-berthiaume/strsepf.git",
+   "revision": "1fa2a2345f473ef05e232fc9c131e11b682bb626",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "davewathaverford/the-omega-project",
+   "repository": "https://github.com/davewathaverford/the-omega-project.git",
+   "revision": "2e2890cacc1fe6e25f11255aecda063717f71f5b",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "158 production .c files"
+  },
+  {
+   "name": "ceva-dsp/sh2",
+   "repository": "https://github.com/ceva-dsp/sh2.git",
+   "revision": "b514b1e2586ddc195e553dac89fc94c637b25298",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "P-p-H-d/c-stl-comparison",
+   "repository": "https://github.com/P-p-H-d/c-stl-comparison.git",
+   "revision": "05eb367272049af234e69f1a6aed36cdde904ab5",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "67 production .c files"
+  },
+  {
+   "name": "qute/qute",
+   "repository": "https://github.com/qute/qute.git",
+   "revision": "e13099d9c6ea86ff54d48898c6fff804efafb5b3",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "bitbank2/unzipLIB",
+   "repository": "https://github.com/bitbank2/unzipLIB.git",
+   "revision": "594a95216d70cb16404c767922cd8aa55e382f66",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "8 production .c files"
+  },
+  {
+   "name": "misaleh/CMSIS-DSP-PULPino",
+   "repository": "https://github.com/misaleh/CMSIS-DSP-PULPino.git",
+   "revision": "4a1c4e4fcb13816b7c138dc066dca23d342bf990",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "330 production .c files"
+  },
+  {
+   "name": "ccup/mcl",
+   "repository": "https://github.com/ccup/mcl.git",
+   "revision": "593ab0d66457fc6a447b207d5503f2596215e482",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "31 production .c files"
+  },
+  {
+   "name": "dell/libsmbios",
+   "repository": "https://github.com/dell/libsmbios.git",
+   "revision": "f01a21763180c9c11d70326ad36b9761cde9131c",
+   "license": "BSD",
+   "qualifies": false,
+   "reason": "41 production .c files"
+  },
+  {
+   "name": "janjongboom/janpatch",
+   "repository": "https://github.com/janjongboom/janpatch.git",
+   "revision": "c8ad3eeabf75640d6348a706abe7e3377a21ad87",
+   "license": "MIT",
+   "production_file": "cli/janpatch-cli.c",
+   "lines": 51,
+   "qualifies": false,
+   "reason": "51 lines"
+  },
+  {
+   "name": "Mithreindeir/Dynzasm",
+   "repository": "https://github.com/Mithreindeir/Dynzasm.git",
+   "revision": "d910fccc4c1259972284efbf25883f83e57c0d3e",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "19 production .c files"
+  },
+  {
+   "name": "benmcollins/libjwt",
+   "repository": "https://github.com/benmcollins/libjwt.git",
+   "revision": "5be1292ccf8334b046ffe8d1aaad7331b2550ad3",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "37 production .c files"
+  },
+  {
+   "name": "darkuranium/tclib",
+   "repository": "https://github.com/darkuranium/tclib.git",
+   "revision": "16b7754e8d49a239d21318f93b68104805623124",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "GraniteDevices/SimpleMotionV2",
+   "repository": "https://github.com/GraniteDevices/SimpleMotionV2.git",
+   "revision": "cb1672c30f932cb9ed094e3936722f1078e2ab33",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "9 production .c files"
+  },
+  {
+   "name": "managarm/mlibc",
+   "repository": "https://github.com/managarm/mlibc.git",
+   "revision": "ec6a4d1df3f2d7491e18e86aced3036bc01b5b5c",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "306 production .c files"
+  },
+  {
+   "name": "fiam/readable",
+   "repository": "https://github.com/fiam/readable.git",
+   "revision": "57dbac3fa44b7a946ab8c7f967d95c25ffd18c90",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "rohanrhu/jsonic",
+   "repository": "https://github.com/rohanrhu/jsonic.git",
+   "revision": "dfb7ca3682d2d2b1b8028ee6a089489a9dcff66e",
+   "license": "MIT",
+   "production_file": "jsonic.c",
+   "lines": 966,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "tbeu/ModelicaTableAdditions",
+   "repository": "https://github.com/tbeu/ModelicaTableAdditions.git",
+   "revision": "3f18e1a2d3682e8e12a520c7e0def8c4b83ab56a",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "wireshark/winpcap",
+   "repository": "https://github.com/wireshark/winpcap.git",
+   "revision": "267327e28031d2d3d74c28cf18a08dfbc515071b",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "pard0p/LibWinHttp",
+   "repository": "https://github.com/pard0p/LibWinHttp.git",
+   "revision": "21d2635cfabad1b2f91d038a368e97b6f32a0c64",
+   "license": "MIT",
+   "production_file": "src/HTTP.c",
+   "lines": 498,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "arenaxr/apriltag-js-standalone",
+   "repository": "https://github.com/arenaxr/apriltag-js-standalone.git",
+   "revision": "1c1eb8856e14b3e14516c935b1438c68abc6ae0c",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "agladysh/lua-geoip",
+   "repository": "https://github.com/agladysh/lua-geoip.git",
+   "revision": "23da1d5d2814539a66f49cd8e002ea66b5844329",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "libev-cn/libev",
+   "repository": "https://github.com/libev-cn/libev.git",
+   "revision": "540928dff34f5c2cb854e6c671cc16d6b9f935a3",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "10 production .c files"
+  },
+  {
+   "name": "mutantbob/ndk-speex",
+   "repository": "https://github.com/mutantbob/ndk-speex.git",
+   "revision": "824b93fbdeb6cbbac5966993ff3d2331fbdb16cd",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "joleksia/Silk",
+   "repository": "https://github.com/joleksia/Silk.git",
+   "revision": "c668fc73e3ab1f726de870fd2a6783788d232929",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "ansilove/libansilove",
+   "repository": "https://github.com/ansilove/libansilove.git",
+   "revision": "f50220ebb8bcfbe932dff0503a5134758a1864f0",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "18 production .c files"
+  },
+  {
+   "name": "ocaml/graphics",
+   "repository": "https://github.com/ocaml/graphics.git",
+   "revision": "5264dcf48a98478780372d9523ad09bbed043359",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "15 production .c files"
+  },
+  {
+   "name": "Bodmer/JPEGDecoder",
+   "repository": "https://github.com/Bodmer/JPEGDecoder.git",
+   "revision": "bba81c89769671fcea60cbe4585ee5478062239c",
+   "license": "MIT",
+   "production_file": "src/picojpeg.c",
+   "lines": 2333,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "potterhsu/RtspLibrary",
+   "repository": "https://github.com/potterhsu/RtspLibrary.git",
+   "revision": "1ee1347e9a10aaeeb0dbc3532963503524fb17e9",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "vurtun/lib",
+   "repository": "https://github.com/vurtun/lib.git",
+   "revision": "5a3f3aba052e63ffae8eb0214c6bb8ffffedea3c",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "rmind/liblpm",
+   "repository": "https://github.com/rmind/liblpm.git",
+   "revision": "dc9a021e746c7a66168a2129cb80177d75e39324",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "arkku/srec",
+   "repository": "https://github.com/arkku/srec.git",
+   "revision": "4bf276fd8abc2b3e57ef0e0b7c44dcacd8d810ee",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "LPD-EPFL/ASCYLIB",
+   "repository": "https://github.com/LPD-EPFL/ASCYLIB.git",
+   "revision": "3c2d1a231eac3518a4167d7d4a709cb22a3cff6b",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "217 production .c files"
+  },
+  {
+   "name": "zma/zlog",
+   "repository": "https://github.com/zma/zlog.git",
+   "revision": "16f266ec60fc49762ac736aa89fb3adb358e3b64",
+   "license": "MIT",
+   "production_file": "zlog.c",
+   "lines": 279,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "descampsa/yuv2rgb",
+   "repository": "https://github.com/descampsa/yuv2rgb.git",
+   "revision": "ee78934c8d542e8402bcb6eef7259217a6f859bc",
+   "license": "MIT",
+   "production_file": "yuv_rgb.c",
+   "lines": 1312,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "caesarw/libexword-re",
+   "repository": "https://github.com/caesarw/libexword-re.git",
+   "revision": "747b4620a07f2e13d30e671c366ba16ac4eee420",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "5 production .c files"
+  },
+  {
+   "name": "golang-ui/nuklear",
+   "repository": "https://github.com/golang-ui/nuklear.git",
+   "revision": "6274d09f214b3b5f76c1bc4b49ad55c197278105",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "timypik/STM8S-Library",
+   "repository": "https://github.com/timypik/STM8S-Library.git",
+   "revision": "f582b89f53c7075b2aec61e1db4eed3625b23a55",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "icculus/ControllerImage",
+   "repository": "https://github.com/icculus/ControllerImage.git",
+   "revision": "0460d85ff3241f193df59617c51d5c90eba31679",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "pquerna/selene",
+   "repository": "https://github.com/pquerna/selene.git",
+   "revision": "2ccfc44d9354a82de9021ffe1eaca196231235c1",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "46 production .c files"
+  },
+  {
+   "name": "winlibs/libjpeg",
+   "repository": "https://github.com/winlibs/libjpeg.git",
+   "revision": "9f19452d4586a73c046e01846c1c7f3862117347",
+   "license": "BSD",
+   "qualifies": false,
+   "reason": "271 production .c files"
+  },
+  {
+   "name": "mysqludf/lib_mysqludf_sys",
+   "repository": "https://github.com/mysqludf/lib_mysqludf_sys.git",
+   "revision": "87fda590ee8fd6e5adf25d5fd3a80ffae1b3f7c2",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "i4ki/libmalelf",
+   "repository": "https://github.com/i4ki/libmalelf.git",
+   "revision": "dd396935b9090f0015263edbc93f8d0d7ebcee3e",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "13 production .c files"
+  },
+  {
+   "name": "sergey-dryabzhinsky/python-zstd",
+   "repository": "https://github.com/sergey-dryabzhinsky/python-zstd.git",
+   "revision": "90e206d4fa3e1d567b76024e2c3a33792f1cdbf5",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "usb4java/libusb4java",
+   "repository": "https://github.com/usb4java/libusb4java.git",
+   "revision": "710bdb3466a68f92ab247ee7e2bf486b1d3840e7",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "24 production .c files"
+  },
+  {
+   "name": "STMicroelectronics/stm32h5-classic-coremw-apps",
+   "repository": "https://github.com/STMicroelectronics/stm32h5-classic-coremw-apps.git",
+   "revision": "ba31bb74566ef3ef9c675c51648dbe3d7119cda9",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "904 production .c files"
+  },
+  {
+   "name": "vvb2060/curl-android",
+   "repository": "https://github.com/vvb2060/curl-android.git",
+   "revision": "b5b06a13c6872cc9861c051bff783bb63e00902c",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "open62541/open62541-nodeset-loader",
+   "repository": "https://github.com/open62541/open62541-nodeset-loader.git",
+   "revision": "fb638be49c5a356d8f66193f00f5ac1d25bdeffa",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "fuzyll/libctf",
+   "repository": "https://github.com/fuzyll/libctf.git",
+   "revision": "e116aa121d72ff6e2c51b33ebdd6d36ea1f47148",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "mupuf/libwsm",
+   "repository": "https://github.com/mupuf/libwsm.git",
+   "revision": "34743a2240305b3c8f24a2f8e015371ecba57c94",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "jasonnyberg/j2",
+   "repository": "https://github.com/jasonnyberg/j2.git",
+   "revision": "dc15b47e680afa6c4c7aefece3791ce10eefe410",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "12 production .c files"
+  },
+  {
+   "name": "pololu/libusbp",
+   "repository": "https://github.com/pololu/libusbp.git",
+   "revision": "0e1c4f28ebca9e43013e3d43eebfce0a9243063e",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "34 production .c files"
+  },
+  {
+   "name": "wql7013/ModBus",
+   "repository": "https://github.com/wql7013/ModBus.git",
+   "revision": "0745519a2feaaecea39027d71883378efe0e07b6",
+   "license": "MIT",
+   "production_file": "modbus.c",
+   "lines": 1292,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "larryhe/tinyCRT",
+   "repository": "https://github.com/larryhe/tinyCRT.git",
+   "revision": "3ca613b74d1b532d1c25d0eb7bc9ce26e347da26",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "TobleMiner/lmic-esp-idf",
+   "repository": "https://github.com/TobleMiner/lmic-esp-idf.git",
+   "revision": "d689c0006daea0662ab579eafed9d6bbb6a16154",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "msteinert/bstring",
+   "repository": "https://github.com/msteinert/bstring.git",
+   "revision": "8a2d9ce81730f0956b15abece93d37e4e7d43c6a",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "libpcpnatpmp/libpcpnatpmp",
+   "repository": "https://github.com/libpcpnatpmp/libpcpnatpmp.git",
+   "revision": "10dbd1bd6cd989c3bd3e8d3e1d42e3492a14eb45",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "16 production .c files"
+  },
+  {
+   "name": "armink-rtt-pkgs/EasyLogger",
+   "repository": "https://github.com/armink-rtt-pkgs/EasyLogger.git",
+   "revision": "35fbdc9c43516acbf3fc185824329ef27de4456a",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "7 production .c files"
+  },
+  {
+   "name": "sezero/libtimidity",
+   "repository": "https://github.com/sezero/libtimidity.git",
+   "revision": "39d641fbe38af12ecd7101637c2c304d5dce1b36",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "12 production .c files"
+  },
+  {
+   "name": "olikraus/U8glib_Arduino",
+   "repository": "https://github.com/olikraus/U8glib_Arduino.git",
+   "revision": "f17d404d8a20831bfb07ef5de0d225cada2adaef",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "121 production .c files"
+  },
+  {
+   "name": "jkent/python-bchlib",
+   "repository": "https://github.com/jkent/python-bchlib.git",
+   "revision": "8d0656ab8f37e734428635501738d360ad80eebd",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "kgabis/kgflags",
+   "qualifies": false,
+   "reason": "owner already used or drawn"
+  },
+  {
+   "name": "IntersectMBO/cardano-crypto",
+   "repository": "https://github.com/IntersectMBO/cardano-crypto.git",
+   "revision": "ac2e12a471b735ad80949bcbf0f6f634e5dbef77",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "fast-pack/LittleIntPacker",
+   "repository": "https://github.com/fast-pack/LittleIntPacker.git",
+   "revision": "8777f574a5ab3c653881371819383c986292843c",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "6 production .c files"
+  },
+  {
+   "name": "evanbowman/gba-co-thread",
+   "repository": "https://github.com/evanbowman/gba-co-thread.git",
+   "revision": "81d3eecfd2f4b0a5ca14d5226c97215244fa2edf",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "tareksander/termux-gui-c-bindings",
+   "repository": "https://github.com/tareksander/termux-gui-c-bindings.git",
+   "revision": "cb60f9335d7e4fe819ef0ef6f7106fb828d580aa",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "11 production .c files"
+  },
+  {
+   "name": "kwhat/libuiohook",
+   "repository": "https://github.com/kwhat/libuiohook.git",
+   "revision": "1ebe3b43193d15b63d339613b8160017aa3facf7",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "13 production .c files"
+  },
+  {
+   "name": "Pkcs11Interop/empty-pkcs11",
+   "repository": "https://github.com/Pkcs11Interop/empty-pkcs11.git",
+   "revision": "8f273f70ae0ef96746a38c0339607473590325f5",
+   "license": "MIT",
+   "production_file": "src/empty-pkcs11.c",
+   "lines": 1256,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "servo/rust-stb-image",
+   "repository": "https://github.com/servo/rust-stb-image.git",
+   "revision": "b8ac3530139f54da32984f2e3591600700ab9448",
+   "license": "MIT",
+   "production_file": "src/stb_image.c",
+   "lines": 7987,
+   "qualifies": false,
+   "reason": "7987 lines"
+  },
+  {
+   "name": "domsson/libtwirc",
+   "repository": "https://github.com/domsson/libtwirc.git",
+   "revision": "173c5d50f96b16723a2b9e8334f4b598321ab999",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "OpenCMISS-Dependencies/pastix",
+   "repository": "https://github.com/OpenCMISS-Dependencies/pastix.git",
+   "revision": "51473d55151dd50e03eb98d4fe2bfeb404f3827d",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "188 production .c files"
+  },
+  {
+   "name": "chansen/c-dt",
+   "repository": "https://github.com/chansen/c-dt.git",
+   "revision": "ec816133a1d5247337fe1cd8528ddb889cba763a",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "63 production .c files"
+  },
+  {
+   "name": "LukasBanana/MentalGL",
+   "repository": "https://github.com/LukasBanana/MentalGL.git",
+   "revision": "e57f76465aeb4042ccf2e504b332b2449c75073e",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "libdriver/mpu6050",
+   "repository": "https://github.com/libdriver/mpu6050.git",
+   "revision": "4b46e1ec3f6a1e0af31e5f7769ceab8c5e58c8e9",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "114 production .c files"
+  },
+  {
+   "name": "983/bigint",
+   "repository": "https://github.com/983/bigint.git",
+   "revision": "1f3f6a030a181c7f62b3236dd9c50e7c5d971c96",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "leech001/gps",
+   "repository": "https://github.com/leech001/gps.git",
+   "revision": "9673b768c3d2be32989bd388382a77016fa8dfb3",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "nvdla/tlm2c",
+   "repository": "https://github.com/nvdla/tlm2c.git",
+   "revision": "c54ade009fbf2a2c9a72d99f14466df9133f89b5",
+   "license": "GNU GENERAL",
+   "qualifies": false,
+   "reason": "5 production .c files"
+  },
+  {
+   "name": "deftio/fr_math",
+   "repository": "https://github.com/deftio/fr_math.git",
+   "revision": "6591968ea145480d89af8e74c663c716bfeb2129",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "7 production .c files"
+  },
+  {
+   "name": "linimbus/grpc-c",
+   "repository": "https://github.com/linimbus/grpc-c.git",
+   "revision": "f3de6674384cb619c1984c25f52c3ce0c114b7e3",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "zcutlip/nvram-faker",
+   "repository": "https://github.com/zcutlip/nvram-faker.git",
+   "revision": "5af3a1a1c9dff757d013901d40e450590d916f6e",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "mercury-hpc/mercury",
+   "repository": "https://github.com/mercury-hpc/mercury.git",
+   "revision": "0c2eaf85dcfb2bff3664969da04ddb71e0bf538b",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "63 production .c files"
+  },
+  {
+   "name": "linas/glextrusion",
+   "repository": "https://github.com/linas/glextrusion.git",
+   "revision": "6ef423829f8b9ab2c22971adb3fbbe26957df05a",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "15 production .c files"
+  },
+  {
+   "name": "troglobit/libuev",
+   "repository": "https://github.com/troglobit/libuev.git",
+   "revision": "4d3b7c11f575248c03874b37c7d3213542f7d21e",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "6 production .c files"
+  },
+  {
+   "name": "lexborisov/Modest",
+   "repository": "https://github.com/lexborisov/Modest.git",
+   "revision": "2540a03259fc62fe15f47e85c20b2eedd5af66de",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "143 production .c files"
+  },
+  {
+   "name": "mcxiaoke/scrypto",
+   "repository": "https://github.com/mcxiaoke/scrypto.git",
+   "revision": "4f1b97a3c3069be079e6f30d747891d23b1d11a2",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "Theldus/kat",
+   "repository": "https://github.com/Theldus/kat.git",
+   "revision": "58c173f8bb66b33e871354261fd760d6c38e2fee",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "FilippoBovo/robustats",
+   "repository": "https://github.com/FilippoBovo/robustats.git",
+   "revision": "d98b302baebee394d2844f42781888aeb5194a5d",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "michaelforney/wld",
+   "repository": "https://github.com/michaelforney/wld.git",
+   "revision": "beceef214d3a69f4488fe1ec2674e1016ceb0988",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "16 production .c files"
+  },
+  {
+   "name": "rafagafe/base64",
+   "repository": "https://github.com/rafagafe/base64.git",
+   "revision": "a949021faceb7fb9fbf468b2c81946620e4e36eb",
+   "license": "MIT",
+   "production_file": "base64.c",
+   "lines": 165,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "libsdl-org/mpg123",
+   "repository": "https://github.com/libsdl-org/mpg123.git",
+   "revision": "e44d79daa34daee0603222a7475a062bc41a53a4",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "102 production .c files"
+  },
+  {
+   "name": "pcercuei/AICAOS",
+   "repository": "https://github.com/pcercuei/AICAOS.git",
+   "revision": "2158a67f13d88b0c520974e2585d43bae01e05b8",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "7 production .c files"
+  },
+  {
+   "name": "projectNe10/Ne10",
+   "repository": "https://github.com/projectNe10/Ne10.git",
+   "revision": "1f059a764d0e1bc2481c0055c0e71538470baa83",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "72 production .c files"
+  },
+  {
+   "name": "PistonDevelopers/freetype-sys",
+   "repository": "https://github.com/PistonDevelopers/freetype-sys.git",
+   "revision": "6800bdf96a92c412cd2df095f032665db79928a8",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "69 production .c files"
+  },
+  {
+   "name": "BestPig/BackPork",
+   "repository": "https://github.com/BestPig/BackPork.git",
+   "revision": "ebac9ffd79723d28658e9091ac55b1939ed1ee87",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "sparkfun/SparkFun_MPU-9250-DMP_Arduino_Library",
+   "repository": "https://github.com/sparkfun/SparkFun_MPU-9250-DMP_Arduino_Library.git",
+   "revision": "f46b97c4dff33c83eebc775a7fce5b70df071984",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "radcli/radcli",
+   "repository": "https://github.com/radcli/radcli.git",
+   "revision": "c7b66d068fdb2b800f87a779ac04855c5ed9b0f8",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "ruby/zlib",
+   "repository": "https://github.com/ruby/zlib.git",
+   "revision": "5ffa4c8d00af34423c17aa94715ed3028a007966",
+   "license": "MIT",
+   "production_file": "ext/zlib/zlib.c",
+   "lines": 5459,
+   "qualifies": false,
+   "reason": "5459 lines"
+  },
+  {
+   "name": "SayidHosseini/STM32LiquidCrystal",
+   "repository": "https://github.com/SayidHosseini/STM32LiquidCrystal.git",
+   "revision": "62aa2ce2baa279a804abf30b9ed909269a10a5aa",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "xsoameix/wz",
+   "repository": "https://github.com/xsoameix/wz.git",
+   "revision": "15e6962cf3203402864421fa4e821cd35d5b4fd2",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "rikusalminen/makefile-for-c",
+   "repository": "https://github.com/rikusalminen/makefile-for-c.git",
+   "revision": "dd03d707ebc243afbc55246dbd4bdf695282b3f9",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "projectM-visualizer/gst-projectm",
+   "repository": "https://github.com/projectM-visualizer/gst-projectm.git",
+   "revision": "20bf4877906f44bf83e0fd2c33ebe213eb3324ab",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "5 production .c files"
+  },
+  {
+   "name": "ZinggJM/GxEPD_HD",
+   "repository": "https://github.com/ZinggJM/GxEPD_HD.git",
+   "revision": "17281eaede734e274d82bfa20d3be6c151cdc25d",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "HiddenRambler/aihl",
+   "repository": "https://github.com/HiddenRambler/aihl.git",
+   "revision": "f2689d53749f06f04a3f872a5b0e25f54e0388bc",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "yandex-cloud/yc-libvhost-server",
+   "repository": "https://github.com/yandex-cloud/yc-libvhost-server.git",
+   "revision": "30e48df8f225f2acfca31c3fe203aa90883ff41b",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "12 production .c files"
+  },
+  {
+   "name": "aabadie/cayenne-lpp",
+   "repository": "https://github.com/aabadie/cayenne-lpp.git",
+   "revision": "0692307accf3f5b7e4ab455ae1f66a09198c7343",
+   "license": "MIT",
+   "production_file": "cayenne_lpp.c",
+   "lines": 186,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "DavyLandman/AESLib",
+   "repository": "https://github.com/DavyLandman/AESLib.git",
+   "revision": "d78588a3d6e74c4fd045b700d960c77c88b508f1",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "9 production .c files"
+  },
+  {
+   "name": "schlatterbeck/pgapack",
+   "repository": "https://github.com/schlatterbeck/pgapack.git",
+   "revision": "22c2f552ec2fd8434caf170b061034c881539bc9",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "28 production .c files"
+  },
+  {
+   "name": "hajimehoshi/starruby",
+   "repository": "https://github.com/hajimehoshi/starruby.git",
+   "revision": "a711be29b2cbb3bc617df77653b58597de64383d",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "7 production .c files"
+  },
+  {
+   "name": "klynastor/supervanitygen",
+   "repository": "https://github.com/klynastor/supervanitygen.git",
+   "revision": "7b60121b2bafa6917bb58c4b59f43da15623eae7",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "8 production .c files"
+  },
+  {
+   "name": "myelin/zookeeper_client",
+   "repository": "https://github.com/myelin/zookeeper_client.git",
+   "revision": "6573bd9b0e850c7e6e6ed49628a475ad0833da32",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "cacalabs/libcaca",
+   "repository": "https://github.com/cacalabs/libcaca.git",
+   "revision": "de48e1a0888caabdc6276afdea46e9096d0adb05",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "76 production .c files"
+  },
+  {
+   "name": "parallella/parallella-utils",
+   "repository": "https://github.com/parallella/parallella-utils.git",
+   "revision": "c4fac6a1d5ed7d8fe0b61886aaf4b26a527be9b4",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "libyal/libfsntfs",
+   "repository": "https://github.com/libyal/libfsntfs.git",
+   "revision": "8bb4c488fa8d11b6b5242436afda04ad6fb64b6c",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "112 production .c files"
+  },
+  {
+   "name": "ivo-georgiev/ukfLib",
+   "repository": "https://github.com/ivo-georgiev/ukfLib.git",
+   "revision": "b1b7dd15e9e455661c2beb541d1b09e762b857a5",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "repology/libversion",
+   "repository": "https://github.com/repology/libversion.git",
+   "revision": "98b0eae101042eb9d7468acc371d52611741deba",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "5 production .c files"
+  },
+  {
+   "name": "lttng/lttng-ust",
+   "repository": "https://github.com/lttng/lttng-ust.git",
+   "revision": "21e733bf0bdd65908216eae9ce1f3dc3fcf401a5",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "105 production .c files"
+  },
+  {
+   "name": "visrealm/vrEmuLcd",
+   "repository": "https://github.com/visrealm/vrEmuLcd.git",
+   "revision": "eb30019da63b8e28a9a75af58ed3736d4921b50e",
+   "license": "MIT",
+   "production_file": "src/vrEmuLcd.c",
+   "lines": 1630,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "Kong/lua-pack",
+   "repository": "https://github.com/Kong/lua-pack.git",
+   "revision": "495bf30606b9744140258df349862981e3ee7820",
+   "license": "MIT",
+   "production_file": "lua_pack.c",
+   "lines": 396,
+   "qualifies": false,
+   "reason": "no project header"
+  },
+  {
+   "name": "bnoordhuis/uriparser2",
+   "repository": "https://github.com/bnoordhuis/uriparser2.git",
+   "revision": "7d7ea7b2a0db75d12b3ed070dedca7cb817f67cf",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "15 production .c files"
+  },
+  {
+   "name": "jtanx/libclipboard",
+   "repository": "https://github.com/jtanx/libclipboard.git",
+   "revision": "3d2cb08d90a18a9e5010ee0a27c83aa4b4f877a7",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "5 production .c files"
+  },
+  {
+   "name": "emoon/minifb",
+   "repository": "https://github.com/emoon/minifb.git",
+   "revision": "f92be8e966f194004853c10196e704f4510f58d4",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "32 production .c files"
+  },
+  {
+   "name": "lnlp/LMIC-node",
+   "repository": "https://github.com/lnlp/LMIC-node.git",
+   "revision": "a135a30e403c43b3878ee5d6a9bfb8b387a53ca0",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "Seeed-Studio/Seeed_Arduino_FS",
+   "repository": "https://github.com/Seeed-Studio/Seeed_Arduino_FS.git",
+   "revision": "2f1f609833e10038d656fdb083edc295ba1f8cfe",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "thp/psmoveapi",
+   "repository": "https://github.com/thp/psmoveapi.git",
+   "revision": "256b6299e6076fe7b113e7277ed67016903f067a",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "13 production .c files"
+  },
+  {
+   "name": "rxi/kit",
+   "qualifies": false,
+   "reason": "owner already used or drawn"
+  },
+  {
+   "name": "WickedDevice/SoftReset",
+   "repository": "https://github.com/WickedDevice/SoftReset.git",
+   "revision": "217796330c0e0111002228cf67d6c4a4a83fe035",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "stm32duino/VL53L7CX",
+   "repository": "https://github.com/stm32duino/VL53L7CX.git",
+   "revision": "7b21bdb34cb06c95267f4e52e5762e6e9373a449",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "limbahq/binreloc",
+   "repository": "https://github.com/limbahq/binreloc.git",
+   "revision": "d3fda2a7ff115bef0b5c826fba446fcffc302783",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "5 production .c files"
+  },
+  {
+   "name": "Qqwy/raii_with",
+   "repository": "https://github.com/Qqwy/raii_with.git",
+   "revision": "c7972e1d44ae947c06a3c77c410a616deec8f40a",
+   "license": "MIT",
+   "production_file": "raii/raii_destruct_with_lifetime.c",
+   "lines": 6,
+   "qualifies": false,
+   "reason": "6 lines"
+  },
+  {
+   "name": "clehner/ll.c",
+   "repository": "https://github.com/clehner/ll.c.git",
+   "revision": "b179da9bf876d80170818bbd296656b4d1a42288",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "dlemstra/Magick.Native",
+   "repository": "https://github.com/dlemstra/Magick.Native.git",
+   "revision": "5d94bc435caba8ef6fbd632d1580b222dcb3d56c",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "39 production .c files"
+  },
+  {
+   "name": "bpryd/avr-enc28j60",
+   "repository": "https://github.com/bpryd/avr-enc28j60.git",
+   "revision": "6b1a9e984102ee35532739edc3c9bc7cd85f0a42",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "ekknod/vm",
+   "repository": "https://github.com/ekknod/vm.git",
+   "revision": "fcb3d2d2a3511b9c78bf0a9d13985ee2ac1157a2",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "Jacajack/liblightmodbus",
+   "repository": "https://github.com/Jacajack/liblightmodbus.git",
+   "revision": "00356018db0f7971a1a66ae810b6bab48ec756cb",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "djmuhlestein/fx2lib",
+   "repository": "https://github.com/djmuhlestein/fx2lib.git",
+   "revision": "3f9434a90c04ae3f7294f62038621ef885bcd8d0",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "50 production .c files"
+  },
+  {
+   "name": "jgm/lunamark",
+   "repository": "https://github.com/jgm/lunamark.git",
+   "revision": "708c67068c0676b60935b019000c0dbbb972da2f",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "39 production .c files"
+  },
+  {
+   "name": "bronsonp/SlidingDFT",
+   "repository": "https://github.com/bronsonp/SlidingDFT.git",
+   "revision": "13e0121253c73f2e85e418a3ae960463c0fbf31f",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "Y-way/x-encrypt",
+   "repository": "https://github.com/Y-way/x-encrypt.git",
+   "revision": "e6d45fcb182c837709c0cdce6b273013c9a07299",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "17 production .c files"
+  },
+  {
+   "name": "gergo-/pylibjit",
+   "repository": "https://github.com/gergo-/pylibjit.git",
+   "revision": "8ae8099ab5721a7b4ca84d4530ad66e6b31a4833",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "63 production .c files"
+  },
+  {
+   "name": "c-modules/c_progress_bar",
+   "repository": "https://github.com/c-modules/c_progress_bar.git",
+   "revision": "f0f089912fa480170d0e0e54fb24e788aab9f1db",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "vareille/toot",
+   "repository": "https://github.com/vareille/toot.git",
+   "revision": "6df426db3e904a084632edaa6b2b3ae2f143542a",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "libdriver/ssd1309",
+   "repository": "https://github.com/libdriver/ssd1309.git",
+   "revision": "1bd777b882989cf67d4a7d8191aafc951b7ed74a",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "116 production .c files"
+  },
+  {
+   "name": "linux-sunxi/sunxi-mali",
+   "repository": "https://github.com/linux-sunxi/sunxi-mali.git",
+   "revision": "d343311efc8db166d8371b28494f0f27b6a58724",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "NUIKit/Bombe",
+   "repository": "https://github.com/NUIKit/Bombe.git",
+   "revision": "8597d607e9599a107b3794d38c61c1e1c4e25d6e",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "pine64/blisp",
+   "repository": "https://github.com/pine64/blisp.git",
+   "revision": "10b5d33fc92101b625d01c6e4b8418a65be49ade",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "17 production .c files"
+  },
+  {
+   "name": "PortAudio/portaudio",
+   "repository": "https://github.com/PortAudio/portaudio.git",
+   "revision": "628552cae0e9fefc3d035cc86ad93fa7574928cf",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "49 production .c files"
+  },
+  {
+   "name": "libmtp/libmtp",
+   "repository": "https://github.com/libmtp/libmtp.git",
+   "revision": "82b8dbc6ed6e2babd76a87be99e857a910828a3d",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "12 production .c files"
+  },
+  {
+   "name": "andrewrk/libgroove",
+   "repository": "https://github.com/andrewrk/libgroove.git",
+   "revision": "af456a078f1ac230bef493103997781191183cc2",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "12 production .c files"
+  },
+  {
+   "name": "fabioarnold/nanovg-zig",
+   "repository": "https://github.com/fabioarnold/nanovg-zig.git",
+   "revision": "b4845efa8a3b72e21755ea675b250d8d78aaca9c",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "webview/webview_go",
+   "repository": "https://github.com/webview/webview_go.git",
+   "revision": "6173450d4dd61511002d897d55e4d0b6e75aeb96",
+   "license": "MIT",
+   "production_file": "glue.c",
+   "lines": 36,
+   "qualifies": false,
+   "reason": "36 lines"
+  },
+  {
+   "name": "ZinggJM/GxEPD",
+   "repository": "https://github.com/ZinggJM/GxEPD.git",
+   "revision": "a40fbc48a0f39de6c1a3d7365b9ad4d3d0365687",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "freeswitch/spandsp",
+   "repository": "https://github.com/freeswitch/spandsp.git",
+   "revision": "51c5f417b1a9b9375a1b9c53ad7b78180de37611",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "129 production .c files"
+  },
+  {
+   "name": "compudj/librseq",
+   "repository": "https://github.com/compudj/librseq.git",
+   "revision": "5d2eef6a4b2e36a8e22d567a8484202eb2db037b",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "stefanberger/libtpms",
+   "repository": "https://github.com/stefanberger/libtpms.git",
+   "revision": "dfd380f23c502e4d8c570a4c7c58a81a0988bf21",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "290 production .c files"
+  },
+  {
+   "name": "swex/QR-Image-embedded",
+   "repository": "https://github.com/swex/QR-Image-embedded.git",
+   "revision": "ddbd18242a32d925e07c77fede94166094d3fae2",
+   "license": "MIT",
+   "production_file": "QR_Encode.c",
+   "lines": 1865,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "commonsguy/cwac-anddown",
+   "repository": "https://github.com/commonsguy/cwac-anddown.git",
+   "revision": "99e2cc5623813645232d98beacaecc09acfdd023",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "10 production .c files"
+  },
+  {
+   "name": "skarnet/s6-dns",
+   "repository": "https://github.com/skarnet/s6-dns.git",
+   "revision": "cd3a2235e914ebe135d7e0c19603c8bdc4c94c06",
+   "license": "ISC",
+   "qualifies": false,
+   "reason": "134 production .c files"
+  },
+  {
+   "name": "sh123/esp32_opus_arduino",
+   "repository": "https://github.com/sh123/esp32_opus_arduino.git",
+   "revision": "a3816682932b8792f90072ee05c33fe25c055628",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "132 production .c files"
+  },
+  {
+   "name": "andrewgregory/pacutils",
+   "repository": "https://github.com/andrewgregory/pacutils.git",
+   "revision": "d3998fef76cb930195664db45dcc38ac8a72e410",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "68 production .c files"
+  },
+  {
+   "name": "EiNSTeiN-/chromecast-widevine-tools",
+   "repository": "https://github.com/EiNSTeiN-/chromecast-widevine-tools.git",
+   "revision": "57686a881c1ba9963e033e20b80f88b49d8ec25d",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "f35f22fan/Ods2",
+   "repository": "https://github.com/f35f22fan/Ods2.git",
+   "revision": "04323e2e3f5635814aeab3561a37c5e292cc237a",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "183 production .c files"
+  },
+  {
+   "name": "kramercat/FFT-FastLED",
+   "repository": "https://github.com/kramercat/FFT-FastLED.git",
+   "revision": "a9976bf9ce1b0fc1a28ca81affe3492942408e37",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "wadsworj/rogue",
+   "repository": "https://github.com/wadsworj/rogue.git",
+   "revision": "be4105623afd5c9c683508c60cc935a4d98e9524",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "zchee/go-hyperscan",
+   "repository": "https://github.com/zchee/go-hyperscan.git",
+   "revision": "072091d9b261ac605f23c7f7202c590514aa1ba7",
+   "license": "MIT",
+   "production_file": "cgo_helpers.c",
+   "lines": 22,
+   "qualifies": false,
+   "reason": "22 lines"
+  },
+  {
+   "name": "airbus/a653lib",
+   "repository": "https://github.com/airbus/a653lib.git",
+   "revision": "cbf17245fcf56deaafe8ef2f1c78814dee8238ad",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "35 production .c files"
+  },
+  {
+   "name": "libyal/libfwnt",
+   "repository": "https://github.com/libyal/libfwnt.git",
+   "revision": "7c295b0180585bbb54facd5054f915b899ad09e4",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "27 production .c files"
+  },
+  {
+   "name": "jgbaldwinbrown/slice",
+   "repository": "https://github.com/jgbaldwinbrown/slice.git",
+   "revision": "1f880bb69bb53ac4138bea29ebc4c35bfbbd35e2",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "11 production .c files"
+  },
+  {
+   "name": "xorbit/LiFePO4wered-Pi",
+   "repository": "https://github.com/xorbit/LiFePO4wered-Pi.git",
+   "revision": "25e816145910af7cced5b8f2c61cb4512b8f2263",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "Bodmer/TFT_ILI9341",
+   "qualifies": false,
+   "reason": "owner already used or drawn"
+  },
+  {
+   "name": "metarutaiga/xxGraphic",
+   "repository": "https://github.com/metarutaiga/xxGraphic.git",
+   "revision": "731a76ab0feed026ea3e5b5259192b9fe13df6b2",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "TIDAL-Lab/TopCodes",
+   "repository": "https://github.com/TIDAL-Lab/TopCodes.git",
+   "revision": "32f600ac334114188a4ed1a1fc4f78d9cae50387",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "sile-typesetter/libtexpdf",
+   "repository": "https://github.com/sile-typesetter/libtexpdf.git",
+   "revision": "1891bee5e0b73165e4a259f910d3ea3fe1df0b42",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "57 production .c files"
+  },
+  {
+   "name": "stephenfewer/ReflectiveDLLInjection",
+   "repository": "https://github.com/stephenfewer/ReflectiveDLLInjection.git",
+   "revision": "178ba2a6a9feee0a9d9757dcaa65168ced588c12",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "5 production .c files"
+  },
+  {
+   "name": "fellylanma/easyMatrix",
+   "repository": "https://github.com/fellylanma/easyMatrix.git",
+   "revision": "35c6d29728966606f63001b89f324d49fdef43fc",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "bertrandmartel/ssl-cert-generator-lib",
+   "repository": "https://github.com/bertrandmartel/ssl-cert-generator-lib.git",
+   "revision": "20a4ef557b7562e5425211e14518467c2945f10a",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "LeoVen/C-DataStructures-Library",
+   "repository": "https://github.com/LeoVen/C-DataStructures-Library.git",
+   "revision": "826d0c0414c9768d3ba7fc1128e773c18d4c99b5",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "23 production .c files"
+  },
+  {
+   "name": "libdriver/tm1638",
+   "repository": "https://github.com/libdriver/tm1638.git",
+   "revision": "faa977855df44693ccb90af95d6e12500e4fe96c",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "112 production .c files"
+  },
+  {
+   "name": "IlyaGrebnov/libbsc",
+   "repository": "https://github.com/IlyaGrebnov/libbsc.git",
+   "revision": "6542faafd0c235975e77e219c77f8227f770fe91",
+   "license": "MIT",
+   "production_file": "libbsc/bwt/libsais/libsais.c",
+   "lines": 14328,
+   "qualifies": false,
+   "reason": "14328 lines"
+  },
+  {
+   "name": "floquation/OF-kva_interfaceProperties",
+   "repository": "https://github.com/floquation/OF-kva_interfaceProperties.git",
+   "revision": "8f46f645c71206c4fc6bab53ccc1a9b201033645",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "kp7742/KittyMemory-IOS",
+   "repository": "https://github.com/kp7742/KittyMemory-IOS.git",
+   "revision": "09aa476f8f50fc36dc7a650be10b79f9482263e4",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "haxplore/ESP32_RMT_IRLib",
+   "repository": "https://github.com/haxplore/ESP32_RMT_IRLib.git",
+   "revision": "ac155cd3d3ce6a397205286678c0e3de3730f3a8",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "5 production .c files"
+  },
+  {
+   "name": "crtsh/libx509pq",
+   "repository": "https://github.com/crtsh/libx509pq.git",
+   "revision": "bed05c6e87d79a98d79e42a1fac16386eead0c13",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "5 production .c files"
+  },
+  {
+   "name": "Vastlab/libMR",
+   "repository": "https://github.com/Vastlab/libMR.git",
+   "revision": "cebbc64dc822e426e9f1690963bc5fe06b842355",
+   "license": "MIT",
+   "production_file": "libMR/weibull.c",
+   "lines": 1082,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "donapieppo/libnss-ato",
+   "repository": "https://github.com/donapieppo/libnss-ato.git",
+   "revision": "58348be865b46f3b9c31cd5456cb42372f2b067d",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "PelionIoT/mbed-coap",
+   "repository": "https://github.com/PelionIoT/mbed-coap.git",
+   "revision": "093c331f48c296d2ce374e0efc229ba5d4f2c3be",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "miwagner/ESP32-Arduino-CAN",
+   "repository": "https://github.com/miwagner/ESP32-Arduino-CAN.git",
+   "revision": "f95cadabb29054eec7d3204bc73ffc26ae483264",
+   "license": "MIT",
+   "production_file": "src/CAN.c",
+   "lines": 299,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "lagenar/python-cronet",
+   "repository": "https://github.com/lagenar/python-cronet.git",
+   "revision": "d3ccfa2ce0be405c86655ad26fad930a9c7dbaf1",
+   "license": "MIT",
+   "production_file": "src/cronet/_cronet.c",
+   "lines": 626,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "FxDev/PetitModbus",
+   "repository": "https://github.com/FxDev/PetitModbus.git",
+   "revision": "4110571ec69b0bce0b892b94f67200f7d7721f3e",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "imdea-software/homomorphic-authentication-library",
+   "repository": "https://github.com/imdea-software/homomorphic-authentication-library.git",
+   "revision": "fd835d84ccd36c09bbde6915cdf5f193a75547db",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "23 production .c files"
+  },
+  {
+   "name": "msteinbeck/tinyspline",
+   "repository": "https://github.com/msteinbeck/tinyspline.git",
+   "revision": "bb3b02cdfaa039aa236a5240f2ba8bce66bea527",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "kismetwireless/lorcon",
+   "repository": "https://github.com/kismetwireless/lorcon.git",
+   "revision": "b7ea84e39d1177fabd5e290be7d8e20ee6e41c4f",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "35 production .c files"
+  },
+  {
+   "name": "arduino-libraries/Arduino_NineAxesMotion",
+   "repository": "https://github.com/arduino-libraries/Arduino_NineAxesMotion.git",
+   "revision": "990599e46cf09b307a2037b0f840240fc458b8e8",
+   "license": "MIT",
+   "production_file": "src/utility/BNO055.c",
+   "lines": 17303,
+   "qualifies": false,
+   "reason": "17303 lines"
+  },
+  {
+   "name": "storj/uplink-c",
+   "repository": "https://github.com/storj/uplink-c.git",
+   "revision": "975e541c62e0ceacbf599d5a6adcfa8e55b46136",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "14 production .c files"
+  },
+  {
+   "name": "Gurux/GuruxDLMS.c",
+   "repository": "https://github.com/Gurux/GuruxDLMS.c.git",
+   "revision": "4804e6cdc588859c34797547db82bfba0dd82b5c",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "110 production .c files"
+  },
+  {
+   "name": "Telroshan/go-sfml",
+   "repository": "https://github.com/Telroshan/go-sfml.git",
+   "revision": "8def5bad75c65b8efae4bdaaa6e64a7258824f27",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "EvanMcBroom/fuse-loader",
+   "repository": "https://github.com/EvanMcBroom/fuse-loader.git",
+   "revision": "7c1cab7c1fafc15b512ae3c05f2f1f9db7028068",
+   "license": "MIT",
+   "production_file": "source/loader.c",
+   "lines": 195,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "xiph/libopusenc",
+   "repository": "https://github.com/xiph/libopusenc.git",
+   "revision": "3c65f440baff6220872ec11b0cbde37ef7a48f78",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "7 production .c files"
+  },
+  {
+   "name": "Tremus/awesome-audio-plugin-framework",
+   "repository": "https://github.com/Tremus/awesome-audio-plugin-framework.git",
+   "revision": "d2e16e5f161b41c4c4b9fdbf3d4b5a20a1239eb2",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "esp-arduino-libs/ESP32_USB_Stream",
+   "repository": "https://github.com/esp-arduino-libs/ESP32_USB_Stream.git",
+   "revision": "8854d03856afe1292e72d4fbb2bfdbc1ff21f61f",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "sorribas/varint.c",
+   "repository": "https://github.com/sorribas/varint.c.git",
+   "revision": "549e118caba7afc7b39ab8beff5252c57bd575e0",
+   "license": "MIT",
+   "production_file": "varint.c",
+   "lines": 65,
+   "qualifies": false,
+   "reason": "65 lines"
+  },
+  {
+   "name": "arduino-libraries/WiFi101",
+   "repository": "https://github.com/arduino-libraries/WiFi101.git",
+   "revision": "8e2b572575eb1021c91ede8dd4e6f31e803fe4e8",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "MuriloChianfa/liblpm",
+   "repository": "https://github.com/MuriloChianfa/liblpm.git",
+   "revision": "a7904ebc75ad4ca6a1f3a4214a56afc5d5e825a2",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "19 production .c files"
+  },
+  {
+   "name": "lxde/menu-cache",
+   "repository": "https://github.com/lxde/menu-cache.git",
+   "revision": "70e45065178032a186a998440dd577f4f1a8b087",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "lbrandy/ffmpeg-fas",
+   "repository": "https://github.com/lbrandy/ffmpeg-fas.git",
+   "revision": "0fe12e08b9866dcec0aed649c3ad185326115261",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "libyal/liblnk",
+   "repository": "https://github.com/libyal/liblnk.git",
+   "revision": "fad19eccf751ef2ced9e7f9cf8fa7615e5ff9894",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "41 production .c files"
+  },
+  {
+   "name": "gregordinary/rocket-userspace",
+   "repository": "https://github.com/gregordinary/rocket-userspace.git",
+   "revision": "12254e48d965abe50b643109f14f9e0f318eeac6",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "48 production .c files"
+  },
+  {
+   "name": "tuupola/hagl",
+   "repository": "https://github.com/tuupola/hagl.git",
+   "revision": "d498df2aa9ed63cf81b0a5a0c47a6abedf3064ef",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "21 production .c files"
+  },
+  {
+   "name": "KurtE/Arduino_Phoenix_Parts",
+   "repository": "https://github.com/KurtE/Arduino_Phoenix_Parts.git",
+   "revision": "35eb0e1a93af1d32a9ef6e2501a3c74fdbd27eca",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "michal037/driver-ST7735S",
+   "repository": "https://github.com/michal037/driver-ST7735S.git",
+   "revision": "dd3db8b2f4fde8f49ffca97e2e5fc5e1ecc3cd13",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "libdriver/ds1307",
+   "repository": "https://github.com/libdriver/ds1307.git",
+   "revision": "193cb2a9179ce67e058016fa04d20a0ef883aee6",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "110 production .c files"
+  },
+  {
+   "name": "emilarner/revsocks",
+   "repository": "https://github.com/emilarner/revsocks.git",
+   "revision": "ec32c29fbeee95136f8dea2dd6e9e742f5bc7697",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "Seeed-Studio/Seeed_GFX2",
+   "repository": "https://github.com/Seeed-Studio/Seeed_GFX2.git",
+   "revision": "226b4d54e839ef6b1da91cd28ab8648f898ee0e5",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "5 production .c files"
+  },
+  {
+   "name": "sunsided/kalman-clib",
+   "repository": "https://github.com/sunsided/kalman-clib.git",
+   "revision": "d975c52b3797e65834dcfa12b75b4b13518e9b72",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "7 production .c files"
+  },
+  {
+   "name": "BinaryAlien/libssq",
+   "repository": "https://github.com/BinaryAlien/libssq.git",
+   "revision": "e0dda96dd013cd0cf14ce9c27b3b7770bd307af1",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "9 production .c files"
+  },
+  {
+   "name": "Lums-proj/Lums",
+   "repository": "https://github.com/Lums-proj/Lums.git",
+   "revision": "2516fdebe89cf82cd3d470de20567d99448758d2",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "teslamotors/liblithium",
+   "repository": "https://github.com/teslamotors/liblithium.git",
+   "revision": "b33c7eae1b398bebbbb4010a731335865542e75a",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "17 production .c files"
+  },
+  {
+   "name": "dduan/Termbox",
+   "repository": "https://github.com/dduan/Termbox.git",
+   "revision": "9960082c5b59805ba2ad8e272620ef8c5f58daa9",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "phorward/libphorward",
+   "repository": "https://github.com/phorward/libphorward.git",
+   "revision": "8ce7ece7ac4371e6e801e2a7851e40ea32c5b0d5",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "19 production .c files"
+  },
+  {
+   "name": "thegenemyers/ONEcode",
+   "repository": "https://github.com/thegenemyers/ONEcode.git",
+   "revision": "15bf076d7971192c824c27bea442cd14661a2f38",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "32 production .c files"
+  },
+  {
+   "name": "sylefeb/LibSL",
+   "repository": "https://github.com/sylefeb/LibSL.git",
+   "revision": "8a2f22ea4e57758125fa0a8a7ac2d0509bdf6050",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "356 production .c files"
+  },
+  {
+   "name": "madari/goskirt",
+   "repository": "https://github.com/madari/goskirt.git",
+   "revision": "244ff764e5f7f6145be19de40115a6e42a029b84",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "8 production .c files"
+  },
+  {
+   "name": "devkitPro/citro3d",
+   "repository": "https://github.com/devkitPro/citro3d.git",
+   "revision": "9f21cf7b380ce6f9e01a0420f19f0763e5443ca7",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "imakris/glatter",
+   "repository": "https://github.com/imakris/glatter.git",
+   "revision": "b5a712c7ee152a015b2c1990f4aee8dcc54b823b",
+   "license": "MIT",
+   "production_file": "src/glatter/glatter.c",
+   "lines": 51,
+   "qualifies": false,
+   "reason": "51 lines"
+  },
+  {
+   "name": "libdriver/nrf905",
+   "repository": "https://github.com/libdriver/nrf905.git",
+   "revision": "3655572918c3fc5d7e974269b587ffd0656b452c",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "114 production .c files"
+  },
+  {
+   "name": "wolfSSL/wolfTPM",
+   "repository": "https://github.com/wolfSSL/wolfTPM.git",
+   "revision": "b90946d94dce181fec9d38f7c97592a46f5eafde",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "48 production .c files"
+  },
+  {
+   "name": "merledu/rv-sparse",
+   "repository": "https://github.com/merledu/rv-sparse.git",
+   "revision": "60177a516a57b9921f141e2303fa6f8eaa50d37d",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "24 production .c files"
+  },
+  {
+   "name": "Tw1sm/SQL-BOF",
+   "repository": "https://github.com/Tw1sm/SQL-BOF.git",
+   "revision": "e7fbf9ec36dd031a0ccc4b61eca00ff5baeee96e",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "27 production .c files"
+  },
+  {
+   "name": "mazarf/editor",
+   "repository": "https://github.com/mazarf/editor.git",
+   "revision": "4a0558d24f6947d87823da750e424d7410af76e9",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "boschsensortec/BSEC-Arduino-library",
+   "repository": "https://github.com/boschsensortec/BSEC-Arduino-library.git",
+   "revision": "21213272be0fcb8f6d886089b38068b1ae25c3de",
+   "license": "MIT",
+   "production_file": "src/bme68x/bme68x.c",
+   "lines": 1848,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "tobiasebsen/libartnet",
+   "repository": "https://github.com/tobiasebsen/libartnet.git",
+   "revision": "c54003450c9923421e2700e25ead6ffc37a8d4f1",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "6 production .c files"
+  },
+  {
+   "name": "youssefnoob003/SindriKit",
+   "repository": "https://github.com/youssefnoob003/SindriKit.git",
+   "revision": "944f8807ce4b7dc09308c3c2d5a817153442d9d7",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "76 production .c files"
+  },
+  {
+   "name": "Harbys/pico-ssd1306",
+   "repository": "https://github.com/Harbys/pico-ssd1306.git",
+   "revision": "2cec467a06bb8cd89363e12091bfd2318f7feab6",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "Bardia-Afshar/MAX31855-MAX6675-STM32",
+   "repository": "https://github.com/Bardia-Afshar/MAX31855-MAX6675-STM32.git",
+   "revision": "1dca67a6eff120e4e85ead49431886230ee35e53",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "thatguystone/approxidate",
+   "repository": "https://github.com/thatguystone/approxidate.git",
+   "revision": "b1b52df284e7aa62d029d0360e9ff2534c262d33",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "taf2/libebb",
+   "repository": "https://github.com/taf2/libebb.git",
+   "revision": "63de994aea4c19bf528c7d28f5c945688859eefe",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "AalbatrossGuy/Teddy",
+   "repository": "https://github.com/AalbatrossGuy/Teddy.git",
+   "revision": "4e9d78653bc07087c946191b28bd043face10c73",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "9 production .c files"
+  },
+  {
+   "name": "stimmer/DueVGA",
+   "repository": "https://github.com/stimmer/DueVGA.git",
+   "revision": "4a3c101503a92693e846f00b682b8b6c29537053",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "Oryx-Embedded/CycloneSSL",
+   "repository": "https://github.com/Oryx-Embedded/CycloneSSL.git",
+   "revision": "b468286b13f695a17558c6d7dd3436bdafb85ae6",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "46 production .c files"
+  },
+  {
+   "name": "wimrijnders/V3DLib",
+   "repository": "https://github.com/wimrijnders/V3DLib.git",
+   "revision": "6988cce3b00d859fdc59a8a9eed3f62bbc0d3a31",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "220 production .c files"
+  },
+  {
+   "name": "saki4510t/UVCCamera",
+   "repository": "https://github.com/saki4510t/UVCCamera.git",
+   "revision": "c9399e63dfab4b6d260d8cbef92182abc6de0ee0",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "rwl/libiec61850",
+   "repository": "https://github.com/rwl/libiec61850.git",
+   "revision": "eccb80018cb48827f072d176117081212e67b5c4",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "244 production .c files"
+  },
+  {
+   "name": "wonder-mice/zf_log",
+   "repository": "https://github.com/wonder-mice/zf_log.git",
+   "revision": "5a3f2b46c3f62b97e2b33fbdb9d391abb64644f7",
+   "license": "MIT",
+   "production_file": "zf_log/zf_log.c",
+   "lines": 1389,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "laurikari/tre",
+   "repository": "https://github.com/laurikari/tre.git",
+   "revision": "1b8ce324920ff4b4fff0485b1cfdc88f9701de86",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "15 production .c files"
+  },
+  {
+   "name": "dajobe/flickcurl",
+   "repository": "https://github.com/dajobe/flickcurl.git",
+   "revision": "64d35693c0bb209726c23832085fb01154657332",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "81 production .c files"
+  },
+  {
+   "name": "stephane/libmodbus",
+   "repository": "https://github.com/stephane/libmodbus.git",
+   "revision": "a9b025d12289855490b10d77461c99e001abfc0f",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "Azure/azure-uamqp-c",
+   "repository": "https://github.com/Azure/azure-uamqp-c.git",
+   "revision": "d8ce6e55f3aceca99b0734499d48fac41f3158db",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "27 production .c files"
+  },
+  {
+   "name": "cratonica/trayhost",
+   "repository": "https://github.com/cratonica/trayhost.git",
+   "revision": "98495206fd960e78f5cdf88bb2b230d968e57261",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "digital-sound-antiques/libkss",
+   "repository": "https://github.com/digital-sound-antiques/libkss.git",
+   "revision": "f773522a5c88d4310690ef0ff3cd3ef1e91cf6c2",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "17 production .c files"
+  },
+  {
+   "name": "wangzhione/simplec",
+   "repository": "https://github.com/wangzhione/simplec.git",
+   "revision": "f8a7ffa1105d4a5d1591045d6b5e1bee51dc22ff",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "MarkosComK/42-Libft",
+   "repository": "https://github.com/MarkosComK/42-Libft.git",
+   "revision": "2406f8e57911ba7b51b880f417ca5ccd9be07e16",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "freeDiameter/freeDiameter",
+   "repository": "https://github.com/freeDiameter/freeDiameter.git",
+   "revision": "0014585ccca74dd59a8adeff885b23e9ed5ded71",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "147 production .c files"
+  },
+  {
+   "name": "wolfSSL/wolfssh-examples",
+   "repository": "https://github.com/wolfSSL/wolfssh-examples.git",
+   "revision": "c8642d79140fe79c4b770f579e22dac2ad7d32c0",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "alex-spataru/QJoysticks",
+   "repository": "https://github.com/alex-spataru/QJoysticks.git",
+   "revision": "87b2219e0511ee9d3df7910bf6062e9852f34f5d",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "cloudwu/coroutine",
+   "repository": "https://github.com/cloudwu/coroutine.git",
+   "revision": "a6263031e6ee3d3e10e613f0c0c3af886465170e",
+   "license": "MIT",
+   "production_file": "coroutine.c",
+   "lines": 192,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "libyal/libfvde",
+   "repository": "https://github.com/libyal/libfvde.git",
+   "revision": "2b6b65040640483368689e0c2abec69d5d073a8e",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "56 production .c files"
+  },
+  {
+   "name": "devinus/markdown",
+   "repository": "https://github.com/devinus/markdown.git",
+   "revision": "d065dbcc4e242a85ca2516fdadd0082712871fd8",
+   "license": "MIT",
+   "production_file": "src/markdown.c",
+   "lines": 125,
+   "qualifies": false,
+   "reason": "125 lines"
+  },
+  {
+   "name": "mariadb-corporation/mariadb-connector-c",
+   "repository": "https://github.com/mariadb-corporation/mariadb-connector-c.git",
+   "revision": "2e76caafcffc61d24f98f7a1f91c8cd18f13fe42",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "152 production .c files"
+  },
+  {
+   "name": "kutoga/libtbsbincr",
+   "repository": "https://github.com/kutoga/libtbsbincr.git",
+   "revision": "20aea2fb0404ae65e9e0843a9e78cad94ac20b36",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "nrocy/processing-openkinect",
+   "repository": "https://github.com/nrocy/processing-openkinect.git",
+   "revision": "1473d4d1ec64a81db921498e918452c8ab3905e9",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "aux01/termlib",
+   "repository": "https://github.com/aux01/termlib.git",
+   "revision": "4a955e0807fba20f6cc6a90169e8f1d86fd116ed",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "5 production .c files"
+  },
+  {
+   "name": "dagostinelli/hypatia",
+   "repository": "https://github.com/dagostinelli/hypatia.git",
+   "revision": "125ab87d8b6ba37f38ba465b7c856e057a9d3580",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "zchrissirhcz/pixel",
+   "repository": "https://github.com/zchrissirhcz/pixel.git",
+   "revision": "5dd3d134c6ed3ddb48517bd7231b0d07c1a66dbf",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "72 production .c files"
+  },
+  {
+   "name": "Yveaux/Arduino_fixpt",
+   "repository": "https://github.com/Yveaux/Arduino_fixpt.git",
+   "revision": "38a05dcae63ca5dbc7c6f68ccf8c65a115b9fc56",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "8 production .c files"
+  },
+  {
+   "name": "gdabah/distorm",
+   "repository": "https://github.com/gdabah/distorm.git",
+   "revision": "7a02caa1a936f0a653fc75f1aaea9bd3fa654603",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "9 production .c files"
+  },
+  {
+   "name": "justinmeiners/stb-truetype-example",
+   "repository": "https://github.com/justinmeiners/stb-truetype-example.git",
+   "revision": "2b30651468e05c09368b4c7a2f5a6690c1e95131",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "Forceflow/trimesh2",
+   "repository": "https://github.com/Forceflow/trimesh2.git",
+   "revision": "76bc89310b45279ff3c40415a6f6d5789479b42f",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "47 production .c files"
+  },
+  {
+   "name": "clibs/red-black-tree",
+   "qualifies": false,
+   "reason": "owner already used or drawn"
+  },
+  {
+   "name": "avast/authenticode-parser",
+   "repository": "https://github.com/avast/authenticode-parser.git",
+   "revision": "b5d5018e25525d649bb26ff0155223ab3996628f",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "5 production .c files"
+  },
+  {
+   "name": "quiet/libcorrect",
+   "repository": "https://github.com/quiet/libcorrect.git",
+   "revision": "ee82e6673a806dfdf0a969b975ab36596ecc5401",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "25 production .c files"
+  },
+  {
+   "name": "ruiwarn/mcu_bsdiff_upgrade",
+   "repository": "https://github.com/ruiwarn/mcu_bsdiff_upgrade.git",
+   "revision": "8958fd44f0ac924541275f5557cd9e5c3f751f5d",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "10 production .c files"
+  },
+  {
+   "name": "codectile/paradise",
+   "repository": "https://github.com/codectile/paradise.git",
+   "revision": "fb8be8ba7f2aead80559e8fc4947ff5f403169f8",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "mjdominus/cf",
+   "repository": "https://github.com/mjdominus/cf.git",
+   "revision": "bde72371a6b7acb58e4861b8ec51ac94c7e11cc4",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "zsummer/zsummerX",
+   "repository": "https://github.com/zsummer/zsummerX.git",
+   "revision": "b21feee104b24dc26a27879d8d4decebe615cc95",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "adafruit/Adafruit-Trinket-USB",
+   "repository": "https://github.com/adafruit/Adafruit-Trinket-USB.git",
+   "revision": "51f208bc569dd79d7357f16d548ed0c43f4927e8",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "d4l3k/go-sct",
+   "repository": "https://github.com/d4l3k/go-sct.git",
+   "revision": "9b413d5ba2bd066f960aeac2b01af2c85c8d5ada",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "lvgl/lv_port_pc_eclipse",
+   "repository": "https://github.com/lvgl/lv_port_pc_eclipse.git",
+   "revision": "94dc8042addbb866e277d397ba19c9d631a75f09",
+   "license": "MIT",
+   "production_file": "mouse_cursor_icon.c",
+   "lines": 54,
+   "qualifies": false,
+   "reason": "54 lines"
+  },
+  {
+   "name": "zeromq/zwssock",
+   "repository": "https://github.com/zeromq/zwssock.git",
+   "revision": "01ef07f7444a9d552994a149be49d8d65ae487a8",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "NIFTI-Imaging/nifti_clib",
+   "repository": "https://github.com/NIFTI-Imaging/nifti_clib.git",
+   "revision": "8f72d1165aa62320cc6982d6ddd71a7f6b9924c5",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "lammertb/libcrc",
+   "repository": "https://github.com/lammertb/libcrc.git",
+   "revision": "7719e2112a9a960b1bba130d02bebdf58e8701f1",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "12 production .c files"
+  },
+  {
+   "name": "brunexgeek/smbios-parser",
+   "repository": "https://github.com/brunexgeek/smbios-parser.git",
+   "revision": "b56f0994ba3e449e264a715b302a8a2824586231",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "Chronic-Dev/libgcrypt",
+   "repository": "https://github.com/Chronic-Dev/libgcrypt.git",
+   "revision": "e5a923dee8ad0539a53f5d16076ff326e4b49fa5",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "80 production .c files"
+  },
+  {
+   "name": "Bodmer/TFT_ST7735",
+   "qualifies": false,
+   "reason": "owner already used or drawn"
+  },
+  {
+   "name": "catalinionita/Ecryptfs-Tools-for-Android",
+   "repository": "https://github.com/catalinionita/Ecryptfs-Tools-for-Android.git",
+   "revision": "28a9e30cebf4db60698820d29c1251683a53bdbb",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "11 production .c files"
+  },
+  {
+   "name": "risoflora/libsagui",
+   "repository": "https://github.com/risoflora/libsagui.git",
+   "revision": "7a5e75477ce7fa25c6a202e050e865fd3ba55d09",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "14 production .c files"
+  },
+  {
+   "name": "RT-Thread-packages/quicklz",
+   "repository": "https://github.com/RT-Thread-packages/quicklz.git",
+   "revision": "6b8af5d41cb2122e6ece94a1753a2a069749681d",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "meebey/force_bind",
+   "repository": "https://github.com/meebey/force_bind.git",
+   "revision": "2500b54fd8537bc063739a59344b76957dba1c6f",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "rust-bakery/parser_benchmarks",
+   "repository": "https://github.com/rust-bakery/parser_benchmarks.git",
+   "revision": "29b8b49759587d0bb44a75575c004a8b990939de",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "hydrausb3/hydrausb3_fw",
+   "repository": "https://github.com/hydrausb3/hydrausb3_fw.git",
+   "revision": "88879fa5ff84627e43722ddcd73f83cf00c3581d",
+   "license": "MIT",
+   "production_file": "HydraUSB3_USB/User/usb_cmd.c",
+   "lines": 125,
+   "qualifies": false,
+   "reason": "125 lines"
+  },
+  {
+   "name": "bratsche/pango",
+   "repository": "https://github.com/bratsche/pango.git",
+   "revision": "d0830820f84eb28a27502306b6acbf0f2b57fc7d",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "104 production .c files"
+  },
+  {
+   "name": "simdhash/clhash",
+   "repository": "https://github.com/simdhash/clhash.git",
+   "revision": "c35030af08df1503e7b880435a804431f7ac73ca",
+   "license": "MIT",
+   "production_file": "src/clhash.c",
+   "lines": 569,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "spc476/SPCDNS",
+   "repository": "https://github.com/spc476/SPCDNS.git",
+   "revision": "e05bdf86e834ab1971132f7af09f2acbc33136a2",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "6 production .c files"
+  },
+  {
+   "name": "Lucas-Bruder/ESP32_LED_STRIP",
+   "repository": "https://github.com/Lucas-Bruder/ESP32_LED_STRIP.git",
+   "revision": "8c919cf73d26823cc1a3bf8c7c9f4810761c3a15",
+   "license": "MIT",
+   "production_file": "components/led_strip/led_strip.c",
+   "lines": 449,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "mzeeshanid/iOS-Speech-To-Text",
+   "repository": "https://github.com/mzeeshanid/iOS-Speech-To-Text.git",
+   "revision": "4a6fdade5f84e6d3d04d78acabfd0b3698dc1345",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "jedisct1/charm",
+   "repository": "https://github.com/jedisct1/charm.git",
+   "revision": "7e70e4c54b204f76843ba558dde54a1528736d7a",
+   "license": "MIT",
+   "production_file": "src/charm.c",
+   "lines": 355,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "lh3/fermi-lite",
+   "repository": "https://github.com/lh3/fermi-lite.git",
+   "revision": "85f159e5a2e15a4c4fb41cdfce91ba0c9b68d2e1",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "13 production .c files"
+  },
+  {
+   "name": "nathanrw/nuklear-cffi",
+   "repository": "https://github.com/nathanrw/nuklear-cffi.git",
+   "revision": "173a5ec2a799e352dd6add86b6c300730e4bb0e0",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "OpenAMP/open-amp",
+   "repository": "https://github.com/OpenAMP/open-amp.git",
+   "revision": "25cea173b574ed8eb10649ddef4644755c7df50a",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "14 production .c files"
+  },
+  {
+   "name": "mirrtalk/libconhash",
+   "repository": "https://github.com/mirrtalk/libconhash.git",
+   "revision": "c3efd6b8a2bb5cf67d00bcd71fa0ced88c76921d",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "6 production .c files"
+  },
+  {
+   "name": "jwmullally/xhklib",
+   "repository": "https://github.com/jwmullally/xhklib.git",
+   "revision": "e077efee5f417231f095dc2a7b19c95704aa31f7",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "tree-sitter/py-tree-sitter",
+   "repository": "https://github.com/tree-sitter/py-tree-sitter.git",
+   "revision": "3d308931cb856fc0451b7aea984a2c5af7fc2438",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "12 production .c files"
+  },
+  {
+   "name": "ushitora-anqou/aqcc",
+   "repository": "https://github.com/ushitora-anqou/aqcc.git",
+   "revision": "1f458fae02c36f25e9a9dc7b36e4597bc539dba1",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "30 production .c files"
+  },
+  {
+   "name": "maxmarsc/libadawata",
+   "repository": "https://github.com/maxmarsc/libadawata.git",
+   "revision": "5d169f58aec42b2cad510988eb3d3dc547c92ec8",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "AndrewWalker/pydubins",
+   "repository": "https://github.com/AndrewWalker/pydubins.git",
+   "revision": "4ee7e76b95304cbebb3a505f5f483a28403f5dc5",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "gavinlyonsrepo/pic_16F1619_projects",
+   "repository": "https://github.com/gavinlyonsrepo/pic_16F1619_projects.git",
+   "revision": "cbdef9db72857093fda8d13a0dc64c13ebbe09a7",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "79 production .c files"
+  },
+  {
+   "name": "rizinorg/rz-libmc7",
+   "repository": "https://github.com/rizinorg/rz-libmc7.git",
+   "revision": "111b189aad531468f9fb1ea07cdbe3e18b7c2d4d",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "nbulischeck/list.h",
+   "repository": "https://github.com/nbulischeck/list.h.git",
+   "revision": "51b5f412cd7f0ec68179a127fe28fd55319ac655",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "mempodippy/detect_preload",
+   "repository": "https://github.com/mempodippy/detect_preload.git",
+   "revision": "2e6f346a44a2a8469317397fb12dd3205b558e0e",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "libdriver/scd30",
+   "repository": "https://github.com/libdriver/scd30.git",
+   "revision": "da6b5d9d408a05d109b9696bd47d32e9e0e08ab9",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "111 production .c files"
+  },
+  {
+   "name": "FreeRTOS/FreeRTOS-Plus-TCP",
+   "repository": "https://github.com/FreeRTOS/FreeRTOS-Plus-TCP.git",
+   "revision": "4765f192b0e69d3eec9996066187ac1358ff0432",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "111 production .c files"
+  },
+  {
+   "name": "jsummers/oldunzip",
+   "repository": "https://github.com/jsummers/oldunzip.git",
+   "revision": "9876449cda39c7218bdacce4890d1f203abb34e0",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "ariaghora/mint",
+   "repository": "https://github.com/ariaghora/mint.git",
+   "revision": "8002e1adf8cfbe3b1886b8b69b924a768e3a9705",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "cktan/tomlc99",
+   "repository": "https://github.com/cktan/tomlc99.git",
+   "revision": "62ce93ceb713dc49909d0fef1411f9d37bef83f2",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "5 production .c files"
+  },
+  {
+   "name": "brianwatling/libfiber",
+   "repository": "https://github.com/brianwatling/libfiber.git",
+   "revision": "cf9690b3f8268f39c72243b1f36cff62e53a3d06",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "17 production .c files"
+  },
+  {
+   "name": "laumann/C",
+   "repository": "https://github.com/laumann/C.git",
+   "revision": "a693135adad6ac908e4ccadf56cf4d72469454c4",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "dimkr/libwaive",
+   "repository": "https://github.com/dimkr/libwaive.git",
+   "revision": "cdf7c1688dd13e86edd3536b9885b790b0f552e4",
+   "license": "MIT",
+   "production_file": "waive.c",
+   "lines": 312,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "zhangsu/seal",
+   "repository": "https://github.com/zhangsu/seal.git",
+   "revision": "32047ee96a3c2f4c453abbb677e92c86a4960423",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "114 production .c files"
+  },
+  {
+   "name": "PierreRambaud/pokegotchi",
+   "repository": "https://github.com/PierreRambaud/pokegotchi.git",
+   "revision": "c1f1dbf8a43632812c11c7c3373a04eccdd6e2ce",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "StryderUK/BluetoothHID",
+   "repository": "https://github.com/StryderUK/BluetoothHID.git",
+   "revision": "b8ab41c94c51e098565bd6f01477009acc0f7675",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "13 production .c files"
+  },
+  {
+   "name": "Cognitive-systems-and-technologies/RoboAICore",
+   "repository": "https://github.com/Cognitive-systems-and-technologies/RoboAICore.git",
+   "revision": "95b14cebb43b57f0e6e37f4fa467dc142d620f57",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "38 production .c files"
+  },
+  {
+   "name": "Bodmer/TFT_ILI9163",
+   "qualifies": false,
+   "reason": "owner already used or drawn"
+  },
+  {
+   "name": "SaltedFishBayonet/Windows-Kernel-Crypto",
+   "repository": "https://github.com/SaltedFishBayonet/Windows-Kernel-Crypto.git",
+   "revision": "5068f039c2c23d7abb9abe76fc66e0bc266e6472",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "kerikun11/ESP32_VL53L0X",
+   "repository": "https://github.com/kerikun11/ESP32_VL53L0X.git",
+   "revision": "20ba93f5f82caf43a40ba0703910d73f81414e8c",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "7 production .c files"
+  },
+  {
+   "name": "heroseh/das",
+   "repository": "https://github.com/heroseh/das.git",
+   "revision": "8b5e13016d7f2a15d651ccb4e6aef31ba00598ba",
+   "license": "BSD",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "exoticorn/exoquant",
+   "repository": "https://github.com/exoticorn/exoquant.git",
+   "revision": "4ec54abaa078e948d52ab23d0457b56f8c96ba47",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "abrt/libreport",
+   "repository": "https://github.com/abrt/libreport.git",
+   "revision": "d084c6b7d792751ecf42d2205a41ca1ef30c3085",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "89 production .c files"
+  },
+  {
+   "name": "mirek/CoreWebSocket",
+   "repository": "https://github.com/mirek/CoreWebSocket.git",
+   "revision": "067f974087e7cfcd99d67f0192fcc2e9b7962828",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "QodotPlugin/libmap",
+   "repository": "https://github.com/QodotPlugin/libmap.git",
+   "revision": "e2ae5a2871dc021e5d82601b526ffa3973491a9d",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "petzval/btferret",
+   "repository": "https://github.com/petzval/btferret.git",
+   "revision": "2dccd26d455987b0a841b3ad1370aed5f294f7a7",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "34 production .c files"
+  },
+  {
+   "name": "jtsiomb/kdtree",
+   "repository": "https://github.com/jtsiomb/kdtree.git",
+   "revision": "384f9eba646018f99fe37c1f5d0c9e21a63d5057",
+   "license": "MIT",
+   "production_file": "kdtree.c",
+   "lines": 843,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "FrankBoesing/FastCRC",
+   "repository": "https://github.com/FrankBoesing/FastCRC.git",
+   "revision": "c669a8915dcec9d16fa60ee7772b7b2200f0cdc5",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "MidnightTeam/substitute",
+   "repository": "https://github.com/MidnightTeam/substitute.git",
+   "revision": "f0239d62d54fa864c456036fdc2364350a376cc3",
+   "license": "GNU LESSER",
+   "qualifies": false,
+   "reason": "19 production .c files"
+  },
+  {
+   "name": "vitoc/gmagick",
+   "repository": "https://github.com/vitoc/gmagick.git",
+   "revision": "2936e731e964719d84995a1e64722de5c5c0ee48",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "5 production .c files"
+  },
+  {
+   "name": "traviscross/ooh323c",
+   "repository": "https://github.com/traviscross/ooh323c.git",
+   "revision": "91c87603eff5db969ad91e0694801544f50cf99f",
+   "license": "BSD",
+   "qualifies": false,
+   "reason": "46 production .c files"
+  },
+  {
+   "name": "dekay/DavisRFM69",
+   "repository": "https://github.com/dekay/DavisRFM69.git",
+   "revision": "f8d78ad5cfcdd1b10796111473912c523063fb65",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "robotmedia/RMStore",
+   "repository": "https://github.com/robotmedia/RMStore.git",
+   "revision": "303b1e9625a80b21e195e7a58034f33a63edbeb1",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "ClusterM/clunet",
+   "repository": "https://github.com/ClusterM/clunet.git",
+   "revision": "f47219cc86ef3d71e15617c5ff07fb3adc34734d",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "adafruit/Adafruit_FreeTouch",
+   "repository": "https://github.com/adafruit/Adafruit_FreeTouch.git",
+   "revision": "cf2f2f6d5916aa208628b531ef369effb3950478",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "quixdb/squash",
+   "repository": "https://github.com/quixdb/squash.git",
+   "revision": "713eeca85cccadde39bf57f8b59ea663a085a347",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "53 production .c files"
+  },
+  {
+   "name": "eerimoq/bitstream",
+   "repository": "https://github.com/eerimoq/bitstream.git",
+   "revision": "10ade057dd6cf374fb8daf02ab0f686a5af2479d",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "ashleyhung/WinRing0",
+   "repository": "https://github.com/ashleyhung/WinRing0.git",
+   "revision": "f63dd7b4222ce9cfaf43e17bfd270b4f0b850476",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "empyreanx/pico_headers",
+   "repository": "https://github.com/empyreanx/pico_headers.git",
+   "revision": "4613ed864c89d280623eb8e7728bed4e5909592f",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "bartgrantham/qs_parse",
+   "repository": "https://github.com/bartgrantham/qs_parse.git",
+   "revision": "5f1a1933a8ae3877d299b4bd758856f870f49238",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "MartinWeigel/Quaternion",
+   "repository": "https://github.com/MartinWeigel/Quaternion.git",
+   "revision": "73fd3ee23a54abae387c6c0da21886ca755be606",
+   "license": "ISC",
+   "production_file": "Quaternion.c",
+   "lines": 273,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "Thordin/vtable-hook",
+   "repository": "https://github.com/Thordin/vtable-hook.git",
+   "revision": "d8f23e3bcb54ae1410901aeedb8a9f2f0b2749af",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "vvaltchev/tfblib",
+   "repository": "https://github.com/vvaltchev/tfblib.git",
+   "revision": "0695a8dae062a193338f101332cd4527cecb6030",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "7 production .c files"
+  },
+  {
+   "name": "libdriver/ntc",
+   "repository": "https://github.com/libdriver/ntc.git",
+   "revision": "b2f3038ad3fa5d19d3bd630c6cc6aacbbf9a4def",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "109 production .c files"
+  },
+  {
+   "name": "MCU-ZHISHAN-IoT/HML_FwLib_STC89",
+   "repository": "https://github.com/MCU-ZHISHAN-IoT/HML_FwLib_STC89.git",
+   "revision": "ab583f6469fa23def478249f8cf9b4b2f7eaadf7",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "10 production .c files"
+  },
+  {
+   "name": "dfannin/adf4351",
+   "repository": "https://github.com/dfannin/adf4351.git",
+   "revision": "93948f57a60802cea3327209a57c94b979e14975",
+   "license": "MIT",
+   "production_file": "lib/BigNumber/src/BigNumber/number.c",
+   "lines": 1626,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "litespeedtech/ls-qpack",
+   "repository": "https://github.com/litespeedtech/ls-qpack.git",
+   "revision": "a80aaa1a0292c1bc6c47259b29828a3cf1e67120",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "5 production .c files"
+  },
+  {
+   "name": "kaniini/libguess",
+   "repository": "https://github.com/kaniini/libguess.git",
+   "revision": "b44a240c57ddce98f772ae7d9f2cf11a5972d8c2",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "rofl0r/rocksock",
+   "repository": "https://github.com/rofl0r/rocksock.git",
+   "revision": "eaf412994be93e9dbdb791387cec0e9549b5325a",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "18 production .c files"
+  },
+  {
+   "name": "davidmoreno/onion",
+   "repository": "https://github.com/davidmoreno/onion.git",
+   "revision": "270fe1bd8eb18916f589f9de67c202efe0aafe4b",
+   "license": "Apache",
+   "qualifies": false,
+   "reason": "48 production .c files"
+  },
+  {
+   "name": "rchiossi/dexterity",
+   "repository": "https://github.com/rchiossi/dexterity.git",
+   "revision": "ce66ca62a6df4c6d913bdde1d7d91f5fa90ff916",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "8 production .c files"
+  },
+  {
+   "name": "raspopov/SageThumbs",
+   "repository": "https://github.com/raspopov/SageThumbs.git",
+   "revision": "2a6823ae885fc27ebbf8df8510ec7a5157480027",
+   "license": "MIT",
+   "production_file": "sqlite3/sqlite3.c",
+   "lines": 147782,
+   "qualifies": false,
+   "reason": "147782 lines"
+  },
+  {
+   "name": "tangentforks/TwoPlusTwoHandEvaluator",
+   "repository": "https://github.com/tangentforks/TwoPlusTwoHandEvaluator.git",
+   "revision": "f324fd8abaa9e0e5fd55a7ca026a9b74b142e17c",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "bakulf/libmrss",
+   "repository": "https://github.com/bakulf/libmrss.git",
+   "revision": "58190f628c58d80a95743dab287ac4d7fbc34079",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "9 production .c files"
+  },
+  {
+   "name": "ionescu007/minlzma",
+   "repository": "https://github.com/ionescu007/minlzma.git",
+   "revision": "69244d624502bbc367dde1e39ec5862cf05413d1",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "8 production .c files"
+  },
+  {
+   "name": "SequentMicrosystems/SmartFan-rpi",
+   "repository": "https://github.com/SequentMicrosystems/SmartFan-rpi.git",
+   "revision": "bb33f22dddfe7691823aeafd18e23b138abefc5a",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "cederom/LibSWD",
+   "repository": "https://github.com/cederom/LibSWD.git",
+   "revision": "ae5629dbc162ab201a2aa3a47c37393b06b2d7f5",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "15 production .c files"
+  },
+  {
+   "name": "fabiovix/py-ads1256",
+   "repository": "https://github.com/fabiovix/py-ads1256.git",
+   "revision": "034da5cf54b881d25bcbc19666eb02e7c1a9b393",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "ThisSmartHouse/CoogleIOT",
+   "repository": "https://github.com/ThisSmartHouse/CoogleIOT.git",
+   "revision": "261c9b469c1c5886c10b430c145f73f97905e58d",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "mackron/fs",
+   "repository": "https://github.com/mackron/fs.git",
+   "revision": "6f291c51c124c273e08574c31a1949d4ebe19e81",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "myriadrf/libxtrx",
+   "repository": "https://github.com/myriadrf/libxtrx.git",
+   "revision": "d9599fbf5be2714e6933c5a15acb3d8c57669859",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "7 production .c files"
+  },
+  {
+   "name": "Wohlstand/libOPNMIDI",
+   "repository": "https://github.com/Wohlstand/libOPNMIDI.git",
+   "revision": "a3bfab259e8a1af61279015f25792e9b5ae911cc",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "53 production .c files"
+  },
+  {
+   "name": "s-iwaki-d/ESP32Drop",
+   "repository": "https://github.com/s-iwaki-d/ESP32Drop.git",
+   "revision": "92bdc1221924ca522f3ccbebbd9353612ce5b2d7",
+   "license": "ISC",
+   "qualifies": false,
+   "reason": "21 production .c files"
+  },
+  {
+   "name": "codepr/ev",
+   "repository": "https://github.com/codepr/ev.git",
+   "revision": "05d58557671b8e0ffa7bf6923501b5bf4f4f12d5",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "zardus/preeny",
+   "repository": "https://github.com/zardus/preeny.git",
+   "revision": "4da22d3e8be9fb1dd8b936104455e195d3f44881",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "26 production .c files"
+  },
+  {
+   "name": "dgoulet/torsocks",
+   "repository": "https://github.com/dgoulet/torsocks.git",
+   "revision": "d4b0a84bdf2a1895c8ec3091dc2767fd9f8c2d66",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "inniyah/nanovg",
+   "repository": "https://github.com/inniyah/nanovg.git",
+   "revision": "48e6132c8fb4fc89c233698b81a75bc22e9958b5",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "8 production .c files"
+  },
+  {
+   "name": "ZSShen/C-Common-Data-Structures",
+   "repository": "https://github.com/ZSShen/C-Common-Data-Structures.git",
+   "revision": "c633e6194942a992f0cf10b85d9e1d46e5d623d2",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "manuelbl/JavaDoesUSB",
+   "repository": "https://github.com/manuelbl/JavaDoesUSB.git",
+   "revision": "8d1a6e5c313f3a9f90b5b0b7b91bd1d6adc78d02",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "24 production .c files"
+  },
+  {
+   "name": "abhijitnathwani/image-processing",
+   "repository": "https://github.com/abhijitnathwani/image-processing.git",
+   "revision": "82f72f3f611c2210560549940e76043b0089cfac",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "elzoughby/Base64",
+   "repository": "https://github.com/elzoughby/Base64.git",
+   "revision": "a00ace21e052d238dc6604e626178dd617c32b3e",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "STMicroelectronics/stm32-mw-freertos",
+   "repository": "https://github.com/STMicroelectronics/stm32-mw-freertos.git",
+   "revision": "b2acad4f86633d3e5a2912f7c6f6003e99ef4b15",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "102 production .c files"
+  },
+  {
+   "name": "jens-maus/libcodesets",
+   "repository": "https://github.com/jens-maus/libcodesets.git",
+   "revision": "34442b75bb42666f5d133d74db3350d2159c0a65",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "12 production .c files"
+  },
+  {
+   "name": "microsoft/libdxg",
+   "repository": "https://github.com/microsoft/libdxg.git",
+   "revision": "5c28ebb4ead460c23ec5e87decb7d1af7285bb59",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "jackculpepper/yael",
+   "repository": "https://github.com/jackculpepper/yael.git",
+   "revision": "a770cb38ba078c632c0b510aaaf9f4a592546b6f",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "29 production .c files"
+  },
+  {
+   "name": "ipa320/cob_extern",
+   "repository": "https://github.com/ipa320/cob_extern.git",
+   "revision": "b4013b9f9e01f0f335bbe55d061ee11e7d21ac65",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "ADBeta/CH32V00x_lib_i2c",
+   "repository": "https://github.com/ADBeta/CH32V00x_lib_i2c.git",
+   "revision": "e773c8af07db0b01b274cbe94f5093549087ec45",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "borisfaure/terminology",
+   "repository": "https://github.com/borisfaure/terminology.git",
+   "revision": "8467d56a64ff9bff0d06a8fa6f6756fca5df1ced",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "70 production .c files"
+  },
+  {
+   "name": "billthefarmer/mididriver",
+   "repository": "https://github.com/billthefarmer/mididriver.git",
+   "revision": "491c38b091a1126cf77a911fe7eda7a14afa6287",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "hamon-in/cpslib",
+   "repository": "https://github.com/hamon-in/cpslib.git",
+   "revision": "1f362321f1363bbc5300496ec631bcecc2782577",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "deltabeard/Peanut-GB",
+   "repository": "https://github.com/deltabeard/Peanut-GB.git",
+   "revision": "d0bcca771c83a2638c93a9ae61f3d51f226dc905",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "dertuxmalwieder/libvldmail",
+   "repository": "https://github.com/dertuxmalwieder/libvldmail.git",
+   "revision": "887c71a745813917329c9c0d53391a8936a61c64",
+   "license": "MIT",
+   "production_file": "src/vldmail.c",
+   "lines": 498,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "OpenSpace/Spice",
+   "repository": "https://github.com/OpenSpace/Spice.git",
+   "revision": "711ffdb91865c48018ba2efef963ed645ed2557b",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "qingfengzxr/gdscript-web3",
+   "repository": "https://github.com/qingfengzxr/gdscript-web3.git",
+   "revision": "94115dabf80086f6d9720f99609cfe316eafe8ec",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "20 production .c files"
+  },
+  {
+   "name": "juanjosegarciaripoll/tensor",
+   "repository": "https://github.com/juanjosegarciaripoll/tensor.git",
+   "revision": "1ddc4e2fcd97788d6c668abcba08a9e17859e367",
+   "license": "GNU GENERAL",
+   "qualifies": false,
+   "reason": "82 production .c files"
+  },
+  {
+   "name": "rickygraham/grambilib",
+   "repository": "https://github.com/rickygraham/grambilib.git",
+   "revision": "b74491cb5d82c8cd5c2a223b2c4dae54fa4edb83",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "whitequark/rlua",
+   "repository": "https://github.com/whitequark/rlua.git",
+   "revision": "bc8c10e1f641817ca54d5cb7f863d5c9641e7917",
+   "license": "MIT",
+   "production_file": "ext/rlua.c",
+   "lines": 1263,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "raysan5/raylib-code-club",
+   "repository": "https://github.com/raysan5/raylib-code-club.git",
+   "revision": "b30c1f4c044756b6b21d2a16c43ec444bf17a699",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "charlietangora/gif-h",
+   "repository": "https://github.com/charlietangora/gif-h.git",
+   "revision": "05dd65662f03f10880070f1a673f271a267b2fe8",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "szpajder/libacars",
+   "repository": "https://github.com/szpajder/libacars.git",
+   "revision": "88402846bd0521627503e13c7c69e513f37979a0",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "265 production .c files"
+  },
+  {
+   "name": "rmagick-temp/rmagick",
+   "repository": "https://github.com/rmagick-temp/rmagick.git",
+   "revision": "79e1708c7f6792a3a90cb8cb3ffaeb74c58e092e",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "12 production .c files"
+  },
+  {
+   "name": "raylib-extras/reasings",
+   "repository": "https://github.com/raylib-extras/reasings.git",
+   "revision": "76fb4a6e4d6037803a329c0177e42449e495d9ec",
+   "license": "zlib",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "ayevexy/libcdsa",
+   "repository": "https://github.com/ayevexy/libcdsa.git",
+   "revision": "bb830b83a9bb4c5a8d299a706aee07f86b038387",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "26 production .c files"
+  },
+  {
+   "name": "anholt/libepoxy",
+   "repository": "https://github.com/anholt/libepoxy.git",
+   "revision": "d1f952c4565c389d82fd1657153e84e050f35b27",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "gypified/libmp3lame",
+   "repository": "https://github.com/gypified/libmp3lame.git",
+   "revision": "f416c19b3140a8610507ebb60ac7cd06e94472b8",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "48 production .c files"
+  },
+  {
+   "name": "ashishraste/arp-dns-attacks",
+   "repository": "https://github.com/ashishraste/arp-dns-attacks.git",
+   "revision": "2bc77ac9d9618b592ae1d5a4e25d129e902e9a1a",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "agladysh/lua-hiredis",
+   "repository": "https://github.com/agladysh/lua-hiredis.git",
+   "revision": "5df62990fdec196dc88a1037aa809afd1f57f1e4",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "DMTF/libredfish",
+   "repository": "https://github.com/DMTF/libredfish.git",
+   "revision": "f9a23c33d46afe15f09b604160c09a320f1c769c",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "11 production .c files"
+  },
+  {
+   "name": "michaelbecker/freertos-addons",
+   "repository": "https://github.com/michaelbecker/freertos-addons.git",
+   "revision": "94cf58f9ce620071685f43595fe2c7c118d56a83",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "8 production .c files"
+  },
+  {
+   "name": "FPGA-Computer/STM32F030F4-VGA",
+   "repository": "https://github.com/FPGA-Computer/STM32F030F4-VGA.git",
+   "revision": "dc25059769250a84bbd9595391283ec4cf012f80",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "adafruit/ST7565-LCD",
+   "repository": "https://github.com/adafruit/ST7565-LCD.git",
+   "revision": "d40d9d832be8a6ce26d6462e85de3dcf439942fc",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "aimukhin/minfft",
+   "repository": "https://github.com/aimukhin/minfft.git",
+   "revision": "da1e3115e9d0c93ec8a2d30ce0276afebd057fec",
+   "license": "MIT",
+   "production_file": "minfft.c",
+   "lines": 1347,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "sbabic/libubootenv",
+   "repository": "https://github.com/sbabic/libubootenv.git",
+   "revision": "b742439f4b0258b877c091340465beacad5a303b",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "argtable/argtable3",
+   "repository": "https://github.com/argtable/argtable3.git",
+   "revision": "8137dff408a7964fefd66b131c29923d1191f0f0",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "16 production .c files"
+  },
+  {
+   "name": "HandmadeMath/HandmadeMath",
+   "repository": "https://github.com/HandmadeMath/HandmadeMath.git",
+   "revision": "661fef0893bccfe30342049e848b8d54e7430234",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "davenonymous/SMJansson",
+   "repository": "https://github.com/davenonymous/SMJansson.git",
+   "revision": "2d7ab2b393752ab829175d6f822becda23ae32be",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "13 production .c files"
+  },
+  {
+   "name": "baupen/SimplePDFKit",
+   "repository": "https://github.com/baupen/SimplePDFKit.git",
+   "revision": "4510905f3f009d79fa78e07f4f7ea869c9139b93",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "D-Programming-Deimos/ZeroMQ",
+   "repository": "https://github.com/D-Programming-Deimos/ZeroMQ.git",
+   "revision": "baec33b5444d52ebe82d8c454f6a81467bf16e5f",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "miyabichan/OCMail",
+   "repository": "https://github.com/miyabichan/OCMail.git",
+   "revision": "a2a074cea7b4912daa8b48fc8d819e4e9c0e6afd",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "greendow/Hash-DRBG",
+   "repository": "https://github.com/greendow/Hash-DRBG.git",
+   "revision": "2411fa9d0de81c69dce2a48555c30298253db15d",
+   "license": "MIT",
+   "production_file": "hash_drbg.c",
+   "lines": 733,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "myDevicesIoT/Cayenne-MQTT-Arduino",
+   "repository": "https://github.com/myDevicesIoT/Cayenne-MQTT-Arduino.git",
+   "revision": "e1f11bcfcde7d58c58a896db72fe40871140c4e0",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "10 production .c files"
+  },
+  {
+   "name": "mwild1/luadbi",
+   "repository": "https://github.com/mwild1/luadbi.git",
+   "revision": "d003ea05bd7cf16363deb5842d606e794cafb3d6",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "14 production .c files"
+  },
+  {
+   "name": "containers/crun",
+   "repository": "https://github.com/containers/crun.git",
+   "revision": "e95a4afdf3b39d88ceb19ea27570a6dd4ef2dae3",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "64 production .c files"
+  },
+  {
+   "name": "koanlogic/libu",
+   "repository": "https://github.com/koanlogic/libu.git",
+   "revision": "3ea1f2748a3d2fe2f56f9243c73e69785f983822",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "36 production .c files"
+  },
+  {
+   "name": "paullouisageneau/libplum",
+   "repository": "https://github.com/paullouisageneau/libplum.git",
+   "revision": "08f1749963440668e17fc205b36d62885b0e2d82",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "16 production .c files"
+  },
+  {
+   "name": "intel/isa-l",
+   "repository": "https://github.com/intel/isa-l.git",
+   "revision": "0ffa80654c81af2b03e9713b044a48ce6db292df",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "115 production .c files"
+  },
+  {
+   "name": "shafreeck/cetcd",
+   "repository": "https://github.com/shafreeck/cetcd.git",
+   "revision": "ebf4d36f3a2291e2ed5a4b66afefdd0ccf709850",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "mmarchetti/DirectIO",
+   "repository": "https://github.com/mmarchetti/DirectIO.git",
+   "revision": "3f02fe7f4b9ad64ee1dd68ebef1ec4fe926670aa",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "DinoTools/python-ssdeep",
+   "repository": "https://github.com/DinoTools/python-ssdeep.git",
+   "revision": "624ac7b6ec811294448d7335e1dc716c95c90009",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "glguida/hacktm",
+   "repository": "https://github.com/glguida/hacktm.git",
+   "revision": "3332f989451a7022d2c0a772051d51b071d1f38c",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "derickr/timelib",
+   "repository": "https://github.com/derickr/timelib.git",
+   "revision": "0a77ae75ae26fb435fe8223e0ee48eebc0023cba",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "10 production .c files"
+  },
+  {
+   "name": "vmt/udis86",
+   "repository": "https://github.com/vmt/udis86.git",
+   "revision": "56ff6c87c11de0ffa725b14339004820556e343d",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "6 production .c files"
+  },
+  {
+   "name": "appnexus/acf",
+   "repository": "https://github.com/appnexus/acf.git",
+   "revision": "4ac46180a3dd30f64ea958504c3f04842c074074",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "58 production .c files"
+  },
+  {
+   "name": "smallbasic/SmallBASIC",
+   "repository": "https://github.com/smallbasic/SmallBASIC.git",
+   "revision": "f797c1aee9c699e6f1c189ef3d012aa1e17d8eca",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "49 production .c files"
+  },
+  {
+   "name": "wiiudev/pyGecko",
+   "repository": "https://github.com/wiiudev/pyGecko.git",
+   "revision": "32876524a7586296ef020cb5a4420dce1387c14f",
+   "license": "MIT",
+   "production_file": "installer/src/loader.c",
+   "lines": 305,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "NanXiao/umalloc",
+   "repository": "https://github.com/NanXiao/umalloc.git",
+   "revision": "806905707766742caad6b58003fb04e4eca72388",
+   "license": "MIT",
+   "production_file": "umalloc.c",
+   "lines": 142,
+   "qualifies": false,
+   "reason": "142 lines"
+  },
+  {
+   "name": "nihui/srmd-ncnn-vulkan",
+   "repository": "https://github.com/nihui/srmd-ncnn-vulkan.git",
+   "revision": "40604fa98b86985e6887cc65c49cb30440cee94a",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "wntrblm/libwinter",
+   "repository": "https://github.com/wntrblm/libwinter.git",
+   "revision": "743bfc80f41ffb98329d6e0029fb3f6cd95a7983",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "34 production .c files"
+  },
+  {
+   "name": "arp242/toml-c",
+   "repository": "https://github.com/arp242/toml-c.git",
+   "revision": "6a38d404184a3b399d61821dbfff229579d59a00",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "zyantific/zydis",
+   "repository": "https://github.com/zyantific/zydis.git",
+   "revision": "4dccded0896c210b605fad30e14548870aa27ff3",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "26 production .c files"
+  },
+  {
+   "name": "douban/greenify",
+   "repository": "https://github.com/douban/greenify.git",
+   "revision": "698a51664cffcf470e8ec1243e46ea554607e228",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "sammycage/plutofilter",
+   "repository": "https://github.com/sammycage/plutofilter.git",
+   "revision": "73026ecc2b4c1ec22d9fc395003689b351a750b8",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "libyal/libfsapfs",
+   "repository": "https://github.com/libyal/libfsapfs.git",
+   "revision": "2d80bd04eccf5f605f4341b844d920fa2583dcf8",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "90 production .c files"
+  },
+  {
+   "name": "vlfeat/vlfeat",
+   "repository": "https://github.com/vlfeat/vlfeat.git",
+   "revision": "1b9075fc42fe54b42f0e937f8b9a230d8e2c7701",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "85 production .c files"
+  },
+  {
+   "name": "ashvardanian/LibSee",
+   "repository": "https://github.com/ashvardanian/LibSee.git",
+   "revision": "babb662dc388d143210d88f6a8fb5bc40cebd471",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "mattiasgustavsson/libs",
+   "repository": "https://github.com/mattiasgustavsson/libs.git",
+   "revision": "bd058c1f228c2ccf9eb015f2bbf796e5c124a581",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "libcose/libcose",
+   "repository": "https://github.com/libcose/libcose.git",
+   "revision": "ea1fed87d6ca9b478f8bed323af97e6b192c0a6d",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "16 production .c files"
+  },
+  {
+   "name": "lieff/minimp3",
+   "repository": "https://github.com/lieff/minimp3.git",
+   "revision": "0dd168c43a4168a5954a8931d0c60f41ddf25322",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "5 production .c files"
+  },
+  {
+   "name": "Linux-Comedi/comedilib",
+   "repository": "https://github.com/Linux-Comedi/comedilib.git",
+   "revision": "57651c1f8dfdbdaaa9f5f19157440c3345a4ccd7",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "30 production .c files"
+  },
+  {
+   "name": "gyrovorbis/libgimbal",
+   "repository": "https://github.com/gyrovorbis/libgimbal.git",
+   "revision": "16e6e03313f323ce883164a4b2800190019683cf",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "79 production .c files"
+  },
+  {
+   "name": "br101/libdeca",
+   "repository": "https://github.com/br101/libdeca.git",
+   "revision": "226f3db3bc4ef2be9c143e8340a3851cd571cce9",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "16 production .c files"
+  },
+  {
+   "name": "wangpeiyuan/ZxingBarCode",
+   "repository": "https://github.com/wangpeiyuan/ZxingBarCode.git",
+   "revision": "02b017d93472a707ddd63d4afcd608be5910f3f7",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "GorgonMeducer/perf_counter",
+   "repository": "https://github.com/GorgonMeducer/perf_counter.git",
+   "revision": "1b754ec7abafcfe98451ca2d239aaa3f9792289c",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "26 production .c files"
+  },
+  {
+   "name": "farsightsec/nmsg",
+   "repository": "https://github.com/farsightsec/nmsg.git",
+   "revision": "7386b5a7850be02cd0a9ceacf82ff5b49b6cf7ea",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "90 production .c files"
+  },
+  {
+   "name": "josephwilk/tlearn-rb",
+   "repository": "https://github.com/josephwilk/tlearn-rb.git",
+   "revision": "0facb84fdc7408fc40f09e0611ce6f2a0ee816d7",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "Abestanis/SDL2X11Emulation",
+   "repository": "https://github.com/Abestanis/SDL2X11Emulation.git",
+   "revision": "7f040cfdaf8e02b1d9b61820d896665a4bc05334",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "21 production .c files"
+  },
+  {
+   "name": "tronkko/dirent",
+   "repository": "https://github.com/tronkko/dirent.git",
+   "revision": "31db6474b5231c180bd4618c8c90e43af50c86d0",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "mobizt/ESP-Signer",
+   "repository": "https://github.com/mobizt/ESP-Signer.git",
+   "revision": "bc080dbcdaee6f59c017644db203f85f8da3bb8d",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "297 production .c files"
+  },
+  {
+   "name": "dpryan79/libBigWig",
+   "repository": "https://github.com/dpryan79/libBigWig.git",
+   "revision": "9695d87f41631950b380b7c7236f82feb9792744",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "5 production .c files"
+  },
+  {
+   "name": "ibireme/yyjson",
+   "repository": "https://github.com/ibireme/yyjson.git",
+   "revision": "40bb8a76e6bcd9f0635bb05b467e5eb783efc3cc",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "afska/gba-flashcartio",
+   "repository": "https://github.com/afska/gba-flashcartio.git",
+   "revision": "e236433adc429a83896c57f53bb61b5d720a3357",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "8 production .c files"
+  },
+  {
+   "name": "libdriver/mifare_classic",
+   "repository": "https://github.com/libdriver/mifare_classic.git",
+   "revision": "d0fcf231fff766be13d83e8a813119d215191ca2",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "112 production .c files"
+  },
+  {
+   "name": "james34602/UPX-Visual-Studio",
+   "repository": "https://github.com/james34602/UPX-Visual-Studio.git",
+   "revision": "ecd034fa4c89b7019fdc9ca0e1d34bf5cad9e3ac",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "zouguangxian/tsocks",
+   "repository": "https://github.com/zouguangxian/tsocks.git",
+   "revision": "693ebff7cfd05c8a6737ab5e363d98d924179657",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "6 production .c files"
+  },
+  {
+   "name": "mittinatten/freesasa",
+   "repository": "https://github.com/mittinatten/freesasa.git",
+   "revision": "f5bc39f3cc6418db35455783609058bfa702cccb",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "20 production .c files"
+  },
+  {
+   "name": "yshalabi/covert-channel-tutorial",
+   "repository": "https://github.com/yshalabi/covert-channel-tutorial.git",
+   "revision": "1bd158f8ece44ca31cbd1a548e3541ed7744751d",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "frogtoss/ftg_toolbox_public",
+   "repository": "https://github.com/frogtoss/ftg_toolbox_public.git",
+   "revision": "60638f091573dcf67b3dd6f661bf01a737926a8e",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "freemint/fdlibm",
+   "repository": "https://github.com/freemint/fdlibm.git",
+   "revision": "61c059fed98e2ed8d26ca39617321134b33e535a",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "simondlevy/VL53L5CX",
+   "repository": "https://github.com/simondlevy/VL53L5CX.git",
+   "revision": "9076b9af1547d50fe3b5612e054fa3043ce6db31",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "WohlSoft/SDL-Mixer-X",
+   "repository": "https://github.com/WohlSoft/SDL-Mixer-X.git",
+   "revision": "13c654d4b3f65cf88131db2d017b41214ca1d744",
+   "license": "BSD",
+   "qualifies": false,
+   "reason": "48 production .c files"
+  },
+  {
+   "name": "cracklib/cracklib",
+   "repository": "https://github.com/cracklib/cracklib.git",
+   "revision": "bfcf40ca0a8739f11137bb5326ef8fc5591994d9",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "urcu/userspace-rcu",
+   "repository": "https://github.com/urcu/userspace-rcu.git",
+   "revision": "ae0977f273f7e6bd58e63103c5e9d348a75cd6a8",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "16 production .c files"
+  },
+  {
+   "name": "prophetl33t/ShodanCPP",
+   "repository": "https://github.com/prophetl33t/ShodanCPP.git",
+   "revision": "f13435bb888252580a81dc75376d882f5f27d649",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "kraj/meta-musl",
+   "repository": "https://github.com/kraj/meta-musl.git",
+   "revision": "39e933936e11e186f21dacf4bccedddaa0a122df",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "iij/mruby-socket",
+   "repository": "https://github.com/iij/mruby-socket.git",
+   "revision": "a725ac4617da447957de1b0c7c5173b640083238",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "jndok/harpoon",
+   "repository": "https://github.com/jndok/harpoon.git",
+   "revision": "6b32b91d9f06949f82abb3417ebb44e3d0451134",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "FunMiles/PicoAsync",
+   "repository": "https://github.com/FunMiles/PicoAsync.git",
+   "revision": "b84de4ab186953b2fbec24a2d899d454b356ad3d",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "markh794/mhvtl",
+   "repository": "https://github.com/markh794/mhvtl.git",
+   "revision": "d46cf96a7d7c484805cc5ee908102b13a86714a6",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "65 production .c files"
+  },
+  {
+   "name": "100/Cranium",
+   "repository": "https://github.com/100/Cranium.git",
+   "revision": "87184ef6acdb7751e9c5c5ea1be3d46bc0d69ee6",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "jonasgeiler/lua-fenster",
+   "repository": "https://github.com/jonasgeiler/lua-fenster.git",
+   "revision": "a93f993b1d912da2a66396bdb3f0542ba367588b",
+   "license": "MIT",
+   "production_file": "lib/compat-5.3/compat-5.3.c",
+   "lines": 957,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "DhrBaksteen/ArduinoOPL2",
+   "repository": "https://github.com/DhrBaksteen/ArduinoOPL2.git",
+   "revision": "1afa815a3f12c445a0dd6fe7b03a046740640c2a",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "pineapple-pager-projects/pineapple_pager_pagerctl",
+   "repository": "https://github.com/pineapple-pager-projects/pineapple_pager_pagerctl.git",
+   "revision": "30ef1028500ba1d0303d24ea5d62497407bac77d",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "kraj/musl",
+   "repository": "https://github.com/kraj/musl.git",
+   "revision": "77eea77896d23fe8fb8455c5057d349267974a4f",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "meaudotme/libft",
+   "repository": "https://github.com/meaudotme/libft.git",
+   "revision": "b4be694c86b86121ca37487b82af52e38133da84",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "lwes/lwes",
+   "repository": "https://github.com/lwes/lwes.git",
+   "revision": "4b3b2aa15744c269ad99ac87ea5e9aac59232877",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "14 production .c files"
+  },
+  {
+   "name": "osudrl/cassie-mujoco-sim",
+   "repository": "https://github.com/osudrl/cassie-mujoco-sim.git",
+   "revision": "188d3d7f04f0c4ed12db66bdec67884e1c0eb743",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "sainteos/tmxparser",
+   "repository": "https://github.com/sainteos/tmxparser.git",
+   "revision": "d314b3115c7ed86a939eefcb6009a495f043a346",
+   "license": "MIT",
+   "production_file": "src/miniz.c",
+   "lines": 4916,
+   "qualifies": false,
+   "reason": "4916 lines"
+  },
+  {
+   "name": "KhronosGroup/SPIRV-Reflect",
+   "repository": "https://github.com/KhronosGroup/SPIRV-Reflect.git",
+   "revision": "add6af02277f4dbe88319e90612cdc1721bf9815",
+   "license": "MIT",
+   "production_file": "spirv_reflect.c",
+   "lines": 6163,
+   "qualifies": false,
+   "reason": "6163 lines"
+  },
+  {
+   "name": "ceph/phprados",
+   "repository": "https://github.com/ceph/phprados.git",
+   "revision": "bacb84df052b7a8ab9e90b23a18b49217a3d77cb",
+   "license": "MIT",
+   "production_file": "rados.c",
+   "lines": 1862,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "arpg/HAL",
+   "repository": "https://github.com/arpg/HAL.git",
+   "revision": "80b3e7a0e43aa471046cea612652bbbe768f46c5",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "101 production .c files"
+  },
+  {
+   "name": "atomiczsec/Noradrenaline",
+   "repository": "https://github.com/atomiczsec/Noradrenaline.git",
+   "revision": "77af8b76ea2089012a0432bd971abba29703c45d",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "16 production .c files"
+  },
+  {
+   "name": "MightyPork/TinyFrame",
+   "repository": "https://github.com/MightyPork/TinyFrame.git",
+   "revision": "a29167a69f052975b0e0134a73b4d31d03afa8fa",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "4 production .c files"
+  },
+  {
+   "name": "fpeder/XKin",
+   "repository": "https://github.com/fpeder/XKin.git",
+   "revision": "41606238a733a89f94ac5f6f1e5b629fea8f6cf4",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "21 production .c files"
+  },
+  {
+   "name": "libdriver/sht4x",
+   "repository": "https://github.com/libdriver/sht4x.git",
+   "revision": "63be9ce5fbe14d560c8cdd368d62d5399e9df23a",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "110 production .c files"
+  },
+  {
+   "name": "dsprenkels/randombytes",
+   "repository": "https://github.com/dsprenkels/randombytes.git",
+   "revision": "1c0c6665640535a9a851bf5c2df2e0369273b6ad",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "HardySimpson/zlog",
+   "repository": "https://github.com/HardySimpson/zlog.git",
+   "revision": "6d5b6b061e95131a1f2205e333c0a3b267590c39",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "25 production .c files"
+  },
+  {
+   "name": "kmilo17pet/qlibs",
+   "repository": "https://github.com/kmilo17pet/qlibs.git",
+   "revision": "904c1dfce528ddde30ac4bd96e479db3914ec9f5",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "14 production .c files"
+  },
+  {
+   "name": "bitbank2/oled_96",
+   "repository": "https://github.com/bitbank2/oled_96.git",
+   "revision": "4d410eb87a8b63f81eb37215612702dc6ea21bfe",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "3 production .c files"
+  },
+  {
+   "name": "cloudwu/aoi",
+   "qualifies": false,
+   "reason": "owner already used or drawn"
+  },
+  {
+   "name": "bartp5/libtexprintf",
+   "repository": "https://github.com/bartp5/libtexprintf.git",
+   "revision": "18977837b20649d56a651eb6bf846f1c914db77a",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "8 production .c files"
+  },
+  {
+   "name": "antirez/smaz",
+   "qualifies": false,
+   "reason": "owner already used or drawn"
+  },
+  {
+   "name": "mphyatgh/uth",
+   "repository": "https://github.com/mphyatgh/uth.git",
+   "revision": "bced95b1a814274a241c4bf4a1813d656168f53a",
+   "license": "MIT",
+   "production_file": "th.c",
+   "lines": 487,
+   "qualifies": false,
+   "reason": "defines main: a program"
+  },
+  {
+   "name": "rppicomidi/pio_midi_uart_lib",
+   "repository": "https://github.com/rppicomidi/pio_midi_uart_lib.git",
+   "revision": "670aedf91c7dd05c19bcf305e20e9d96525fd0f1",
+   "license": "MIT",
+   "production_file": "pio_midi_uart_lib.c",
+   "lines": 676,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "anrieff/libcpuid",
+   "repository": "https://github.com/anrieff/libcpuid.git",
+   "revision": "7ac123e3c13013ff6cd2d8c4ec1881177d71357f",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "16 production .c files"
+  },
+  {
+   "name": "grimfang4/SDL_FontCache",
+   "repository": "https://github.com/grimfang4/SDL_FontCache.git",
+   "revision": "c37a4030e1a1ad22131acdf62e093001e67905d6",
+   "license": "MIT",
+   "production_file": "SDL_FontCache.c",
+   "lines": 2925,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "SMFSW/cQueue",
+   "repository": "https://github.com/SMFSW/cQueue.git",
+   "revision": "1cf810917f9acd6aeba30546bff7b39028d7fd08",
+   "license": "MIT",
+   "production_file": "src/cQueue.c",
+   "lines": 345,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "CyanogenMod/android_hardware_qcom_gps",
+   "repository": "https://github.com/CyanogenMod/android_hardware_qcom_gps.git",
+   "revision": "371e95f4406ca97bd6493c28c551859ae33e06fe",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "aimardcr/KInjector",
+   "repository": "https://github.com/aimardcr/KInjector.git",
+   "revision": "1c41dc4685f57311a02f04bab7f8a83e3068155c",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "libdriver/ntag21x",
+   "repository": "https://github.com/libdriver/ntag21x.git",
+   "revision": "5c5b299f59d14c8ce102ed18b589e672444836ca",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "112 production .c files"
+  },
+  {
+   "name": "TomCorwine/SQRLAuthentication-iOS",
+   "repository": "https://github.com/TomCorwine/SQRLAuthentication-iOS.git",
+   "revision": "f87bf629a5626b31c779aa4269b64a283c779f3d",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "11 production .c files"
+  },
+  {
+   "name": "shadeslayer/libnice",
+   "repository": "https://github.com/shadeslayer/libnice.git",
+   "revision": "96e1d3934d973d98acac5d998b85bbc936af2894",
+   "license": "GNU LESSER",
+   "qualifies": false,
+   "reason": "44 production .c files"
+  },
+  {
+   "name": "bartobri/libnms",
+   "repository": "https://github.com/bartobri/libnms.git",
+   "revision": "d32dbf7df9115a702b46b92d5269c2250b45d496",
+   "license": "MIT",
+   "production_file": "src/libnms.c",
+   "lines": 638,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "loopj/tinysd",
+   "repository": "https://github.com/loopj/tinysd.git",
+   "revision": "b965bfc1cda820cc4a314fcafdd41e3dcbe54af3",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "7 production .c files"
+  },
+  {
+   "name": "thejanit0r/x86_dasm",
+   "repository": "https://github.com/thejanit0r/x86_dasm.git",
+   "revision": "20dd43fb4589c5e41160ed6279cd3041f766f400",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "khanhas/minnet-quickjs",
+   "repository": "https://github.com/khanhas/minnet-quickjs.git",
+   "revision": "68dba71b924fd3eb3a5ee62761bc656fc4be348d",
+   "license": "MIT",
+   "production_file": "minnet.c",
+   "lines": 587,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "sheinz/esp-midea-ir",
+   "repository": "https://github.com/sheinz/esp-midea-ir.git",
+   "revision": "ad595fc58aadd58b8d617b453af8956e46aee847",
+   "license": "MIT",
+   "production_file": "midea-ir.c",
+   "lines": 328,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "Amoiensis/Matrix_hub",
+   "repository": "https://github.com/Amoiensis/Matrix_hub.git",
+   "revision": "eae0ad5720cd1df73f1bb940ce862e5b47e9f271",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "nickpelling/C_STD",
+   "repository": "https://github.com/nickpelling/C_STD.git",
+   "revision": "398921c0d34448a059f1f7493957cfaebe65b828",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "12 production .c files"
+  },
+  {
+   "name": "gkostka/lwext4",
+   "repository": "https://github.com/gkostka/lwext4.git",
+   "revision": "b2d8fe025940cf4091fc40334aedd64d56034cdc",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "30 production .c files"
+  },
+  {
+   "name": "Snaipe/Mimick",
+   "repository": "https://github.com/Snaipe/Mimick.git",
+   "revision": "ec9d0dbf629357fc6832927cac71d520c847e2de",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "13 production .c files"
+  },
+  {
+   "name": "ayanko/libevent",
+   "repository": "https://github.com/ayanko/libevent.git",
+   "revision": "4d922aa87ee3ac684fc44d3b0cb612429bf8c39c",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "gooderfreed/arena_c",
+   "repository": "https://github.com/gooderfreed/arena_c.git",
+   "revision": "0a590132c7bba01d3fca656542f470e590b7a9c3",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "0 production .c files"
+  },
+  {
+   "name": "nimaltd/push-button",
+   "repository": "https://github.com/nimaltd/push-button.git",
+   "revision": "576cd105e24dce31c9c3cfbdbf7444eb284303b5",
+   "license": "MIT",
+   "production_file": "src/pb.c",
+   "lines": 259,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "efthymios-ks/avr-dht",
+   "repository": "https://github.com/efthymios-ks/avr-dht.git",
+   "revision": "bfa886ad07f9ec58bee39c6ead033ea00fcbc946",
+   "license": "MIT",
+   "production_file": "src/dht.c",
+   "lines": 258,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "shoumikhin/ELF-Hook",
+   "repository": "https://github.com/shoumikhin/ELF-Hook.git",
+   "revision": "8aba5856357475130bd50ef550ee8baf2025db8c",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "SudoMaker/TinyVGM",
+   "repository": "https://github.com/SudoMaker/TinyVGM.git",
+   "revision": "a122a90f3ebacea7af25b92b183664dc5a3621e4",
+   "license": "MIT",
+   "production_file": "TinyVGM.c",
+   "lines": 321,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "dmaivel/libdecomp",
+   "repository": "https://github.com/dmaivel/libdecomp.git",
+   "revision": "c71150869f63e0441531abadf17b12fb5711f235",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "11 production .c files"
+  },
+  {
+   "name": "libcg/gLib2D",
+   "repository": "https://github.com/libcg/gLib2D.git",
+   "revision": "c347d4d227ca7f4d120643c63ed9b04a4afdd01e",
+   "license": "MIT",
+   "production_file": "glib2d.c",
+   "lines": 1389,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "gdabah/distormx",
+   "repository": "https://github.com/gdabah/distormx.git",
+   "revision": "df6582a7756e9487c3c570505c0027c83da1e702",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "10 production .c files"
+  },
+  {
+   "name": "stevengj/nlopt",
+   "repository": "https://github.com/stevengj/nlopt.git",
+   "revision": "846cfa555641872cfaa8050334abe7ed068e53c6",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "49 production .c files"
+  },
+  {
+   "name": "openslide/openslide",
+   "repository": "https://github.com/openslide/openslide.git",
+   "revision": "d2236a83cd4bffcab49cc0b8a95b5e4597656a93",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "45 production .c files"
+  },
+  {
+   "name": "cppcoffee/inl_hook",
+   "repository": "https://github.com/cppcoffee/inl_hook.git",
+   "revision": "81a5086d20e0960e2f492da4b8a799bcd0d97b59",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "cktan/tomlcpp",
+   "repository": "https://github.com/cktan/tomlcpp.git",
+   "revision": "4212f1fccf530e276a2e1b63d3f99fbfb84e86a4",
+   "license": "MIT",
+   "production_file": "toml.c",
+   "lines": 2379,
+   "qualifies": true,
+   "reason": ""
+  },
+  {
+   "name": "taburyak/STM32_MAX7219_SPI",
+   "repository": "https://github.com/taburyak/STM32_MAX7219_SPI.git",
+   "revision": "dd0d83d8fe00f9e6189a3622ecc79f394c669a2b",
+   "license": "MIT",
+   "production_file": "max7219.c",
+   "lines": 253,
+   "qualifies": false,
+   "reason": "does not compile with clang -c"
+  },
+  {
+   "name": "sdp8483/MSP430G2_SSD1306_OLED",
+   "repository": "https://github.com/sdp8483/MSP430G2_SSD1306_OLED.git",
+   "revision": "89fb8389b6c9aadab7c19698307d3d80005ad994",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "2 production .c files"
+  },
+  {
+   "name": "vvarodi/libft_42",
+   "repository": "https://github.com/vvarodi/libft_42.git",
+   "revision": "7e58b05a139a1d306c3a7839ec5731433d4e0f89",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "dnotq/decNumber",
+   "repository": "https://github.com/dnotq/decNumber.git",
+   "revision": "8852ef5b4339d611f493e94a791f3543b6ee81cd",
+   "qualifies": false,
+   "reason": "no license detected"
+  },
+  {
+   "name": "zigalenarcic/mangl",
+   "repository": "https://github.com/zigalenarcic/mangl.git",
+   "revision": "9d369fb0b9637969bbdfaafca73832fe8a31445b",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "84 production .c files"
+  },
+  {
+   "name": "rsyslog/libfastjson",
+   "repository": "https://github.com/rsyslog/libfastjson.git",
+   "revision": "fdc42c09da171377f6912beb43befaca28dc89b8",
+   "license": "MIT",
+   "qualifies": false,
+   "reason": "9 production .c files"
+  },
+  {
+   "name": "xxtea/xxtea-python",
+   "repository": "https://github.com/xxtea/xxtea-python.git",
+   "revision": "c206697f57d34d5161a1197f12882d81607e1899",
+   "license": "MIT",
+   "production_file": "xxtea/xxtea.c",
+   "lines": 260,
+   "qualifies": true,
+   "reason": ""
+  }
+ ],
+ "selected": [
+  "dhatbj/SignalRecovery",
+  "mikromodular/libmidi",
+  "vishnubob/ssw",
+  "jarikomppa/shadertoolkit",
+  "leachj/vl6180_pi",
+  "rohanrhu/jsonic",
+  "Bodmer/JPEGDecoder",
+  "zma/zlog",
+  "descampsa/yuv2rgb",
+  "Pkcs11Interop/empty-pkcs11",
+  "rafagafe/base64",
+  "aabadie/cayenne-lpp",
+  "visrealm/vrEmuLcd",
+  "swex/QR-Image-embedded",
+  "Vastlab/libMR",
+  "boschsensortec/BSEC-Arduino-library",
+  "wonder-mice/zf_log",
+  "cloudwu/coroutine",
+  "jedisct1/charm",
+  "dimkr/libwaive",
+  "jtsiomb/kdtree",
+  "MartinWeigel/Quaternion",
+  "dertuxmalwieder/libvldmail",
+  "aimukhin/minfft",
+  "greendow/Hash-DRBG",
+  "SMFSW/cQueue",
+  "bartobri/libnms",
+  "SudoMaker/TinyVGM",
+  "cktan/tomlcpp",
+  "xxtea/xxtea-python"
+ ]
+}

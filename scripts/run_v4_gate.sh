@@ -3,6 +3,7 @@
 # of the four LLM configurations, two at a time. Safe to stop and start again:
 # finished runs are skipped and finished libraries are kept.
 set -e
+ulimit -c 0  # each deliberate abort() in a test program would leave a crash dump; 102,000 filled the disk
 cd "$(dirname "$0")/.."
 test -z "$(git status --porcelain --untracked-files=no)"
 test -z "${SAFEMAP_MODEL:-}${SAFEMAP_BASE_URL:-}"

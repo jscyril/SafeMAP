@@ -297,8 +297,7 @@ def _type_unit(analysis, planned, context, client, store, output, project_name, 
             # The crate header already sets the allows; an inner attribute after the prelude won't compile.
             code = re.sub(r"(?m)^[ \t]*#!\[allow\([^\]]*\)\][ \t]*\n?", "", _strip_fence(response.text)).strip()
             try:
-                # Comments may mention `unsafe`; cargo check enforces forbid(unsafe_code).
-                reject_forbidden_constructs(re.sub(r"//[^\n]*|/\*.*?\*/", "", code, flags=re.DOTALL))
+                reject_forbidden_constructs(code)
                 error = _check_crate(output, project_name, "\n\n".join(p for p in [prelude, code] if p), items)
             except ValueError as rejection:
                 error = f"Policy rejection: {rejection}"

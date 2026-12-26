@@ -798,3 +798,19 @@ def test_signature_check_ignores_lifetime_annotations():
     assert call_interface(written) == call_interface(planned)
     assert call_interface("pub fn f<'a, T>(x: &'a T)") == call_interface("pub fn f<T>(x: &T)")
     assert call_interface("pub fn f(x: &mut i32)") != call_interface("pub fn f(x: &i32)")
+
+
+def test_huge_embedded_array_is_not_harnessable(tmp_path: Path) -> None:
+    """A thousand inputs of a 1 MB struct member filled the memory."""
+    from safemap.validation.unit_harness import MAX_ARRAY_ELEMENTS, build_specs
+    outcomes = []
+    for size in (MAX_ARRAY_ELEMENTS, 1024 * 1024):
+        work = tmp_path / str(size)
+        work.mkdir()
+        source = f"struct S {{ int id; char stack[{size}]; }};\nint id_of(struct S *s) {{ return s->id; }}\n"
+        project, analysis, _, plans, _ = _plan(work, source)
+        planned = [p.unit_id for p in plans if p.status == "planned"]
+        specs, refused = build_specs(Path(project.c_files[0]), analysis.functions, plans, analysis.structs,
+                                     planned, cases=2, seed=3)
+        outcomes.append((len(specs), [r.status for r in refused.values()]))
+    assert outcomes == [(1, []), (0, ["not_harnessable"])]
